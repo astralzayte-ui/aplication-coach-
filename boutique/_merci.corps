@@ -1,0 +1,13 @@
+<body data-page="merci">
+<div id="entete"></div>
+<main>
+  <section class="enveloppe bloc" style="max-width:640px;margin-inline:auto;text-align:center;padding-block:56px">
+    <h1 style="text-transform:uppercase">Merci !</h1>
+    <p style="font-size:18px;line-height:1.6">Ton paiement est bien passé et ta commande est enregistrée.</p>
+    <p style="line-height:1.7;color:var(--texte-doux)">Tu reçois un reçu par e-mail.<br>
+      Ta commande est <b>expédiée sous 2 à 5 jours</b>, puis livrée en France en <b>4 à 10 jours ouvrés</b>.<br>
+      Le numéro de suivi t'est envoyé dès le départ du colis.</p>
+    <p style="line-height:1.7">Une question ? Écris-nous sur WhatsApp ou à ambrenoirparis@gmail.com.</p>
+    <p style="margin-top:28px"><a class="btn btn-noir btn-pilule" href="collection.html?c=tout">Continuer mes achats</a></p>
+  </section>
+</main>

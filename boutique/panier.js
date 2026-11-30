@@ -87,7 +87,8 @@
         '<div style="padding:18px 22px 22px;border-top:1px solid #E2E2DE;background:#FAFAF8">' +
           '<div data-totaux></div>' +
           '<button type="button" data-commander style="width:100%;min-height:54px;margin-top:14px;background:#E0A458;border:0;border-radius:4px;' +
-            'font-weight:800;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:#0A0A0A">Commander et payer</button>' +
+            'font-weight:800;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:#0A0A0A">Payer par carte</button>' +
+          '<div data-alerte-panier hidden style="margin-top:10px;font-size:13px;line-height:1.5;color:#8A3B12;background:#FBEFE6;padding:10px 12px;border-radius:4px"></div>' +
           '<p style="font-size:12.5px;color:#66665F;text-align:center;margin:12px 0 0;line-height:1.6">Tu reçois ton lien de paiement sur WhatsApp.<br>Paiement par carte, jamais à la livraison.</p>' +
         '</div>' +
       '</aside>';
@@ -147,13 +148,42 @@
     t += ligneTotal('Total', euro(total()), true);
     t += '<div style="font-size:12px;color:#66665F;padding:6px 0 0">Vendeur : <b>Onyx Street Wear LLC</b> (Wyoming, États-Unis, n° 2026-002050731), propriétaire de la marque Ambre Noire Paris</div>';
     p.querySelector('[data-totaux]').innerHTML = t;
+    var z = p.querySelector('[data-alerte-panier]');
+    if (z) { if (depasse()) { z.textContent = PLAFOND_MSG; z.hidden = false; } else z.hidden = true; }
   }
 
   function ouvrir() { dessiner(); panneau().hidden = false; document.body.style.overflow = 'hidden'; compter('ouvre_panier'); }
   function fermer() { panneau().hidden = true; document.body.style.overflow = ''; }
 
   /* ---------- 6. commander ---------- */
+  var PLAFOND_MSG = 'Pendant le lancement de la collection, chaque commande est limitée à 100 €, pour garantir une expédition rapide. Merci pour ta confiance !';
+  function depasse() { return (C.plafondCommande || 0) > 0 && sousTotal() > C.plafondCommande + 0.001; }
   function commander() {
+    var art = panier(); if (!art.length) return;
+    if (depasse()) { alerteP(PLAFOND_MSG); return; }
+    var b = document.querySelector('[data-commander]');
+    if (b) { b.disabled = true; b.textContent = 'Un instant…'; }
+    compter('paiement', { total: Math.round(total() * 100) / 100, articles: art.length });
+    fetch('/api/paiement', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ articles: art.map(function (a) { return { nom: a.nom, taille: a.taille, n: a.n }; }), v: source().v || '' }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (d) {
+        if (d && d.url) { window.location.href = d.url; return; }
+        if (b) { b.disabled = false; b.textContent = 'Payer par carte'; }
+        if (d && d.erreur === 'plafond') { alerteP(PLAFOND_MSG); return; }
+        if (d && d.erreur === 'paiement_pas_branche') { commanderWhatsApp(); return; }
+        alerteP('Le paiement n\'a pas pu s\'ouvrir. Réessaie dans un instant, ou écris-nous sur WhatsApp : ' + (C.whatsappAffiche || ''));
+      })
+      .catch(function () {
+        if (b) { b.disabled = false; b.textContent = 'Payer par carte'; }
+        alerteP('Pas de connexion. Réessaie dans un instant.');
+      });
+  }
+  function alerteP(t) {
+    var z = document.querySelector('[data-alerte-panier]');
+    if (z) { z.textContent = t; z.hidden = false; }
+  }
+  function commanderWhatsApp() {
     var art = panier(); if (!art.length) return;
     var s = source(), c = code();
     var lignes = art.map(function (a) { return '• ' + a.nom + (a.taille ? ' — taille ' + a.taille : '') + ' ×' + a.n + ' — ' + euro(a.prix * a.n); });
@@ -171,6 +201,9 @@
   /* ---------- 7. le branchement : on écoute le document entier ---------- */
   function brancher() {
     source();
+    // retour de la page de paiement : merci = on vide le panier ; annulé = on rouvre le panier
+    if (document.body.getAttribute('data-page') === 'merci') { ecrire(CLE_PANIER, []); compter('achat'); }
+    else if (/[?&]panier=1/.test(location.search)) setTimeout(ouvrir, 300);
     // une visite = un passage sur le site, pas chaque page vue
     var nouvelle = true; try { nouvelle = !sessionStorage.getItem('silence.vu'); sessionStorage.setItem('silence.vu', '1'); } catch (e) {}
     if (nouvelle) compter('visite');

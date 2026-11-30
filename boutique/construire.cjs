@@ -7,7 +7,7 @@ fs.mkdirSync(OUT, { recursive: true });
 
 /* ---- les 3 pages de la boutique : _tete + corps + _queue ---- */
 const T = n => fs.readFileSync(path.join(ICI, n), 'utf8');
-for (const [nom, titre] of [['index', 'Ambre Noire Paris — Streetwear femme'], ['produit', 'Ambre Noire Paris'], ['collection', 'La boutique — Ambre Noire Paris']]) {
+for (const [nom, titre] of [['index', 'Ambre Noire Paris — Streetwear femme'], ['produit', 'Ambre Noire Paris'], ['collection', 'La boutique — Ambre Noire Paris'], ['merci', 'Merci — Ambre Noire Paris']]) {
   const page = T('_tete.html').replace('__TITRE__', titre) + T('_' + nom + '.corps') + T('_queue.html');
   fs.writeFileSync(path.join(ICI, nom + '.html'), page);      // gardé à côté, pour les tests
   fs.writeFileSync(path.join(OUT, nom + '.html'), page);
@@ -16,6 +16,19 @@ for (const f of ['style.css', 'polices.css', 'data.js', 'app.js', 'panier.js'])
   fs.copyFileSync(path.join(ICI, f), path.join(OUT, f));
 for (const d of ['img', 'polices'])
   fs.cpSync(path.join(ICI, d), path.join(OUT, d), { recursive: true });
+
+/* ---- le catalogue pour le paiement : les VRAIS prix, lus par le serveur (functions/api/paiement.js) ---- */
+{
+  const vm = require('vm'); const bac = { window: {} }; vm.createContext(bac);
+  vm.runInContext(fs.readFileSync(path.join(ICI, 'data.js'), 'utf8'), bac);
+  const cat = {};
+  for (const p of bac.window.PRODUITS) cat[p.nom] = { id: p.id, nom: p.nom, prix: p.prix, tailles: p.tailles || [] };
+  fs.writeFileSync(path.join(ICI, 'lib', 'catalogue.js'),
+    '/* FABRIQUÉ par construire.cjs depuis data.js : ne pas modifier à la main. */\n' +
+    'export const CATALOGUE = ' + JSON.stringify(cat, null, 1) + ';\n' +
+    'export const LIVRAISON = ' + JSON.stringify(bac.window.CONFIG.livraison) + ';\n' +
+    'export const PLAFOND = ' + JSON.stringify(bac.window.CONFIG.plafondCommande || 0) + ';\n');
+}
 
 /* ---- les pages légales ---- */
 const tete = fs.readFileSync(path.join(ICI, '_tete.html'), 'utf8');

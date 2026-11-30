@@ -13,6 +13,7 @@ window.CONFIG = {
   // 🔴 PAS ENCORE ARRÊTÉS — laisser null tant que l'agent n'a pas répondu.
   // null = la ligne n'apparaît nulle part sur le site.
   livraison: 4.99,        // France métropolitaine (CGV)
+  plafondCommande: 100,   // lancement : 100 € d'articles max par commande (0 = pas de plafond)
   delaiJours: null,       // ex. [2, 3]  → « Arrivée estimée le … »
 
   // plus d'offre −10 % (retirée le 21/11)
