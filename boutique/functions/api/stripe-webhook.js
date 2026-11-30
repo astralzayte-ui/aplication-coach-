@@ -7,7 +7,7 @@
    4. on prévient Julien par e-mail (si Brevo accepte l'envoi)
    Rien ici ne peut sortir d'argent de Stripe. */
 import { preparer } from '../../lib/bd.js';
-import { appelCJ } from '../../lib/cj.js';
+import { appelCJ, tropDeDemandes } from '../../lib/cj.js';
 import { VARIANTES, LOGISTIQUE } from '../../lib/variantes.js';
 
 const enc = new TextEncoder();
@@ -53,7 +53,11 @@ export async function onRequestPost({ request, env }) {
 
   const ev = JSON.parse(corps);
   if (ev.type !== 'checkout.session.completed') return new Response('ignoré');
-  const s = ev.data.object;
+  return traiterSession(env, ev.data.object);
+}
+
+/* une vente payée → la commande CJ (appelé par le webhook, ou pour rejouer une vente en erreur) */
+export async function traiterSession(env, s) {
   if (s.payment_status !== 'paid') return new Response('pas payé');
 
   const db = env.DB;
@@ -114,7 +118,14 @@ export async function onRequestPost({ request, env }) {
   let d;
   try { d = await appelCJ(env, '/shopping/order/createOrderV2', commande); }
   catch (e) { return erreur('CJ injoignable : ' + e.message); }
-  if (!d || !d.result) return erreur('CJ refuse : ' + ((d && d.message) || 'sans réponse'));
+  if (!d || !d.result) {
+    // CJ débordé : on note l'erreur et on répond 503, Stripe renverra l'avis plus tard (jusqu'à 3 jours)
+    if (tropDeDemandes(d && d.message)) {
+      await db.prepare('UPDATE ventes SET statut = ?2, erreur = ?3 WHERE session = ?1').bind(s.id, 'erreur', 'CJ débordé, Stripe va renvoyer').run();
+      return new Response('CJ débordé, réessayer', { status: 503 });
+    }
+    return erreur('CJ refuse : ' + ((d && d.message) || 'sans réponse'));
+  }
 
   const idCJ = (d.data && (d.data.orderId || d.data.orderNumber)) || '';
   await db.prepare('UPDATE ventes SET statut = ?2, cj_commande = ?3, erreur = NULL WHERE session = ?1')
