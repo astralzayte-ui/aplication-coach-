@@ -88,5 +88,9 @@ pas lui. On reformule plus court, on n'allonge pas.
 
 # Règles de travail
 
+- **Carnet (napkin)** : au début de chaque session, lire `.claude/napkin.md` et l'appliquer sans l'annoncer. Y ajouter chaque leçon qui resservira (avec un « Do instead »). Skill `napkin`.
+- **Code minimal** : toute tâche de code suit le skill `ponytail` (le plus petit changement qui règle tout).
+- **Vidéos concurrentes** : décortiquer avec `rea-video`, refaire avec le moule de pub du carnet.
+
 - **Réponse complète obligatoire** : pour chaque question ou recherche, chercher à fond avec tous les outils et ne revenir qu'avec une réponse finale qui respecte toutes les conditions. Revenir vers l'utilisateur seulement après avoir épuisé toutes les pistes, ou pour une action que lui seul peut faire. Détails : `.claude/skills/reponse-complete/SKILL.md`.
 - **Vidéos YouTube** : les analyser nativement avec Gemini via `.claude/skills/analyse-youtube/` (bascule automatique de modèle si quota atteint).

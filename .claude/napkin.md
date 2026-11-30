@@ -1,0 +1,53 @@
+# Napkin Runbook — Ambre Noire
+
+## Curation Rules
+- Re-prioritize on every read.
+- Keep recurring, high-value notes only.
+- Max 10 items per category.
+- Each item includes date + "Do instead".
+
+## Execution & Validation (Highest Priority)
+1. **[2026-11-30] Le scratchpad est vidé entre les sessions (vidéos, musiques, scripts perdus).**
+   Do instead: noter chaque lien Higgs (vidéo brute, musique) dans ETAT.md dès qu'il est validé ; les reprendre là, pas dans l'historique Higgs.
+2. **[2026-11-30] `show_generations` ouvre chez lui une fenêtre de 40+ générations qui l'inquiète.**
+   Do instead: chercher les liens dans ETAT.md ou le transcript (`grep` sur le .jsonl) ; Higgs en dernier recours, et prévenir en une ligne.
+3. **[2026-11-22] Stripe Checkout échoue dans mon Playwright (la clé du coffre est injectée sur api.stripe.com).**
+   Do instead: ne pas tester un vrai paiement moi-même ; il fait l'achat test, je vérifie la base et le webhook.
+4. **[2026-11-22] CJ limite à 10 requêtes/s par IP partagée Cloudflare.**
+   Do instead: garder les reprises + réponse 503 du webhook (Stripe renvoie) ; ne jamais boucler sur CJ.
+5. **[2026-11-22] L'API Cloudflare n'autorise que `/accounts/...` (pas `/zones`).**
+   Do instead: DNS, redirections www → c'est lui qui clique ; moi : Pages, D1, secrets, `_headers`.
+
+## Shell & Command Reliability
+1. **[2026-11-30] Un `cd` dans un sous-dossier change le dossier de travail pour la suite.**
+   Do instead: chemins absolus partout.
+2. **[2026-11-30] Les outils installés dans le scratchpad disparaissent (rea-video, whisper, geo).**
+   Do instead: réinstaller en 2 min — `python3 -m venv $S/venv-rea && pip install "rea-video[ocr,asr] @ git+https://github.com/JuneYaooo/rea-video"` (puis retirer opencv-python), `pip install faster-whisper`, `pip install -r .claude/skills/geo/requirements.txt`.
+3. **[2026-11-30] La transcription de rea-video ne comprend pas le français (sort du charabia).**
+   Do instead: transcrire avec faster-whisper `small`, `language="fr"`, `word_timestamps=True` (marche hors ligne après téléchargement, gratuit).
+4. **[2026-11-22] Déployer le site.**
+   Do instead: `cd boutique && node construire.cjs` puis `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt CLOUDFLARE_API_TOKEN=remplace-par-le-proxy CLOUDFLARE_ACCOUNT_ID=d51d4afc16e78c0f5dc9460b0d944ee4 WRANGLER_SEND_METRICS=false npx -y wrangler@4 pages deploy dist --project-name onyx-boutique --branch main --commit-dirty=true`.
+
+## Domain Behavior Guardrails
+1. **[2026-11-30] Montage pub validé (« PARFAIT ») — le moule, on ne le recrée pas.**
+   Do instead: 720×1280 · police InterDisplay-Bold blanc, contour noir 5 · accroche y=h*0.34 taille 66 (0–2,2 s) · **sous-titres TOUJOURS à y=h*0.72**, taille 38–40 · fin y=h*0.34 taille 58 + 40 · voix ×1,5 décalée 0,3 s · musique 0,10 pendant la voix, 0,22 après, fondu 8,8 s · limiteur 0,79 · x264 crf 20, aac 160k.
+2. **[2026-11-30] « La musique est trop forte » avec musique à 0,35.**
+   Do instead: musique ~17 dB sous la voix pendant qu'il parle (0,10).
+3. **[2026-11-30] Coût d'une vidéo Higgs ≈ 17,75 crédits** (kling3_0 std 10 s 9:16 sans son = 15 · image gpt_image_2_6 = 0,75 · musique elevenlabs ≈ 2).
+   Do instead: annoncer ce chiffre avant ; voix = gratuite (VoxCPM2 sur son PC) ; musique gratuite = son TikTok/Insta ajouté à la publication.
+4. **[2026-11-30] Ta voix ne se fabrique que sur son PC (VoiceStudio, VoxCPM2).**
+   Do instead: lui envoyer le texte exact, il renvoie le .wav ; jamais OmniVoice (non commercial).
+5. **[2026-11-30] Copier un concurrent = copier la recette, pas la vidéo.**
+   Do instead: plusieurs concurrents, formats qui reviennent chez 3 marques ; jamais leurs images, musique, phrases.
+6. **[2026-11-30] Chaque publication : « contenu généré par IA » coché.**
+   Do instead: le mettre via Metricool (isAiGenerated / isAigc) à chaque post.
+
+## User Directives
+1. **[2026-11-22] Réponses courtes, français simple ; « oui ou non » = un mot.**
+   Do instead: répondre le mot seul, détails seulement s'il demande.
+2. **[2026-11-22] Jamais une clé Stripe qui peut bouger de l'argent. Jamais payer chez CJ sans son oui.**
+   Do instead: clés restreintes uniquement ; commandes CJ créées sans paiement (payType 3).
+3. **[2026-11-22] Plan + coût avant toute dépense de crédits ou d'argent.**
+   Do instead: étapes, coût, point de validation, résultat — puis attendre le oui.
+4. **[2026-11-30] Code minimal (Ponytail).**
+   Do instead: sur toute tâche de code, appliquer le skill `ponytail` (le plus petit changement complet).
