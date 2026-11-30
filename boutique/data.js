@@ -23,7 +23,7 @@ window.CONFIG = {
 
 window.PRODUITS = [
   {
-    id: 'ensemble-col-rond', rayon: 'ensembles',
+    id: 'ensemble-col-rond', cache: true,   // retiré chez CJ le 30/11 : plus vendable rayon: 'ensembles',
     nom: 'Ensemble sweat à poche + pantalon large', court: 'L\'ensemble sweat noir',
     grammage: null, note: 'Petit col montant, poche poitrine',
     prix: 44.90, marche: null, ecart: null,
@@ -41,7 +41,8 @@ window.PRODUITS = [
     couleur: 'Blanc chiné',
     photos: ['ensemble-hoodie-1.jpg', 'ensemble-hoodie-2.jpg', 'ensemble-hoodie-3.jpg', 'ensemble-hoodie-4.jpg'],
     description: 'Le sweat à capuche et le jogging large, même couleur.',
-    details: ['Sweat à capuche + jogging large assorti', 'Matière : à confirmer avec le fournisseur']
+    details: ['Sweat à capuche + jogging large assorti', 'Matière : à confirmer avec le fournisseur'],
+    tailles: ['S', 'M', 'L', 'XL', 'XXL']
   },
   {
     id: 'ensemble-sable', rayon: 'ensembles',
@@ -83,7 +84,8 @@ window.PRODUITS = [
     couleur: 'Jaune pastel',
     photos: ['pull-uni-1.jpg', 'pull-uni-2.jpg', 'pull-uni-3.jpg', 'pull-uni-4.jpg'],
     description: 'Pull col rond, coupe ample, maille douce.',
-    details: ['Pull col rond, coupe ample', 'Matière : acrylique (pourcentage exact à confirmer)']
+    details: ['Pull col rond, coupe ample', 'Matière : acrylique (pourcentage exact à confirmer)'],
+    tailles: ['S', 'M', 'L', 'XL']
   },
   {
     id: 'pull-raye', rayon: 'pulls',
@@ -105,7 +107,7 @@ window.PRODUITS = [
     photos: ['gilet-doux-1.jpg', 'gilet-doux-2.jpg', 'gilet-doux-3.jpg', 'gilet-doux-4.jpg'],
     description: 'Gilet en maille duveteuse, col V, boutons effet perle.',
     details: ['Gilet col V, maille duveteuse', 'Boutons effet perle', 'Matière : à confirmer avec le fournisseur'],
-    tailles: ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL']
+    tailles: ['S', 'M', 'L', 'XL', 'XXL']
   },
   {
     id: 'robe-cache-coeur', rayon: 'robes',
@@ -159,7 +161,8 @@ window.PRODUITS = [
     couleur: 'Rose pâle',
     photos: ['doudoune-col-1.jpg', 'doudoune-col-2.jpg', 'doudoune-col-3.jpg', 'doudoune-col-4.jpg'],
     description: 'Doudoune matelassée, col montant, fermeture éclair.',
-    details: ['Doudoune matelassée, col montant, fermeture éclair', 'Matière : polyester, garnissage coton (pourcentages à confirmer)']
+    details: ['Doudoune matelassée, col montant, fermeture éclair', 'Matière : polyester, garnissage coton (pourcentages à confirmer)'],
+    tailles: ['S', 'M', 'L', 'XL']
   },
   {
     id: 'sac-boucle', rayon: 'sacs',
@@ -257,3 +260,6 @@ window.FAQ = [
   { q: 'Une question, un souci ?',
     r: "Écris-nous sur WhatsApp ou par e-mail, avant comme après ta commande. Une vraie personne te répond." }
 ];
+
+// les produits cachés (plus disponibles chez le fournisseur) disparaissent partout
+window.PRODUITS = window.PRODUITS.filter(function (p) { return !p.cache; });

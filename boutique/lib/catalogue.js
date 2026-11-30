@@ -1,9 +1,9 @@
 /* FABRIQUÉ par construire.cjs depuis data.js : ne pas modifier à la main. */
 export const CATALOGUE = {
- "Ensemble sweat à poche + pantalon large": {
-  "id": "ensemble-col-rond",
-  "nom": "Ensemble sweat à poche + pantalon large",
-  "prix": 44.9,
+ "Ensemble hoodie + jogging large": {
+  "id": "ensemble-hoodie",
+  "nom": "Ensemble hoodie + jogging large",
+  "prix": 39.9,
   "tailles": [
    "S",
    "M",
@@ -11,12 +11,6 @@ export const CATALOGUE = {
    "XL",
    "XXL"
   ]
- },
- "Ensemble hoodie + jogging large": {
-  "id": "ensemble-hoodie",
-  "nom": "Ensemble hoodie + jogging large",
-  "prix": 39.9,
-  "tailles": []
  },
  "Ensemble hoodie sable": {
   "id": "ensemble-sable",
@@ -60,7 +54,12 @@ export const CATALOGUE = {
   "id": "pull-uni",
   "nom": "Pull uni oversize",
   "prix": 26.9,
-  "tailles": []
+  "tailles": [
+   "S",
+   "M",
+   "L",
+   "XL"
+  ]
  },
  "Pull rayé oversize": {
   "id": "pull-raye",
@@ -77,13 +76,11 @@ export const CATALOGUE = {
   "nom": "Gilet tout doux à boutons",
   "prix": 34.9,
   "tailles": [
-   "XS",
    "S",
    "M",
    "L",
    "XL",
-   "XXL",
-   "3XL"
+   "XXL"
   ]
  },
  "Robe courte cache-cœur effet velours": {
@@ -138,7 +135,12 @@ export const CATALOGUE = {
   "id": "doudoune-col",
   "nom": "Doudoune à col montant",
   "prix": 54.9,
-  "tailles": []
+  "tailles": [
+   "S",
+   "M",
+   "L",
+   "XL"
+  ]
  },
  "Sac à boucle": {
   "id": "sac-boucle",
