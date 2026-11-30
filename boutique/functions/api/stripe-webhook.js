@@ -41,7 +41,14 @@ async function prevenir(env, sujet, texte) {
 
 export async function onRequestPost({ request, env }) {
   const corps = await request.text();
-  if (!(await signatureValide(corps, request.headers.get('stripe-signature'), env.STRIPE_WEBHOOK_SECRET)))
+  // le secret du webhook : rangé dans Cloudflare (boutique), ou dans la base (copie de test, créée par /api/installer-test)
+  let secret = env.STRIPE_WEBHOOK_SECRET;
+  if (!secret && env.DB) {
+    await preparer(env.DB);
+    const r = await env.DB.prepare("SELECT valeur FROM reglages WHERE cle = 'stripe_webhook_secret'").first();
+    secret = r && r.valeur;
+  }
+  if (!(await signatureValide(corps, request.headers.get('stripe-signature'), secret)))
     return new Response('signature', { status: 400 });
 
   const ev = JSON.parse(corps);
@@ -101,6 +108,7 @@ export async function onRequestPost({ request, env }) {
     fromCountryCode: 'CN',
     iossType: 3,                       // l'IOSS de CJ : la TVA d'import est réglée, la cliente ne paie rien à la porte
     payType: env.CJ_PAIEMENT === 'solde' ? 2 : 3,
+    isSandbox: env.CJ_SANDBOX === '1' ? 1 : 0,   // copie de test : commande « bac à sable » chez CJ
     products: produits
   };
   let d;
