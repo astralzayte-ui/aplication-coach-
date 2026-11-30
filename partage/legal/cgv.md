@@ -7,7 +7,7 @@
 > 🔴 **Ne publie pas le site sans cette page.** Sans elle et sans le formulaire
 > de rétractation, le délai de 14 jours devient **12 mois**.
 
-**Dernière mise à jour : [à la mise en ligne]**
+**Dernière mise à jour : 30 novembre 2026**
 
 ---
 

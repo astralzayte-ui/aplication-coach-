@@ -8,7 +8,9 @@ fs.mkdirSync(OUT, { recursive: true });
 /* ---- les 3 pages de la boutique : _tete + corps + _queue ---- */
 const T = n => fs.readFileSync(path.join(ICI, n), 'utf8');
 for (const [nom, titre] of [['index', 'Ambre Noire Paris — Streetwear femme'], ['produit', 'Ambre Noire Paris'], ['collection', 'La boutique — Ambre Noire Paris'], ['merci', 'Merci — Ambre Noire Paris']]) {
-  const page = T('_tete.html').replace('__TITRE__', titre) + T('_' + nom + '.corps') + T('_queue.html');
+  let page = T('_tete.html').replace('__TITRE__', titre) + T('_' + nom + '.corps') + T('_queue.html');
+  // la page « merci » n'a rien à faire dans Google
+  if (nom === 'merci') page = page.replace('content="index, follow"', 'content="noindex"');
   fs.writeFileSync(path.join(ICI, nom + '.html'), page);      // gardé à côté, pour les tests
   fs.writeFileSync(path.join(OUT, nom + '.html'), page);
 }
@@ -84,8 +86,28 @@ for (const [nom, titre, fichier] of PAGES) {
 }
 
 /* ---- Netlify : les formulaires et les adresses propres ---- */
-fs.writeFileSync(path.join(OUT, '_headers'), '/*\n  X-Robots-Tag: noindex\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n');
-fs.writeFileSync(path.join(OUT, '404.html'), tete.replace('__TITRE__', 'Page introuvable — Ambre Noire Paris') +
+/* Google : le vrai site (ambrenoireparis.com) est visible ; la copie technique *.pages.dev reste cachée
+   (sinon Google voit deux fois le même site). Dévoilé le 30/11/2026. */
+const DOMAINE = 'https://ambrenoireparis.com';
+fs.writeFileSync(path.join(OUT, '_headers'),
+  '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n' +
+  'https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n' +
+  'https://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n');
+fs.writeFileSync(path.join(OUT, 'robots.txt'),
+  'User-agent: *\nDisallow: /merci.html\nDisallow: /api/\n\nSitemap: ' + DOMAINE + '/sitemap.xml\n');
+{
+  const vm = require('vm'); const bac = { window: {} }; vm.createContext(bac);
+  vm.runInContext(fs.readFileSync(path.join(ICI, 'data.js'), 'utf8'), bac);
+  const jour = new Date().toISOString().slice(0, 10);
+  const urls = ['/', '/collection.html?c=tout']
+    .concat(bac.window.PRODUITS.map(p => '/produit.html?p=' + p.id))
+    .concat(PAGES.map(([, , f]) => '/' + f)).map(u => u.replace('.html', ''));
+  fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    urls.map(u => '  <url><loc>' + DOMAINE + u.replace(/&/g, '&amp;') + '</loc><lastmod>' + jour + '</lastmod></url>').join('\n') +
+    '\n</urlset>\n');
+}
+fs.writeFileSync(path.join(OUT, '404.html'), tete.replace('__TITRE__', 'Page introuvable — Ambre Noire Paris').replace('content="index, follow"', 'content="noindex"') +
   '<body><div id="entete"></div><main class="enveloppe" style="padding-block:80px;text-align:center"><h1 style="font-size:44px;margin-bottom:16px">PAGE INTROUVABLE</h1><p style="color:var(--texte-doux);margin-bottom:28px">Cette page n\'existe pas, ou plus.</p><a class="btn btn-plein" href="index.html">Retour à la boutique</a></main>' + queue);
 
 console.log('construit →', fs.readdirSync(OUT).filter(f => f.endsWith('.html')).length, 'pages dans boutique/dist/');

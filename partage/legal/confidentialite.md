@@ -8,7 +8,7 @@
 > plus un bandeau cookies avec un bouton **Refuser aussi visible que
 > Accepter**. Tant qu'il n'y a aucun traqueur, la section 7 suffit.
 
-**Dernière mise à jour : [à la mise en ligne]**
+**Dernière mise à jour : 30 novembre 2026**
 
 ---
 
