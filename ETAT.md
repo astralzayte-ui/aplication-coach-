@@ -507,3 +507,11 @@ taxe petits colis dans les marges · domaine branché · retirer le noindex à l
 - À FAIRE AVEC STRIPE : plafond 100 € par commande, message validé dans le panier :
   « Pendant le lancement de la collection, chaque commande est limitée à 100 €, pour garantir une expédition rapide. Merci pour ta confiance ! »
   (ne jamais parler du fournisseur ; on l'enlève quand il le dit)
+
+## PUBS — SOURCES À GARDER (30/11–01/12)
+Les fichiers montés sont dans le scratchpad (effacé un jour) : on remonte depuis ces liens Higgs + le moule du carnet (`.claude/napkin.md`).
+| Pub | Vidéo brute (Kling) | Musique | Voix (sa voix, VoxCPM2) | Fin |
+|---|---|---|---|---|
+| Hoodie ailes | hf_20261121_192405_1274ba46…mp4 | hf_20261121_192408_9dd0ccf6…mp3 | « Les ailes argentées dans le dos… lien est en bio ! » | 32,90 € |
+| Ensemble hoodie | hf_20261121_190831_f56ff3a2…mp4 | hf_20261121_191729_c760af04…mp3 | « Fini les jeans. Cet ensemble… lien en bio ! » | 39,90 € |
+Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02Sk4pnIm/<nom du fichier>
