@@ -17,6 +17,10 @@
    Do instead: garder les reprises + réponse 503 du webhook (Stripe renvoie) ; ne jamais boucler sur CJ.
 5. **[2026-11-22] L'API Cloudflare n'autorise que `/accounts/...` (pas `/zones`).**
    Do instead: DNS, redirections www → c'est lui qui clique ; moi : Pages, D1, secrets, `_headers`.
+6. **[2026-12-06] Shopify MCP : l'import en masse (`bulkOperationRunMutation`) est bloqué.**
+   Do instead: `productSet` par lots de 5 produits, photos/couleurs/tailles en variables réutilisées (script `td-scripts/lots.py`) ; packs = `productBundleCreate` + `productVariantsBulkUpdate` pour le prix.
+7. **[2026-12-06] TeemDrop : la recherche publique par SPU donne toutes les photos ; certaines portent un logo (La Chapelle, brombear) ou du texte (« genuine leather »).**
+   Do instead: planche-contact de toutes les photos avant création ; exclure ou recadrer via `?x-oss-process=image/crop,...` ; jamais de photo avec un filigrane de marque.
 
 ## Shell & Command Reliability
 1. **[2026-11-30] Un `cd` dans un sous-dossier change le dossier de travail pour la suite.**
