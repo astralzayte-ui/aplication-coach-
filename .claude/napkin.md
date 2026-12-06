@@ -43,8 +43,8 @@
    Do instead: le mettre via Metricool (isAiGenerated / isAigc) à chaque post.
 
 ## User Directives
-1. **[2026-11-22] Réponses courtes, français simple ; « oui ou non » = un mot.**
-   Do instead: répondre le mot seul, détails seulement s'il demande.
+1. **[2026-12-06] Réponses courtes, français simple ; « oui ou non » = un mot — mais un « non » qui bloque un projet prend sa raison.**
+   Do instead: répondre le mot ; si c'est un « non » qui change ses plans (ex. TeemDrop = pas d'automatique sans Shopify), ajouter la raison en UNE ligne. Il a reproché : « pourquoi tu m'as pas dit ça plus tôt ».
 2. **[2026-11-22] Jamais une clé Stripe qui peut bouger de l'argent. Jamais payer chez CJ sans son oui.**
    Do instead: clés restreintes uniquement ; commandes CJ créées sans paiement (payType 3).
 3. **[2026-11-22] Plan + coût avant toute dépense de crédits ou d'argent.**
