@@ -53,5 +53,7 @@
    Do instead: clés restreintes uniquement ; commandes CJ créées sans paiement (payType 3).
 3. **[2026-11-22] Plan + coût avant toute dépense de crédits ou d'argent.**
    Do instead: étapes, coût, point de validation, résultat — puis attendre le oui.
+5. **[2026-12-07] Toujours dire À QUOI ÇA SERT, en une phrase, avant le détail.**
+   Do instead: commencer par le but concret pour lui (ex. « on corrige le site pour qu'il soit vrai, sinon un client paie et ne reçoit jamais sa commande »). Pas de jargon (variantes, liaison, SPU) sans cette phrase. Il a dit : « parle-moi comme ça ».
 4. **[2026-11-30] Code minimal (Ponytail).**
    Do instead: sur toute tâche de code, appliquer le skill `ponytail` (le plus petit changement complet).
