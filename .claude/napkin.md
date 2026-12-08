@@ -59,3 +59,5 @@
    Do instead: sur toute tâche de code, appliquer le skill `ponytail` (le plus petit changement complet).
 6. **[2026-12-08] « Les étapes » = liste numérotée de 3-4 mots, sans blabla ni durée.**
    Do instead: quand il demande où on en est, ressortir uniquement les étapes restantes (retirer celles finies), 3-4 mots chacune. Liste actuelle (Ambre Noire, avant pubs) : Médiateur de la consommation · Intermédiaire IOSS · Réponse mail TeemDrop · TeemDrop en euros · Vérifier Wise · Lancer les pubs.
+7. **[2026-12-08] TDAH : réponses ULTRA courtes, toujours. 3-5 lignes max.**
+   Do instead: aller direct à l'essentiel, zéro explication non demandée, zéro tableau si une ligne suffit. Il l'a redemandé plusieurs fois (« tu lis trop », « j'aime pas lire »).
