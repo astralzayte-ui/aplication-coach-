@@ -34,7 +34,7 @@
 
 ## Domain Behavior Guardrails
 1. **[2026-11-30] Montage pub validé (« PARFAIT ») — le moule, on ne le recrée pas.**
-   Do instead: 720×1280 · police InterDisplay-Bold blanc, contour noir 5 · accroche y=h*0.34 taille 66 (0–2,2 s) · **sous-titres TOUJOURS à y=h*0.72**, taille 38–40 · fin y=h*0.34 taille 58 + 40 · voix ×1,5 décalée 0,3 s · musique 0,10 pendant la voix, 0,22 après, fondu 8,8 s · limiteur 0,79 · x264 crf 20, aac 160k.
+   Do instead: 720×1280 · police InterDisplay-Bold blanc, contour noir 5 · accroche y=h*0.34 taille 66 (0–2,2 s) · **sous-titres TOUJOURS à y=h*0.72**, taille 38–40 · fin y=h*0.34 taille 58 + 40 · voix : atempo 1,08 + compresseur + loudnorm -14 LUFS (sinon « je chuchote »), décalée 0,3 s · musique 0,10 pendant la voix, 0,22 après, fondu 8,8 s · limiteur 0,79 · x264 crf 20, aac 160k.
 2. **[2026-11-30] « La musique est trop forte » avec musique à 0,35.**
    Do instead: musique ~17 dB sous la voix pendant qu'il parle (0,10).
 3. **[2026-11-30] Coût d'une vidéo Higgs ≈ 17,75 crédits** (kling3_0 std 10 s 9:16 sans son = 15 · image gpt_image_2_6 = 0,75 · musique elevenlabs ≈ 2).
