@@ -104,3 +104,4 @@
 | pub | date | produit | musique (lien Higgs) |
 |---|---|---|---|
 | 1 | 08/12/2026 | Ensemble jogging | https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02Sk4pnIm/hf_20261208_191604_232256de-8cba-4344-88dc-483449f00c0d.mp3 |
+| 2 | 08/12/2026 | Sac cabas en suédine | https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02Sk4pnIm/hf_20261208_193655_a14d5494-b6f9-47da-a6c6-3ebac2389407.mp3 |
