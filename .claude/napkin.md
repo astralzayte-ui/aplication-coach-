@@ -57,3 +57,5 @@
    Do instead: commencer par le but concret pour lui (ex. « on corrige le site pour qu'il soit vrai, sinon un client paie et ne reçoit jamais sa commande »). Pas de jargon (variantes, liaison, SPU) sans cette phrase. Il a dit : « parle-moi comme ça ».
 4. **[2026-11-30] Code minimal (Ponytail).**
    Do instead: sur toute tâche de code, appliquer le skill `ponytail` (le plus petit changement complet).
+6. **[2026-12-08] « Les étapes » = liste numérotée de 3-4 mots, sans blabla ni durée.**
+   Do instead: quand il demande où on en est, ressortir uniquement les étapes restantes (retirer celles finies), 3-4 mots chacune. Liste actuelle (Ambre Noire, avant pubs) : Médiateur de la consommation · Intermédiaire IOSS · Réponse mail TeemDrop · TeemDrop en euros · Vérifier Wise · Lancer les pubs.
