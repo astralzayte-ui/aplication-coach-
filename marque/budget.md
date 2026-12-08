@@ -280,3 +280,28 @@ Le propriétaire aura plus de crédits. **À reposer alors :**
 - Higgs Field rechargé → les visuels générés
 - Le scraping en continu → le relevé concurrents tous les mois
 - La pub, après le premier gagnant
+
+---
+
+## 9. TVA — les intermédiaires IOSS (gardés en réserve, relevé du 08/12/2026)
+
+Pourquoi : une société hors UE (Onyx Street Wear LLC) doit passer par un
+intermédiaire établi dans l'UE pour avoir un numéro IOSS et faire payer la TVA
+française (20 %) au paiement. En attente : la réponse de TeemDrop (mail du
+08/12 à support@teemdrop.com : acceptent-ils notre n° IOSS sur les colis, ou une
+livraison DDP ?).
+
+| # | Intermédiaire | Prix relevé | Ce qu'il faut savoir |
+|---|---|---|---|
+| 1 | **EAS Project** — easproject.com | **≈ 19,90 €/mois** pour 15 commandes, puis 1,50 € la commande en plus. Pas de frais d'inscription. | Le moins cher. Prix contradictoires selon les sources (9,90 € sur G2) → **confirmer sur leur site**. Intérêts de retard si facture payée après 10 jours. On change de formule chaque mois. |
+| 2 | **Ship24** — ship24.com/ioss | **99 € une fois + 49 €/mois + 1 %** de la valeur déclarée | Compatible Shopify. Plus cher dès qu'on vend. |
+| 3 | **Avask** (ou 1stopVAT) | **Sur devis** — marché : 20 à 300 €/mois, 0 à 400 € d'inscription | Demander un devis écrit. Attention aux contrats de 12 mois minimum. |
+
+Coûts en plus, quel que soit l'intermédiaire :
+- droit de douane UE **3 € par article** sur les colis ≤ 150 € (depuis le 01/07/2026) ;
+- frais de traitement UE **2 €** (depuis le 01/11/2026) — montant à vérifier.
+
+⚠️ Avant de signer : un comptable confirme (TVA, IOSS, statut de la LLC).
+
+Sources : easproject.com/pricing · ship24.com/ioss · avask.com/blog/ioss-registration-cost ·
+trade.ec.europa.eu (droit de 3 €) · impots.gouv.fr (intermédiaire obligatoire)
