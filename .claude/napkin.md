@@ -61,3 +61,5 @@
    Do instead: quand il demande où on en est, ressortir uniquement les étapes restantes (retirer celles finies), 3-4 mots chacune. Liste actuelle (Ambre Noire, avant pubs) : Médiateur de la consommation · Intermédiaire IOSS · Réponse mail TeemDrop · TeemDrop en euros · Vérifier Wise · Lancer les pubs.
 7. **[2026-12-08] TDAH : réponses ULTRA courtes, toujours. 3-5 lignes max.**
    Do instead: aller direct à l'essentiel, zéro explication non demandée, zéro tableau si une ligne suffit. Il l'a redemandé plusieurs fois (« tu lis trop », « j'aime pas lire »).
+
+- **Pubs : la réserve des 80 vidéos** est dans `marque/etiquettes-videos.md`, colonne `case`. Quand il dit « fais N pubs » : tirer N produits au hasard, piocher dans la case du produit (sinon « tout »), refaire la même idée avec notre vêtement. Ne pas lui envoyer la liste. Do instead : ne jamais copier à 100 %, ne jamais reprendre une vidéo déjà utilisée (cocher la colonne « lien publié » du haut).
