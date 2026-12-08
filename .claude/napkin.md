@@ -39,8 +39,8 @@
    Do instead: musique ~17 dB sous la voix pendant qu'il parle (0,10).
 3. **[2026-11-30] Coût d'une vidéo Higgs ≈ 17,75 crédits** (kling3_0 std 10 s 9:16 sans son = 15 · image gpt_image_2_6 = 0,75 · musique elevenlabs ≈ 2).
    Do instead: annoncer ce chiffre avant ; voix = gratuite (VoxCPM2 sur son PC) ; musique gratuite = son TikTok/Insta ajouté à la publication.
-4. **[2026-11-30] Ta voix ne se fabrique que sur son PC (VoiceStudio, VoxCPM2).**
-   Do instead: lui envoyer le texte exact, il renvoie le .wav ; jamais OmniVoice (non commercial).
+4. **[2026-12-08] Sa voix se fabrique DANS LE CLOUD : VoxCPM2 (pip voxcpm, Apache-2.0), CPU OK — 30 s de calcul pour 8 s de voix, gratuit.**
+   Do instead: venv + `pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu` + `pip install voxcpm` ; `VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False, optimize=False, device="cpu")` ; `generate(text, reference_wav_path=<sa voix .wav>)`. Ne plus lui demander de faire les voix. Jamais OmniVoice (non commercial).
 5. **[2026-11-30] Copier un concurrent = copier la recette, pas la vidéo.**
    Do instead: plusieurs concurrents, formats qui reviennent chez 3 marques ; jamais leurs images, musique, phrases.
 6. **[2026-11-30] Chaque publication : « contenu généré par IA » coché.**
@@ -63,4 +63,4 @@
    Do instead: aller direct à l'essentiel, zéro explication non demandée, zéro tableau si une ligne suffit. Il l'a redemandé plusieurs fois (« tu lis trop », « j'aime pas lire »).
 
 - **Pubs : la réserve des 80 vidéos** est dans `marque/etiquettes-videos.md`, colonne `case`. Quand il dit « fais N pubs » : tirer N produits au hasard, piocher dans la case du produit (sinon « tout »), refaire la même idée avec notre vêtement. Ne pas lui envoyer la liste. Do instead : ne jamais copier à 100 %, ne jamais reprendre une vidéo déjà utilisée (cocher la colonne « lien publié » du haut).
-- **Pubs, le rituel du jour** (« fais les pubs ») : 1. tirer 2 produits, piocher leur vidéo dans la réserve. 2. lui envoyer 2 textes de 10 s. 3. il renvoie 2 .wav (sa voix, faite sur son PC). 4. Higgs Field (annoncer les crédits, attendre son go) + sa voix + sous-titres + musique + mention IA avec ffmpeg. 5. envoyer les 2 vidéos, remplir etiquettes-videos.md. Do instead : ne jamais générer avant d avoir ses 2 .wav.
+- **Pubs, le rituel du jour** (« fais les pubs ») : 1. tirer 2 produits, piocher leur vidéo dans la réserve. 2. écrire 2 textes de 10 s. 3. faire les 2 voix moi-même avec VoxCPM2 + son .wav de référence (voir garde-fou 4). 4. Higgs Field (annoncer les crédits, attendre son go) + sa voix + sous-titres + musique + mention IA avec ffmpeg. 5. envoyer les 2 vidéos, remplir etiquettes-videos.md. Do instead : ne jamais générer de vidéo Higgs sans son go sur les crédits.
