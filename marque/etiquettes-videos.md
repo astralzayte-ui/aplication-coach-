@@ -99,7 +99,7 @@
 | 79 | tout | halara_official | 0.8 M | 10 s | Looking for an outfit to keep up with your dance moves? @harps_grwm  W | https://www.tiktok.com/@halara_official/video/7242730204463074606 |
 | 80 | tout | nakdfashion | 0.8 M | 12 s | On Wednesdays we wear pink 💁🏼‍♀️💗 #nakdfashion #fyp #foryou #pink #tik | https://www.tiktok.com/@nakdfashion/video/6800232200387202309 |
 
-## Musiques déjà utilisées (une par pub, jamais deux fois avant la 30e)
+## Musiques déjà utilisées (une neuve par pub, jamais réutilisée)
 
 | pub | date | produit | musique (lien Higgs) |
 |---|---|---|---|
