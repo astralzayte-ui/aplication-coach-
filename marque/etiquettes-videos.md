@@ -98,3 +98,9 @@
 | 78 | tout | jennyfer | 0.8 M | 12 s | Notre pyjama a poil rose 🎀 #newin #pyjama #pyjamas #outfitsinspo #wint | https://www.tiktok.com/@jennyfer/video/7446811624071122198 |
 | 79 | tout | halara_official | 0.8 M | 10 s | Looking for an outfit to keep up with your dance moves? @harps_grwm  W | https://www.tiktok.com/@halara_official/video/7242730204463074606 |
 | 80 | tout | nakdfashion | 0.8 M | 12 s | On Wednesdays we wear pink 💁🏼‍♀️💗 #nakdfashion #fyp #foryou #pink #tik | https://www.tiktok.com/@nakdfashion/video/6800232200387202309 |
+
+## Musiques déjà utilisées (une par pub, jamais deux fois avant la 30e)
+
+| pub | date | produit | musique (lien Higgs) |
+|---|---|---|---|
+| 1 | 08/12/2026 | Ensemble jogging | https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02Sk4pnIm/hf_20261208_191604_232256de-8cba-4344-88dc-483449f00c0d.mp3 |
