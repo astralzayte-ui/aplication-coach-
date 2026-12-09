@@ -19,6 +19,7 @@ TVA         IOSS de TeemDrop activé le 09/12 (27 pays UE) : TVA payée dans cha
 TEEMDROP    réponses 09/12 : IOSS TeemDrop = TeemDrop déclare et répond à la douane, lignes DDP (la cliente ne paie rien au livreur), taxe UE 3 € par catégorie et par commande incluse · 1 commande = 1 colis · retours et SAV : SEULEMENT via l agent WhatsApp +86 18255481206 (2 entrepôts en Chine, adresse de retour variable)
 EAS         demande d accès collaborateur reçue le 09/12 : NE PAS cumuler IOSS EAS + IOSS TeemDrop (TVA payée 2 fois). Décision de Julien en attente
 TEST        commande test #1001 OK le 09/12 : paiement, mails, livraison offerte, arrivée chez TeemDrop (annulée)
+MAIL CLIENT modèle « Confirmation de commande » : ligne Taxes cachée si 0 € ({% if tax_price > 0 %}), modifié le 09/12
 PUBS        2 par jour (12 h et 20 h) · voix clonée VoxCPM2 · musique neuve à chaque pub
             bilan auto chaque lundi midi (Apify + Shopify)
 ```
