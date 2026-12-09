@@ -9,7 +9,7 @@ DUR=$(python3 -c "print(max(10.0, round($END+1.3,2)))")
 FADE=$(python3 -c "print(round($DUR-0.8,2))")
 mkdir -p $D/t2
 TXT="fontfile=$F:fontcolor=white:borderw=5:bordercolor=black:x=(w-text_w)/2"
-VF="[0:v]tpad=stop_mode=clone:stop_duration=3,split[a][b];[a]scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,boxblur=20:5[bg];[b]scale=720:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2"
+VF="[0:v]tpad=stop_mode=clone:stop_duration=3,scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,setsar=1"
 VF="$VF,drawtext=$TXT:textfile=$D/t/hook.txt:fontsize=56:y=h*0.34:enable='between(t,0,2.2)'"
 i=0
 grep -v '^#' $S | while IFS='|' read txt a b; do echo -n "$txt" > $D/t2/s$i.txt; echo "$i|$a|$b"; i=$((i+1)); done > $D/t2/idx
