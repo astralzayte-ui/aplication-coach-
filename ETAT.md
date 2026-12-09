@@ -1,10 +1,31 @@
 # Où on en est
 
-> Mis à jour le **03/10/2026**.
+> Mis à jour le **09/12/2026**.
 > Claude le lit en ouvrant une session, et l'écrit à chaque décision.
-> **Trois lignes suffisent à savoir. Le reste est du détail.**
+> **Le bloc ci-dessous fait foi. Tout ce qui est plus bas est l'historique (SILENCE, puis ONYX) : ne pas le prendre pour l'état actuel.**
 
 ---
+
+```
+PROJET      AMBRE NOIRE PARIS — mode femme, ambrenoireparis.com (Shopify eu5ths-zu)
+SOCIÉTÉ     Onyx Street Wear LLC (Wyoming) · fournisseur TeemDrop (Chine)
+LIVRAISON   France seulement · rapide 5 à 10 jours · 8,99 € · offerte dès 2 articles
+            réglée par MARCHÉ (Shopify « market-driven shipping »), pas par profil
+PRIX        marge visée 13 € par article seul · preuves : marque/preuves-prix/
+CONTACT     WhatsApp +212 786 496 999 · ambrenoirparis00@gmail.com
+            Insta @ambrenoireparis · TikTok @ambrenoirparis
+AVIS        Judge.me gratuit, aucun avis importé · modération manuelle demandée à Claude Chrome
+ON ATTEND   le numéro IOSS (EAS) · réponses du support TeemDrop (retours, colis groupés)
+AVANT DE POSTER  prompts Claude Chrome (Shopify, TeemDrop, nom de domaine) ·
+            matières des fiches · commande test en mode test (0 €)
+PUBS        2 par jour (12 h et 20 h) · voix clonée VoxCPM2 · musique neuve à chaque pub
+            bilan auto chaque lundi midi (Apify + Shopify)
+```
+
+---
+
+## (historique) SILENCE, octobre 2026
+
 
 ```
 PROJET      SILENCE — streetwear, France et Maroc
@@ -393,7 +414,7 @@ site, le budget et le skill, et le lui dire franchement.
 
 ---
 
-## Les décisions prises, à ne pas rouvrir
+## (historique SILENCE) Les décisions prises à l'époque — remplacées par le bloc du haut
 
 ```
 🔴  pas de paiement à la livraison, nulle part — carte uniquement

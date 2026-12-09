@@ -1,5 +1,7 @@
 # Grille de prix — figée
 
+> ⚠️ **Ancien projet SILENCE (streetwear homme). Ne vaut pas pour Ambre Noire Paris.** Prix actuels : dans Shopify et `marque/preuves-prix/`. Livraison actuelle : 8,99 €, offerte dès 2 articles.
+
 > **Refaite le 25/09/2026**, après le relevé réel des prix concurrents.
 > Ne pas modifier sans accord explicite du propriétaire.
 
