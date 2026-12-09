@@ -105,3 +105,18 @@
 |---|---|---|---|
 | 1 | 08/12/2026 | Ensemble jogging | https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02Sk4pnIm/hf_20261208_191604_232256de-8cba-4344-88dc-483449f00c0d.mp3 |
 | 2 | 08/12/2026 | Sac cabas en suédine | https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02Sk4pnIm/hf_20261208_193655_a14d5494-b6f9-47da-a6c6-3ebac2389407.mp3 |
+
+## Calendrier des prochaines pubs (fixé le 09/12/2026)
+
+| Jour | Heure | Produit | Vidéo modèle (n° de la liste) |
+|---|---|---|---|
+| 2 | 12 h | Robe longue satinée à bretelles (37,90 €) | n°12 Oh Polly satin — https://www.tiktok.com/@ohpolly/video/7335035112322616609 |
+| 2 | 20 h | Pull col roulé grosse maille (37,90 €) | n°30 Edikted — https://www.tiktok.com/@edikted/video/7423791308931894574 |
+| 3 | 12 h | Trench court ceinturé (40,90 €) | n°15 Sézane — https://www.tiktok.com/@sezane/video/7488868433560472854 |
+| 3 | 20 h | Top corset (32,90 €) | n°23 PLT — https://www.tiktok.com/@prettylittlething/video/7025612749153537285 |
+| 4 | 12 h | Ensemble maille col montant + pantalon (49,90 €) | n°2 Oh Polly — https://www.tiktok.com/@ohpolly/video/7201922982598528262 |
+| 4 | 20 h | Jupe longue plissée satinée (34,90 €) | n°26 Meshki — https://www.tiktok.com/@meshki/video/7328549698665581831 |
+| 5 | 12 h | Pantalon parachute camouflage (36,90 €) | n°5 Edikted — https://www.tiktok.com/@edikted/video/7173433740562107650 |
+| 5 | 20 h | Robe blazer cintrée (44,90 €) | n°1 Oh Polly — https://www.tiktok.com/@ohpolly/video/7338051988904529185 |
+| 6 | 12 h | Écharpe tartan (22,90 €, offerte avec un 2e article) | n°50 NA-KD — https://www.tiktok.com/@nakdfashion/video/7184024572826504454 |
+| 6 | 20 h | Pull duveteux épaules dénudées (34,90 €) | n°51 Edikted — https://www.tiktok.com/@edikted/video/7056125086587211010 |
