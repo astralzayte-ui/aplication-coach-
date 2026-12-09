@@ -14,11 +14,10 @@ LIVRAISON   France seulement · rapide 5 à 10 jours · 8,99 € · offerte dès
 PRIX        marge visée 13 € par article seul · preuves : marque/preuves-prix/
 CONTACT     WhatsApp +212 786 496 999 · ambrenoirparis00@gmail.com
             Insta @ambrenoireparis · TikTok @ambrenoirparis
-AVIS        Judge.me gratuit, aucun avis importé · modération manuelle demandée à Claude Chrome
+AVIS        Judge.me gratuit, aucun avis importé · modération manuelle, bouton noir
 TVA         IOSS de TeemDrop activé le 09/12 (27 pays UE) : TVA payée dans chaque commande TeemDrop
 ON ATTEND   réponses du support TeemDrop (retours, colis groupés) · IOSS perso EAS = optionnel
-AVANT DE POSTER  prompts Claude Chrome (Shopify, TeemDrop, nom de domaine) ·
-            matières des fiches · commande test en mode test (0 €)
+TEST        commande test #1001 OK le 09/12 : paiement, mails, livraison offerte, arrivée chez TeemDrop (annulée)
 PUBS        2 par jour (12 h et 20 h) · voix clonée VoxCPM2 · musique neuve à chaque pub
             bilan auto chaque lundi midi (Apify + Shopify)
 ```
