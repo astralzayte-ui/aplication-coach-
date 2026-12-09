@@ -538,3 +538,10 @@ Les fichiers montés sont dans le scratchpad (effacé un jour) : on remonte depu
 | Hoodie ailes | hf_20261121_192405_1274ba46…mp4 | hf_20261121_192408_9dd0ccf6…mp3 | « Les ailes argentées dans le dos… lien est en bio ! » | 32,90 € |
 | Ensemble hoodie | hf_20261121_190831_f56ff3a2…mp4 | hf_20261121_191729_c760af04…mp3 | « Fini les jeans. Cet ensemble… lien en bio ! » | 39,90 € |
 Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02Sk4pnIm/<nom du fichier>
+
+## GOOGLE ADS (09/12 soir)
+- Appli Shopify « Google & YouTube » installée, compte Google perso de Julien associé.
+- Merchant Center 5929351209 « Ambre Noire Paris » : 783 variantes envoyées, 0 refusée, en révision (3-7 j). Livraison 8,99 € fixe, retours 14 j.
+- Google Ads 132-117-1397 (EUR, heure de Paris, facturation Maroc) relié au Merchant Center. Pas de carte, aucune campagne.
+- Compte 108-202-7382 = création abandonnée, à ignorer.
+- Reste : relier Ads dans l'appli Shopify (conversions), carte de Julien, campagne Shopping/PMax France ~4,50 €/j × 14 j (700 DH) après son oui.
