@@ -545,3 +545,4 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
 - Google Ads 132-117-1397 (EUR, heure de Paris, facturation Maroc) relié au Merchant Center. Pas de carte, aucune campagne.
 - Compte 108-202-7382 = création abandonnée, à ignorer.
 - Reste : relier Ads dans l'appli Shopify (conversions), carte de Julien, campagne Shopping/PMax France ~4,50 €/j × 14 j (700 DH) après son oui.
+- Conversion Google Ads « Achat Shopify » : AW-18626032170 / fmA3CMSj_MgdEKrkyrFF, branchée sur « Paiement terminé » dans l appli Shopify. Suivi avancé NON activé (choix).
