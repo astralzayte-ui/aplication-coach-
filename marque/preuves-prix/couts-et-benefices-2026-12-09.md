@@ -52,3 +52,6 @@
 | Sweat zippé ailes à paillettes | 42,90 € | 25,72 € | (comprise) | 10,21 € | **15,96 €** | 32,90 € |
 | Pull court épaules tombantes | 43,90 € | 26,27 € | (comprise) | 10,40 € | **16,22 €** | 33,90 € |
 | Sac cabas en suédine | 50,90 € | 31,81 € | (comprise) | 11,78 € | **16,30 €** | 40,90 € |
+
+## 09/12 soir — marge plafonnée à 14 € (demande de Julien)
+Baissés : sac cabas suédine 47,90 · pull court épaules tombantes 40,90 · sweat ailes 39,90 · robe col polo 35,90 · jogging 32,90 · ensemble polaire 38,90 · mini-robe résille 30,90 · pull rayé col châle 36,90 · robe dos nu 33,90 · sac suédine à boucle 26,90 · gilet laine 29,90 · écharpe léopard 22,70. Marges nouvelles : 13,2 à 14,0 €.
