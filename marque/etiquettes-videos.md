@@ -120,3 +120,4 @@
 | 5 | 20 h | Robe blazer cintrée (44,90 €) | n°1 Oh Polly — https://www.tiktok.com/@ohpolly/video/7338051988904529185 |
 | 6 | 12 h | Écharpe tartan (22,90 €, offerte avec un 2e article) | n°50 NA-KD — https://www.tiktok.com/@nakdfashion/video/7184024572826504454 |
 | 6 | 20 h | Pull duveteux épaules dénudées (34,90 €) | n°51 Edikted — https://www.tiktok.com/@edikted/video/7056125086587211010 |
+- Pub 3 robe satinée jaune (musique Epidemic jazz) · Pub 4 pull grosse maille (musique Epidemic funky) — voix de la sœur, 10/12, sans prix, sans mention IA écrite.
