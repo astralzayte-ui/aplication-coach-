@@ -553,3 +553,13 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
    + lui expliquer aussi : Google peut dépenser jusqu'à 2 fois le budget certains jours (jusqu'à 20 € pour 10 €/jour, compensé sur le mois) → mettre plusieurs dizaines d'euros sur la carte, sinon le paiement est refusé et la pub s'arrête.
 3. Il dit « go » → je lance (10 €/jour, à partir de 18 h) → je dis « c'est fait ».
 - **Pilotage Google Ads = Zapier (gratuit)** : appli « Google Ads » activée, connexion par défaut 022006df-41a7-82ed-8f24-af028b0d5cc3 (compte perso, avec l autorisation Ads). Compte vu : 1321171397. Actions : campagnes (statut, recherche), rapports, et requêtes API brutes (_zap_raw_request) pour zone, budget, horaires. L ancienne connexion 02d23942… n a pas l autorisation Ads : ne pas l utiliser.
+
+## RÉGLAGES OBLIGATOIRES DE LA CAMPAGNE GOOGLE (décidés 10/12, à appliquer à la création)
+- Titres produits : « … femme » ajouté aux 52 (fait le 10/12).
+- Final URL Expansion OFF : le clic va sur la fiche du produit cliqué, jamais FAQ/CGV/pages.
+- Textes générés automatiquement par Google OFF (assets automatiques).
+- Mots exclus : homme, enfant, gratuit, shein (+ variantes : hommes, garçon, fille, bébé, free).
+- Zone : Sud-Est sans Lyon/Marseille/Nice/Grenoble. Budget 10 €/j, heures dès 18 h.
+- 14 jours SANS AUCUN changement après le lancement.
+- Produits : Julien envoie ses meilleurs → campagne limitée à ces produits.
+- REFUSÉ : fausses promotions (prix barrés jamais pratiqués) = illégal + suspension Merchant Center.
