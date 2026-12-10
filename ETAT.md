@@ -564,3 +564,4 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
 - Produits : Julien envoie ses meilleurs → campagne limitée à ces produits.
 - REFUSÉ : fausses promotions (prix barrés jamais pratiqués) = illégal + suspension Merchant Center.
 - **Code BIENVENUE10** (créé le 10/12) : -10 % sur toute la commande, 30 utilisations max puis s arrête tout seul, 1 fois par cliente, cumulable avec la livraison offerte. Testé : 32,90 → 29,61. Bandeau du site enregistré, PAS encore en ligne (attend le oui).
+- **Produits de la campagne Google (choisis par Julien, 10/12)** : Ensemble pull à volants + jupe longue (15542427451694) · Mini-robe ajustée en résille (15546617954606) · Robe blazer cintrée (15542426796334) · Écharpe en mohair (15546628702510) · Sac cabas en suédine (15546623918382) · Trench court ceinturé (15542402449710).
