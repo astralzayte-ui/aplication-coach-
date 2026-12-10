@@ -565,3 +565,13 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
 - REFUSÉ : fausses promotions (prix barrés jamais pratiqués) = illégal + suspension Merchant Center.
 - **Code BIENVENUE10** (créé le 10/12) : -10 % sur toute la commande, 30 utilisations max puis s arrête tout seul, 1 fois par cliente, cumulable avec la livraison offerte. Testé : 32,90 → 29,61. Bandeau du site enregistré, PAS encore en ligne (attend le oui).
 - **Produits de la campagne Google (choisis par Julien, 10/12)** : Ensemble pull à volants + jupe longue (15542427451694) · Mini-robe ajustée en résille (15546617954606) · Robe blazer cintrée (15542426796334) · Écharpe en mohair (15546628702510) · Sac cabas en suédine (15546623918382) · Trench court ceinturé (15542402449710).
+
+## CAMPAGNE GOOGLE CRÉÉE (10/12, EN PAUSE, 0 € dépensé) — via Zapier, API Google Ads v24
+- Campagne 24625873858 « Ambre Shopping Sud-Est (6 phares) » : Shopping standard, Maximiser les clics, CPC max 0,60 €, recherche Google seulement (pas de partenaires ni Display).
+- Budget 16163642552 : 10 €/jour.
+- Zones : Auvergne-Rhône-Alpes (9069525) + PACA (20332), présence seulement ; exclues : Lyon, Marseille, Nice, Grenoble.
+- Horaires : tous les jours 18 h – minuit.
+- Mots exclus : homme(s), enfant(s), gratuit, shein, garçon, bébé, fillette.
+- Groupe 205830857987 « 6 produits phares » : seulement les produits avec l'étiquette custom_label_0 = « phare » (métachamp mm-google-shopping.custom_label_0 posé sur les 6 produits dans Shopify), tout le reste exclu.
+- À vérifier avant d'activer : que Merchant Center a bien reçu l'étiquette « phare » (sinon 0 produit diffusé).
+- Pour lancer : carte ajoutée par Julien → campagne « Activer ». Puis 14 jours sans aucun changement.
