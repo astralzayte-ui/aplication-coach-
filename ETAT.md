@@ -546,3 +546,8 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
 - Compte 108-202-7382 = création abandonnée, à ignorer.
 - Reste : relier Ads dans l'appli Shopify (conversions), carte de Julien, campagne Shopping/PMax France ~4,50 €/j × 14 j (700 DH) après son oui.
 - Conversion Google Ads « Achat Shopify » : AW-18626032170 / fmA3CMSj_MgdEKrkyrFF, branchée sur « Paiement terminé » dans l appli Shopify. Suivi avancé NON activé (choix).
+
+## PROCÉDURE « ON LANCE LA PUB GOOGLE » (demandée par Julien, 10/12)
+1. Il dit « aujourd'hui on lance la pub » → je réponds : « OK, on branche ta carte » (10 € dessus).
+2. Il dit « OK, on lance la pub » → AVANT de lancer, j'explique la stratégie à Zineb, EN ARABE : zone Sud-Est (Rhône-Alpes + PACA) sans Lyon, Marseille, Nice, Grenoble ; pourquoi : le plus d'argent hors Paris (55 % renoncent faute d'argent contre 66 % Sud-Ouest), pas de Zara à côté (46 % des ruraux ont du mal à trouver un magasin), moins cher que Paris. Source : Ifop 2025.
+3. Il dit « go » → je lance (10 €/jour, à partir de 18 h) → je dis « c'est fait ».
