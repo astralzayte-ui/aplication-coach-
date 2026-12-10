@@ -80,3 +80,4 @@
 - **[2026-12-09] Pubs : plus JAMAIS de prix dans la voix ni à l écran** (un prix fait fuir avant de voir le site). Do instead : fin = « Disponible en bio, Ambre Noire Paris. ». Marge max 14 € par article.
 - **[2026-12-10] Julien : « pas logique, sois plus direct ».** Do instead : 1re réponse = la conclusion d abord, en 1 phrase, puis 2-3 puces max. Jamais un « oui » suivi d une nuance qui le contredit. Exemple concret, zéro terme technique (« Shopping », « PMax »…).
 - **[2026-12-10] Le format qu il comprend du 1er coup** (validé par lui) : 1 phrase réponse, 1 image du quotidien (« c est comme une vitrine »), liste ✅ / ❌ de ce qu on peut faire, 1 phrase qui rassure. Do instead : utiliser ce format dès la 1re réponse.
+- **[2026-12-10] Toujours donner le lien cliquable.** Dès qu une étape se passe dans un autre onglet ou site qui n est sans doute pas déjà ouvert, donner le lien direct (https://…) pour qu il n ait rien à taper. Guider étape par étape, une à la fois.
