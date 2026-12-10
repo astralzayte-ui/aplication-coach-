@@ -25,6 +25,7 @@ Réflexes :
 | page qui ne convertit pas | `cro` |
 | écrire un texte de vente | `copywriting` |
 | pubs : espionner, décortiquer, fabriquer, tester, payer | `pub` |
+| Google Ads (lancer, régler, optimiser) | `google-ads` (routeur), `gads-*` |
 | variantes de pub en masse | `ad-creative` |
 | stratégie de campagne payante | `ads` |
 | leviers d'achat, psychologie | `marketing-psychology` |
