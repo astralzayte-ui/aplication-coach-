@@ -576,3 +576,4 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
 - À vérifier avant d'activer : que Merchant Center a bien reçu l'étiquette « phare » (sinon 0 produit diffusé).
 - Pour lancer : carte ajoutée par Julien → campagne « Activer ». Puis 14 jours sans aucun changement.
 - **11/12 : CAMPAGNE ACTIVÉE** (Éligible, apprentissage). Prépaiement 70 € payé le 11/12 (Mastercard •7130). Ne rien changer jusqu au 25/12 (14 jours).
+- **11/12 : filtre « phare » abandonné** (l étiquette custom_label_0 n est pas arrivée chez Google → « tous les produits exclus »). Le groupe montre maintenant TOUS les produits (listing group racine UNIT 0,50 €). Côté Ads, 1 seul produit visible pour l instant (NOT_ELIGIBLE, « aucune campagne ») : les autres arrivent avec la synchro. À revoir : remettre les 6 phares par item_id (format shopify_ZZ_<produitId>_<varianteId>).
