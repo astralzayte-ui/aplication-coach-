@@ -575,3 +575,4 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
 - Groupe 205830857987 « 6 produits phares » : seulement les produits avec l'étiquette custom_label_0 = « phare » (métachamp mm-google-shopping.custom_label_0 posé sur les 6 produits dans Shopify), tout le reste exclu.
 - À vérifier avant d'activer : que Merchant Center a bien reçu l'étiquette « phare » (sinon 0 produit diffusé).
 - Pour lancer : carte ajoutée par Julien → campagne « Activer ». Puis 14 jours sans aucun changement.
+- **11/12 : CAMPAGNE ACTIVÉE** (Éligible, apprentissage). Prépaiement 70 € payé le 11/12 (Mastercard •7130). Ne rien changer jusqu au 25/12 (14 jours).
