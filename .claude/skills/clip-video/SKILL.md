@@ -86,6 +86,23 @@ derrière le texte), 1 à 1,4 s chacune ; 3-4 moments plein cadre par minute (`p
 Les petits mots (articles, pronoms) restent écrits mais minuscules ; la référence en saute ~15 %, on ne le fait pas
 sans l'accord de l'utilisateur (il veut les vraies paroles).
 
+
+**4. Placement des images : le mot chanté n'est JAMAIS caché** (analyse Gemini du clip de référence, déc. 2026, après le clip « Dedans » où des icônes et photos passaient devant les sous-titres)
+
+Mesuré sur la référence :
+- Le mot chanté est au premier plan 100 % du temps. Une image peut passer devant des mots déjà chantés (~20 % du temps), jamais devant le mot en cours.
+- Place de l'image par rapport au mot : à côté 50 %, dans un espace vide de l'écran 25 %, en grand derrière (silhouette sombre) 15 %, au-dessus ou en dessous 10 %.
+- Chevauchement avec le mot chanté : 0 %. Marge vide d'environ 5 % de la hauteur d'écran entre l'image et le mot.
+- Grande image (plus de 30 % de l'écran) : derrière le texte, assombrie (opacité ~40 %). Le texte reste lisible à 100 %.
+- 1 à 2 images à l'écran en même temps, au maximum. L'image apparaît pile sur le mot associé.
+- Photos : 15-25 % de l'écran, cadrées, derrière le texte, 1 à 2 s.
+
+Ce que fait le moteur tout seul (`placeImages()` dans engine.js, désactivable avec `"placement_auto": false`) :
+- les icônes sont poussées hors de la boîte du mot chanté (et de son groupe de mots rapides) + 5 % de marge, du côté le plus proche qui reste dans l'écran ;
+- les photos et les images de plus de 30 % de l'écran passent derrière le texte (couche `fond`) et s'assombrissent à 45 % quand le mot chanté passe dessus ;
+- 3e image qui arrive : la plus ancienne disparaît ;
+- vérification obligatoire : rendre des images fixes aux moments des images (`--images`) et contrôler qu'aucun mot chanté n'est caché.
+
 ## Refaire le délire sur une nouvelle musique
 
 ```bash

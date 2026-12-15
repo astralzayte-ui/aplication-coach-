@@ -498,6 +498,7 @@
     st.mosCluster = st.blocks.map(b => b.cluster).find(c => c.mos) || null;
     rythmeVariable();
     buildCamera();
+    if (P.placement_auto !== false) placeImages();
     st.kicks = ((P.rythme && P.rythme.kicks) || []).filter(k => k.f > 0.3);
     st.beats = ((P.rythme && P.rythme.beats) || []).map(t => ({ t }));
     // titres usés
@@ -587,6 +588,52 @@
     const after = Math.max(0, t - k.t - k.d);
     s.z *= k.hold ? 1 - Math.min(0.06, after * 0.02) : k.pousse ? 1 + Math.min(0.12, after * 0.07) : 1 + Math.min(0.05, after * 0.03); // mot tenu : la caméra pousse
     return s;
+  }
+  // ---------- placement des images (norme 4) : le mot chanté n'est jamais caché ----------
+  // boîte écran du mot chanté (et de son groupe de mots rapides) au temps t
+  function motBox(t) {
+    const iw = lastIdx(st.mots, t, 't0'); if (iw < 0) return null;
+    const w = st.mots[iw], lead = w.grp || w, ws = [lead, ...st.mots.filter(m => m.grp === lead)];
+    const cam = camAt(t), c = Math.cos(cam.r), s = Math.sin(cam.r);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const m of ws) {
+      const [wx, wy] = wordCenter(m), dx = (wx - cam.x) * cam.z, dy = (wy - cam.y) * cam.z;
+      const sx = W / 2 + dx * c - dy * s, sy = H / 2 + dx * s + dy * c, a = cam.r + m.block.rot + m.lrot;
+      const hw = (m.w * Math.abs(Math.cos(a)) + m.h * Math.abs(Math.sin(a))) / 2 * cam.z, hh = (m.w * Math.abs(Math.sin(a)) + m.h * Math.abs(Math.cos(a))) / 2 * cam.z;
+      x0 = Math.min(x0, sx - hw); x1 = Math.max(x1, sx + hw); y0 = Math.min(y0, sy - hh); y1 = Math.max(y1, sy + hh);
+    }
+    return { x0, x1, y0, y1 };
+  }
+  function placeImages() {
+    const L = (P.images || []).filter(im => im.t0 >= 0).sort((a, b) => a.t0 - b.t0), M = 0.05 * H;
+    const actifs = [];
+    for (const im of L) {
+      const sz = Math.round(im.taille * H), spr = im.photo ? photoSprite(im, sz) : sprite(im.icone, im.style, sz); if (!spr) continue;
+      const hw = spr.cv.width / 2 * 1.06, hh = spr.cv.height / 2 * 1.06;
+      // photos et grandes images : derrière le texte, assombries si elles passent sous le mot
+      if (im.photo || (2 * hw) * (2 * hh) > 0.3 * W * H) { im.couche = 'fond'; im._grand = true; }
+      // 2 images à la fois au maximum : la plus ancienne s'en va
+      for (let k = actifs.length - 1; k >= 0; k--) if (actifs[k].t1 <= im.t0) actifs.splice(k, 1);
+      while (actifs.length >= 2) { const o = actifs.shift(); o.t1 = Math.max(o.t0 + 0.3, im.t0 + 0.08); }
+      actifs.push(im);
+      if (im._grand) continue;
+      // icônes : poussées hors de la boîte du mot chanté + marge (calcul fait une fois, au moment où l'image apparaît)
+      let x = im.x * W, y = im.y * H;
+      for (const tr of [im.t0 + 0.3, im.t0 + 0.8]) {
+        const b = motBox(Math.min(tr, im.t1 - 0.05)); if (!b) continue;
+        const X0 = b.x0 - M - hw, X1 = b.x1 + M + hw, Y0 = b.y0 - M - hh, Y1 = b.y1 + M + hh;
+        if (x <= X0 || x >= X1 || y <= Y0 || y >= Y1) continue;
+        const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+        const opts = [
+          { x: x < cx ? X0 : X1, y }, { x: x < cx ? X1 : X0, y },
+          { x, y: y < cy ? Y0 : Y1 }, { x, y: y < cy ? Y1 : Y0 }];
+        const inside = o => o.x - hw * 0.5 >= 0 && o.x + hw * 0.5 <= W && o.y - hh * 0.5 >= 0 && o.y + hh * 0.5 <= H;
+        let best = null, bd = Infinity;
+        for (const o of opts) { const d = Math.hypot(o.x - x, o.y - y); if (inside(o) && d < bd) { bd = d; best = o; } }
+        if (best) { x = best.x; y = best.y; } else { im.couche = 'fond'; im._grand = true; break; }
+      }
+      im.x = x / W; im.y = y / H;
+    }
   }
   function camAt(t) {
     const K = st.cams; if (!K.length) return { x: 0, y: 0, z: 1, r: 0 };
@@ -727,6 +774,7 @@
         a = clamp(p / 0.25, 0, 1);
       }
       if (rest < 0.1) { if (im.sortie === 'fondu') a *= rest / 0.1; else sy = rest / 0.1; } // sortie : écrasement vertical
+      if (im._grand) { const b = motBox(t), hw = spr.cv.width / 2, hh = spr.cv.height / 2; if (b && x + hw > b.x0 && x - hw < b.x1 && y + hh > b.y0 && y - hh < b.y1) a *= 0.45; }
       if (im.miroir) c.save();
       if (im.tourne) rot += im.tourne * DEG * dt;
       if (im.bob) { y -= Math.abs(Math.sin(dt * 11)) * sz * 0.05; rot += Math.sin(dt * 11) * 0.05; }
