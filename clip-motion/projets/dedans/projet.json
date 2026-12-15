@@ -449,11 +449,6 @@
  ],
  "effets": [
   {
-   "type": "glitchrgb",
-   "t0": 0.0,
-   "t1": 0.35
-  },
-  {
    "type": "cible",
    "sur": "CERNÉ",
    "decal": -0.1,
@@ -570,8 +565,8 @@
   {
    "type": "glitchrgb",
    "sur": "DANGER",
-   "decal": -0.05,
-   "duree": 0.4
+   "decal": -0.12,
+   "duree": 0.15
   },
   {
    "type": "fumee",

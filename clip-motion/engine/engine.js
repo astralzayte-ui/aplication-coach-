@@ -407,6 +407,36 @@
     }
   }
 
+
+  // ---------- rythme variable des sous-titres (comme le clip de référence) ----------
+  // Le débit suit le son : passages rapides = mots groupés par 2-3 qui tombent ensemble, animations sèches,
+  // caméra qui saute par groupe ; mots tenus / passages calmes = entrée lente, caméra qui pousse doucement.
+  function rythmeVariable() {
+    if (P.rythme_variable === false) return;
+    const E = (P.rythme && P.rythme.energie_10hz) || [], tri = [...E].sort((a, b) => a - b);
+    const lo = tri[Math.floor(tri.length * 0.2)] || 0, hi = tri[Math.floor(tri.length * 0.9)] || 1;
+    const en = t => clamp(((E[Math.round(t * 10)] ?? 0.5) - lo) / Math.max(1e-6, hi - lo), 0, 1);
+    const M = st.mots, R = P.rythme_reglages || {};
+    const vite = R.vite ?? 0.19, lent = R.lent ?? 0.5, maxG = R.groupe ?? 3;
+    let g = null;
+    M.forEach((w, i) => {
+      const prev = M[i - 1], next = M[i + 1];
+      const gap = prev ? w.t0 - prev.t0 : 9, hold = next ? next.t0 - w.t0 : 9, e = en(w.t0);
+      const k = lerp(1.35, 0.8, e); // son calme = plus lent, son fort = plus sec
+      w.vit = 'normal';
+      if (gap < vite && hold < vite * 1.3 && prev && prev.block === w.block && !w.block.pile) {
+        if (g && g.lead === prev.grpLead && g.n < maxG) { w.vit = 'rapide'; w.grp = g.lead; g.n++; }
+        else if (!prev.grp) { g = { lead: prev, n: 2 }; prev.vit = 'rapide'; prev.grpLead = prev; w.vit = 'rapide'; w.grp = prev; w.grpLead = prev; }
+        else g = null;
+        if (w.grp) { w.grpLead = w.grp; w.t0 = Math.max(w.grp.t0 + 0.035 * (g ? g.n - 1 : 1), Math.min(w.t0, w.grp.t0 + 0.09)); }
+      } else if (hold > lent || (e < 0.25 && hold > lent * 0.6)) w.vit = 'lent';
+      if (w.vit === 'rapide') { w.dur = 0.075; if (w.anim === 'vol' || w.anim === 'glisse') w.anim = 'ecrase'; }
+      else if (w.vit === 'lent') { w.dur = clamp(0.26 * k, 0.2, 0.38); if (w.anim !== 'vol' && w.anim !== 'chute') w.anim = w.fort ? 'grandit' : w.anim; w.pousse = clamp(hold, 0.5, 2.5); }
+      else w.dur = (AD[w.anim] || 0.13) * k;
+    });
+    for (let i = 1; i < M.length; i++) if (M[i].t0 < M[i - 1].t0) M[i].t0 = M[i - 1].t0; // ordre conservé
+  }
+
   // ---------- préparation ----------
   function setup() {
     const rnd = mulberry32(P.graine || 7);
@@ -466,6 +496,7 @@
     }
     for (const c of new Set(st.blocks.map(b => b.cluster))) if (c.mos) fillMosaic(c, rnd, pool);
     st.mosCluster = st.blocks.map(b => b.cluster).find(c => c.mos) || null;
+    rythmeVariable();
     buildCamera();
     st.kicks = ((P.rythme && P.rythme.kicks) || []).filter(k => k.f > 0.3);
     st.beats = ((P.rythme && P.rythme.beats) || []).map(t => ({ t }));
@@ -511,10 +542,12 @@
     const dz = P.mosaique && P.mosaique.dezoom;
     for (const w of st.mots) {
       if (dz && w.t0 >= dz[0]) break;
+      if (w.grp && !(prev && prev.block.cluster !== w.block.cluster)) { continue; } // mot groupé : la caméra reste sur le groupe
       const cut = !prev || prev.block.cluster !== w.block.cluster;
       const same = prev && prev.block === w.block;
       const ch = !cut && !same && w.block.chain; // virage de la chaîne : la caméra tourne pendant que le mot arrive
-      K.push({ t: w.t0 - (cut ? 0 : ch ? 0.22 : 0.05), d: cut ? 0 : same ? 0.16 : ch ? 0.42 : 0.26, to: target(w), cut, whip: !same && !cut && !ch, ease: ch ? eInOutCubic : null });
+      const f = w.vit === 'rapide' ? 0.65 : w.vit === 'lent' ? 1.7 : 1;
+      K.push({ t: w.t0 - (cut ? 0 : ch ? 0.22 : 0.05), d: cut ? 0 : (same ? 0.16 : ch ? 0.42 : 0.26) * (ch ? 1 : f), to: target(w), cut, whip: !same && !cut && !ch && w.vit !== 'lent', ease: ch ? eInOutCubic : w.vit === 'lent' ? eInOutCubic : null, pousse: w.pousse });
       prev = w;
     }
     if (dz && st.mosCluster) {
@@ -530,7 +563,7 @@
     const s = { x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), z: Math.exp(lerp(Math.log(a.z), Math.log(b.z), e)), r: a.r + angDiff(a.r, b.r) * e };
     if (k.whip) s.z *= 1 - 0.14 * Math.sin(Math.PI * p);
     const after = Math.max(0, t - k.t - k.d);
-    s.z *= k.hold ? 1 - Math.min(0.06, after * 0.02) : 1 + Math.min(0.05, after * 0.03);
+    s.z *= k.hold ? 1 - Math.min(0.06, after * 0.02) : k.pousse ? 1 + Math.min(0.12, after * 0.07) : 1 + Math.min(0.05, after * 0.03); // mot tenu : la caméra pousse
     return s;
   }
   function camAt(t) {
@@ -590,14 +623,14 @@
   const AD = { pop: 0.13, ecrase: 0.13, glisse: 0.13, vol: 0.22, chute: 0.16, grandit: 0.12 };
   function drawWord(c, w, t, z, dim) {
     const dt = t - w.t0; if (dt < 0) return;
-    if ((w.anim === 'vol' || w.anim === 'chute') && dt < AD[w.anim]) { // traînée : copies des images précédentes
+    if ((w.anim === 'vol' || w.anim === 'chute') && dt < (w.dur || AD[w.anim])) { // traînée : copies des images précédentes
       for (let k = 4; k >= 1; k--) if (dt - k * 0.0025 > 0) drawWordAt(c, w, t, z, dim, dt - k * 0.0025, 0.16);
     }
     drawWordAt(c, w, t, z, dim, dt, 1);
   }
   function drawWordAt(c, w, t, z, dim, dt, am) {
     c.save(); c.translate(w.lx, w.ly); if (w.lrot) c.rotate(w.lrot);
-    let a = 1; const D = AD[w.anim] || 0.13;
+    let a = 1; const D = w.dur || AD[w.anim] || 0.13;
     const around = (r, sx, sy) => { c.translate(w.w / 2, -w.h / 2); if (r) c.rotate(r); c.scale(sx, sy); c.translate(-w.w / 2, w.h / 2); };
     if (dt < D) {
       const p = dt / D, e = eOutExpo(p);
@@ -864,9 +897,26 @@
   };
 
   // ---------- intro / fin ----------
+  function introFin() { // fin de l'intro = fin de sa dernière étape (0 sans intro)
+    if (!P.intro) return 0; return Math.max(0, ...Object.values(P.intro).filter(Array.isArray).map(r => r[1]));
+  }
   function drawIntro(c, t) {
     const I = P.intro;
-    drawEffects(c, t, 'fond');
+    drawEffects(c, t, 'fond'); drawImages(c, t, 'fond');
+    if (inR(t, I.message)) { // dédicace : petite ligne blanche + grand mot rouge néon (P.message = "POUR TOI\nZEN")
+      const p = (t - I.message[0]) / (I.message[1] - I.message[0]), L = String(P.message || '').split('\n');
+      const pop = clamp(p / 0.07, 0, 1), out = clamp((p - 0.88) / 0.12, 0, 1); // fin : on traverse le texte (zoom) pile sur le temps
+      const s = (lerp(0.6, 1, eOutExpo(pop)) + 0.04 * p + 0.03 * punchAt(t)) * (1 + 2.2 * out * out);
+      c.save(); c.translate(W / 2, H * (I.loading ? 0.34 : 0.5)); c.scale(s, s); c.textAlign = 'center';
+      c.globalAlpha = pop * (1 - out * out);
+      if (L.length > 1) { c.font = F.droit(Math.round(70 * U)); c.shadowColor = 'rgba(255,255,255,0.6)'; c.shadowBlur = 18 * U; c.fillStyle = '#fff'; c.fillText(L[0], 0, -95 * U); }
+      const big = L[L.length - 1], px = Math.round(210 * U); c.font = F.droit(px);
+      c.shadowColor = 'rgba(255,0,20,0.95)'; c.shadowBlur = (40 + 25 * punchAt(t)) * U; c.fillStyle = '#e0141d'; c.fillText(big, 0, px * 0.38);
+      c.shadowBlur = 0; c.lineWidth = 3 * U; c.strokeStyle = '#ffb3b3'; c.strokeText(big, 0, px * 0.38);
+      c.restore(); c.textAlign = 'left'; c.globalAlpha = 1; c.shadowBlur = 0;
+      if (p < 0.04) glitch(c, t, 24 * U);
+    }
+    drawImages(c, t, 'avant');
     if (inR(t, I.credit)) {
       const p = (t - I.credit[0]) / (I.credit[1] - I.credit[0]);
       c.globalAlpha = clamp(p / 0.15, 0, 1) * clamp((1 - p) / 0.15, 0, 1);
@@ -949,8 +999,7 @@
   function drawScene(c, t, depth = 0) {
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.shadowBlur = 0;
     c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
-    const I = P.intro || {};
-    if (I.titre && t < I.titre[1]) { drawIntro(c, t); return; }
+    if (t < introFin()) { drawIntro(c, t); return; }
     if (P.fin && t >= P.fin[0]) { drawFin(c, t); return; }
     if (depth === 0 && P.recap && inR(t, P.recap)) {
       const r = st.recap[Math.max(0, lastIdx(st.recap, t))];
@@ -968,7 +1017,7 @@
   function post(c, t) {
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.shadowBlur = 0;
     const pu = punchAt(t), fi = lastIdx(st.flashes, t), fl = fi >= 0 ? st.flashes[fi] : null, since = fl ? t - fl.t : 9;
-    const inLyrics = !(P.intro && t < P.intro.titre[1]) && !(P.fin && t >= P.fin[0]);
+    const inLyrics = !(t < introFin()) && !(P.fin && t >= P.fin[0]);
     if (inLyrics && (pu > 0.85 || since < 0.07)) { // aberration chromatique
       const amt = (since < 0.07 ? 10 : 6 * (pu - 0.85) / 0.55 + 2) * U;
       const R = st.tmpR.getContext('2d'), C = st.tmpC.getContext('2d');
@@ -985,7 +1034,7 @@
   }
 
   function blurVector(t) { // déplacement à l'écran de l'image pendant l'obturation (180°)
-    const inLyrics = st.cams.length && !(P.intro && t < P.intro.titre[1]) && !(P.fin && t >= P.fin[0]) && !(P.recap && inR(t, P.recap));
+    const inLyrics = st.cams.length && !(t < introFin()) && !(P.fin && t >= P.fin[0]) && !(P.recap && inR(t, P.recap));
     if (!inLyrics) return [0, 0];
     const a = camAt(t), b = camAt(t - 0.22 / P.fps), dx = a.x - b.x, dy = a.y - b.y, c = Math.cos(b.r), s = Math.sin(b.r);
     return [-(dx * c - dy * s) * b.z, -(dx * s + dy * c) * b.z];
