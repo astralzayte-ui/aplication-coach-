@@ -117,6 +117,15 @@ def main():
             nb = b if b is not None else len(lyr)
             t0 = ta + (tb - ta) * (i - na) / (nb - na)
             temps[i] = (t0, t0 + 0.2)
+        # calage à la main d'une ligne mal entendue : "calage": {"46": [t0, t1]} (n° de ligne à partir de 0)
+        for ligne, (c0, c1) in cfg.get("calage", {}).items():
+            idx = [i for i, (k, _) in enumerate(lyr) if k == int(ligne)]
+            poids = [len(lyr[i][1]) + 2 for i in idx]
+            t = c0
+            for i, p in zip(idx, poids):
+                d = (c1 - c0) * p / sum(poids)
+                temps[i] = (t, t + d * 0.9)
+                t += d
         for (k, w), (t0, t1) in zip(lyr, temps):
             sortie.append({"t0": round(t0, 3), "t1": round(t1, 3), "txt": w, "phrase": k})
         print(f"mode PAROLES : {len(lyr)} mots, {len(corresp)} calés sur la voix, {len(lignes)} phrases")

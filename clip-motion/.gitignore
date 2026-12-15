@@ -4,3 +4,4 @@ out/
 projets/*/audio.*
 projets/*/mots_audio*.json
 projets/*/paroles.txt
+projets/*/timeline.json
