@@ -16,7 +16,7 @@ const THEMES={
   rouge:{bg:'braise',smoke:[200,8,14],dust:[255,90,30],hero:['#8a0012','#6e000e','#3e0007','#9a0016'],C:{}},
   crepuscule:{bg:'crepuscule',ofill:'rgba(12,30,60,.6)',mos:'#101a30',hero:['#a8431b','#1a2540','#0d1428','#c45424'],smoke:[40,80,170],dust:[255,170,90],C:{big:'#fff4e6',glow:'rgba(255,110,45,.85)',small:'#f3d3a4',sglow:'rgba(255,170,90,.4)',out:'#ff8a4c',agedBig:'#2c3554',agedSmall:'#28304c',hot:'#ff6a2b',white:'#eef1f6'}},
   ocre:{bg:'ocre',ofill:'rgba(255,240,220,.25)',mos:'#5a2410',hero:['#081733','#f2e2c6','#c9b493','#13284f'],smoke:[110,30,10],dust:[255,226,180],C:{big:'#ffffff',glow:'rgba(12,30,60,.95)',small:'#0c1e3c',sglow:'rgba(255,235,200,.35)',out:'#0c1e3c',agedBig:'#9a4326',agedSmall:'#a24d2e',hot:'#0c1e3c',white:'#fff6ea'}},
-  tropical:{bg:'tropical',ofill:'rgba(10,45,25,.6)',mos:'#0e2416',hero:['#a8761c','#173a24','#0c2014','#c48a22'],smoke:[30,90,55],dust:[220,255,150],C:{big:'#ffffff',glow:'rgba(70,220,130,.7)',small:'#e5c396',sglow:'rgba(229,195,150,.35)',out:'#f2c14e',agedBig:'#1f3a28',agedSmall:'#253f2c',hot:'#ffb13b',white:'#eef5ee'}}};
+  tropical:{bg:'tropical',ofill:'rgba(40,26,10,.55)',mos:'#0e2416',hero:['#a8761c','#173a24','#0c2014','#c48a22'],smoke:[30,90,55],dust:[220,255,150],C:{big:'#fff6e5',glow:'rgba(242,193,78,.55)',small:'#e8d3a9',sglow:'rgba(232,211,169,.35)',out:'#f2c14e',agedBig:'#7a6c52',agedSmall:'#6a5f49',hot:'#ffb13b',white:'#fff6e5'}}};
 const THEME_NAME=new URLSearchParams(location.search).get('theme')||/*THEME*/'tropical',THEME=THEMES[THEME_NAME]||THEMES.rouge;Object.assign(C,THEME.C);if(!Q.get('bg')&&THEME_NAME!=='rouge')BG=THEME.bg;
 const FB='"Saira Condensed",sans-serif',FS='Saira,sans-serif';
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k;
@@ -132,7 +132,7 @@ blocks.forEach((b,bi)=>b.words.forEach((w,j)=>{
   const cx=zone?(x0+x1)/2:lerp((x0+x1)/2,w.x+w.w/2,.4),cy=zone?(y0+y1)/2:lerp((y0+y1)/2,w.y+w.h/2,.4);
   const c=Math.cos(b.rot),s=Math.sin(b.rot);
   const z=cl(Math.min(900/(x1-x0+40),1500/(y1-y0+40)),.3,1.9);
-  const first=j===0&&bi>0,d=first?(b.trans==='cut'?0:b.trans==='rot'?.3:.22):(zone&&j>0&&b.words[j-1].t<Math.min(b.aS,b.bS)?.32:.16);
+  const first=j===0&&bi>0,d=first?(b.trans==='cut'?.2:b.trans==='rot'?.3:.22):(zone&&j>0&&b.words[j-1].t<Math.min(b.aS,b.bS)?.32:.16);
   K.push({t:w.t,x:b.ox+cx*c-cy*s,y:b.oy+cx*s+cy*c,z,r:b.rot,d,first});
 }));
 function camAt(t,i){
@@ -761,10 +761,10 @@ const FX={
 };
 
 const curBlock=t=>{let c=-1;blocks.forEach((b,i)=>{if(t>=b.t0)c=i});return c};
-function zoneDraw(g,b,t,list,cy){
+function zoneDraw(g,b,t,list,cy,m=1){
   list.forEach((e,i)=>{if(t<e.s)return;const nx=list.slice(i+1).find(q=>!PERSIST.has(q.f)&&!PERSIST.has(e.f));let a=1;
     if(nx&&!PERSIST.has(e.f)&&t>=nx.s){a=1-cl((t-nx.s)/.12,0,1);if(a<=0)return}
-    const A=b.anc[e.f]||b.anchor,d=t-e.s;g.save();g.translate(0,cy);g.globalAlpha=a;FX[e.f](g,b,d,A,t);g.restore()})}
+    const A=b.anc[e.f]||b.anchor,d=t-e.s;g.save();g.translate(0,cy);g.globalAlpha=a*m;FX[e.f](g,b,d,A,t);g.restore()})}
 function drawBlocks(g,t){
   const cur=curBlock(t);
   blocks.forEach((b,bi)=>{
@@ -772,7 +772,9 @@ function drawBlocks(g,t){
     g.save();g.translate(b.ox,b.oy);g.rotate(b.rot);
     if(!old){
       if(b.fx.includes('drapeau')){const A=b.anc.drapeau||b.anchor,d=t-A.t;if(d>=0){g.save();FX.drapeau(g,b,d,A,t);g.restore()}}
-      zoneDraw(g,b,t,b.za,b.aC);zoneDraw(g,b,t,b.zb,b.bC);
+      const OV=.26,et=t-b.t0,pb=bi>0?blocks[bi-1]:null,v=bi%3;
+      if(pb&&et<OV){const e=eio(cl(et/OV,0,1));[[pb.za,b.aC],[pb.zb,b.bC]].forEach(([L,cy])=>{g.save();if(v===0){g.translate(0,cy-260*e);g.scale(1+.2*e,1+.2*e)}else if(v===1){g.translate(-380*e,cy);g.scale(1-.2*e,1-.2*e)}else{g.translate(0,cy+220*e)}g.translate(0,-cy);zoneDraw(g,pb,t,L,cy,1-e);g.restore()})}
+      const ke=bi>0?eo(cl(et/.24,0,1)):1;[[b.za,b.aC],[b.zb,b.bC]].forEach(([L,cy])=>{g.save();if(v===0){g.translate(320*(1-ke),cy);g.rotate(.087*(1-ke))}else if(v===1){g.translate(0,cy);const s=.5+.5*ke;g.scale(s,s)}else{g.translate(0,cy+200*(1-ke));const s=.8+.2*ke;g.scale(s,s)}g.translate(0,-cy);zoneDraw(g,b,t,L,cy,ke);g.restore()});
       b.fx.forEach(f=>{if(ZA.has(f)||ZB.has(f)||!FX[f]||f==='drapeau')return;const A=b.anc[f]||b.anchor,d=f==='tunnel'?t-b.t0:t-A.t;if(d<0)return;g.save();FX[f](g,b,d,A,t);g.restore()})}
     const lastI=b.words.reduce((m,w,j)=>w.t<=t?j:m,-1);
     b.words.forEach((w,j)=>{
