@@ -22,9 +22,11 @@ const nbWorkers = parseInt(opt('workers', '3'), 10);
 const images = opt('images', null);
 
 const cfg = JSON.parse(fs.readFileSync(path.join(dossier, 'projet.json'), 'utf8'));
+const vertical = args.includes('--vertical') || cfg.format === 'vertical';
 const projet = {
   ...cfg,
-  W: Math.round(1920 * echelle / 2) * 2, H: Math.round(1080 * echelle / 2) * 2,
+  // format vertical 9:16 (TikTok / Instagram) : "format": "vertical" dans projet.json ou --vertical
+  W: Math.round((vertical ? 1080 : 1920) * echelle / 2) * 2, H: Math.round((vertical ? 1920 : 1080) * echelle / 2) * 2,
   mots: JSON.parse(fs.readFileSync(path.join(dossier, 'timeline.json'), 'utf8')),
   rythme: JSON.parse(fs.readFileSync(path.join(dossier, 'rythme.json'), 'utf8')),
   dossier_url: '/' + path.relative(RACINE, dossier).split(path.sep).join('/'),

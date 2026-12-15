@@ -21,6 +21,12 @@ const LISTE = {
   separe: 'g:split-body', danse: 'g:avoidance', assis: 'g:despair', crie: 'g:shouting', verre: 'g:glass-shot',
   plume: 'g:quill-ink', soleil: 'g:sun', coeur_plein: 'p:heart-fill', cash: 'g:cash', poing: 'g:fist', tv_icone: 'g:tv',
   main_couteau: 'g:knife-thrust', poing_pied: 'g:high-kick', marche: 'g:walk', medaille: 'g:laurels-trophy', billet: 'g:banknote',
+  van: 'p:van-fill', avion: 'p:airplane-landing-fill', champagne: 'p:champagne-fill', cigare: 'g:cigar', robe: 'p:dress-fill',
+  demon: 'g:devil-mask', appareil_photo: 'g:photo-camera', biceps: 'g:biceps', banane: 'g:banana', deux_doigts: 'p:hand-peace-fill',
+  palmier: 'g:palm-tree', cadeau: 'p:gift-fill', voiture: 'p:car-profile-fill', oeufs: 'g:fried-eggs', couverts: 'p:fork-knife-fill',
+  sac: 'g:hand-bag', sable: 'g:quicksand', danger: 'p:warning-fill', confettis: 'p:confetti-fill', lunettes: 'g:sunglasses',
+  groupe: 'p:users-three-fill', bague: 'g:big-diamond-ring', coeur_brise: 'p:heart-break-fill', lotus: 'g:lotus', elephant: 'g:elephant-head',
+  telephone: 'g:smartphone', verre_vin: 'p:wine-fill', couronne_reine: 'g:queen-crown', cible: 'g:bullseye', drapeau_vol: 'g:flying-flag',
 };
 const out = {};
 for (const [nom, src] of Object.entries(LISTE)) {

@@ -241,7 +241,7 @@
       if (it.stack) { it.w = Math.max(...it.ws.map(w => w.w)); it.h = it.ws[0].h + it.ws[1].h + gs; }
       else { it.w = it.ws[0].w; it.h = it.ws[0].h; }
     }
-    const gapX = S * 0.15 * scale, gapY = S * 0.13 * scale, maxW = S * scale * (5 + rnd() * 2.8);
+    const gapX = S * 0.15 * scale, gapY = S * 0.13 * scale, maxW = S * scale * (5 + rnd() * 2.8) * (W < H ? 0.5 : 1); // vertical : blocs plus étroits, texte plus gros
     const rows = []; let row = { items: [], w: 0, h: 0 };
     items.forEach((it, idx) => {
       if (row.items.length && row.w + gapX + it.w > maxW) { rows.push(row); row = { items: [], w: 0, h: 0 }; }
@@ -539,12 +539,24 @@
     const bw = B.w * cr + B.h * sr, bh = B.w * sr + B.h * cr;
     const wr = r + B.rot + w.lrot, cw = Math.abs(Math.cos(wr)), sw = Math.abs(Math.sin(wr));
     const ww = w.w * cw + w.h * sw, wh = w.w * sw + w.h * cw;
-    const zB = Math.min(0.78 * W / bw, 0.68 * H / bh), zW = Math.min(0.8 * W / ww, (P.hauteur_mot ?? 0.4) * H / wh);
+    const vert = W < H; // format vertical : le mot chanté ne doit pas toucher les bords
+    const zB = Math.min(0.78 * W / bw, 0.68 * H / bh), zW = Math.min((vert ? 0.64 : 0.8) * W / ww, (P.hauteur_mot ?? 0.4) * Math.min(W, H) / wh);
     const fm = P.zoom_mot ?? 0.7; // 0 = cadre la phrase entière, 1 = cadre le mot chanté
-    const z = Math.exp(lerp(Math.log(zB), Math.log(Math.min(zW, zB * 2.6)), fm));
+    const z = Math.exp(lerp(Math.log(zB), Math.log(Math.min(zW, zB * (vert ? 2.2 : 2.6))), fm));
     const [wx, wy] = wordCenter(w);
-    const fx = lerp(0.55, 0.85, P.zoom_mot ?? 0.7);
+    const fx = vert ? lerp(0.7, 0.95, P.zoom_mot ?? 0.7) : lerp(0.55, 0.85, P.zoom_mot ?? 0.7); // vertical : mot chanté bien centré
     return { x: lerp(B.x, wx, fx), y: lerp(B.y, wy, fx), z, r };
+  }
+  function groupTarget(w) { // vertical : la caméra cadre tout le groupe de mots rapides (sinon les mots suivants sortent de l'écran étroit)
+    const tg = target(w), mem = st.mots.filter(m => m.grp === w); if (!mem.length) return tg;
+    const c = Math.cos(tg.r), s = Math.sin(tg.r); let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+    for (const m of [w, ...mem]) {
+      const [mx, my] = wordCenter(m), u = mx * c - my * s, v = mx * s + my * c, a = tg.r + m.block.rot + m.lrot;
+      const hw = (m.w * Math.abs(Math.cos(a)) + m.h * Math.abs(Math.sin(a))) / 2, hh = (m.w * Math.abs(Math.sin(a)) + m.h * Math.abs(Math.cos(a))) / 2;
+      u0 = Math.min(u0, u - hw); u1 = Math.max(u1, u + hw); v0 = Math.min(v0, v - hh); v1 = Math.max(v1, v + hh);
+    }
+    const uc = (u0 + u1) / 2, vc = (v0 + v1) / 2;
+    return { x: uc * c + vc * s, y: -uc * s + vc * c, z: Math.min(tg.z, 0.82 * W / (u1 - u0), 0.5 * H / (v1 - v0)), r: tg.r };
   }
   function buildCamera() {
     const K = [];
@@ -557,7 +569,7 @@
       const same = prev && prev.block === w.block;
       const ch = !cut && !same && w.block.chain; // virage de la chaîne : la caméra tourne pendant que le mot arrive
       const f = w.vit === 'rapide' ? 0.65 : w.vit === 'lent' ? 1.7 : 1;
-      K.push({ t: w.t0 - (cut ? 0 : ch ? 0.22 : 0.05), d: cut ? 0 : (same ? 0.16 : ch ? 0.42 : 0.26) * (ch ? 1 : f), to: target(w), cut, whip: !same && !cut && !ch && w.vit !== 'lent', ease: ch ? eInOutCubic : w.vit === 'lent' ? eInOutCubic : null, pousse: w.pousse });
+      K.push({ t: w.t0 - (cut ? 0 : ch ? 0.22 : 0.05), d: cut ? 0 : (same ? 0.16 : ch ? 0.42 : 0.26) * (ch ? 1 : f), to: W < H ? groupTarget(w) : target(w), cut, whip: !same && !cut && !ch && w.vit !== 'lent', ease: ch ? eInOutCubic : w.vit === 'lent' ? eInOutCubic : null, pousse: w.pousse });
       prev = w;
     }
     if (dz && st.mosCluster) {
@@ -1064,7 +1076,7 @@
     post(ctx, t);
   };
   window.boot = async function (projet) {
-    P = projet; P.fps = P.fps || 30; W = P.W || 1920; H = P.H || 1080; U = H / 1080;
+    P = projet; P.fps = P.fps || 30; W = P.W || 1920; H = P.H || 1080; U = Math.min(W, H) / 1080; // vertical : unité sur le petit côté
     cv = document.getElementById('c'); cv.width = W; cv.height = H; ctx = cv.getContext('2d');
     await loadFonts(); await loadIcons(); await loadPhotos(); makeTextures(); setup();
     return { frames: Math.ceil(P.duree * P.fps), blocs: st.blocks.length, mots: st.mots.length, cams: st.cams.length };
