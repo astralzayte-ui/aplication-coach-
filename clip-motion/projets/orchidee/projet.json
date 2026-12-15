@@ -7,54 +7,54 @@
  "credit": "CLIP LYRICS\nRÉALISÉ PAR",
  "audio": "extrait_zen.mp3",
  "mots_audio": "mots_audio_zen.json",
- "paroles_debut": 3.0,
- "duree": 65.02,
+ "paroles_debut": 3.204,
+ "duree": 65.1,
  "fps": 30,
  "graine": 7,
  "intro": {
   "message": [
    0.0,
-   3.0
+   3.447
   ],
   "loading": [
    0.25,
-   3.0
+   3.084
   ]
  },
  "sections": [
   {
-   "t0": 3.0,
-   "t1": 38.6,
+   "t0": 3.204,
+   "t1": 38.677,
    "style": "couplet"
   },
   {
-   "t0": 38.6,
-   "t1": 45.6,
+   "t0": 38.677,
+   "t1": 45.677,
    "style": "refrain"
   },
   {
-   "t0": 45.6,
-   "t1": 51.6,
+   "t0": 45.677,
+   "t1": 51.677,
    "style": "refrainB"
   },
   {
-   "t0": 51.6,
-   "t1": 64.0,
+   "t0": 51.677,
+   "t1": 64.077,
    "style": "mosaique"
   }
  ],
  "mosaique": {
   "lettres": "SABE",
-  "t0": 51.6,
+  "t0": 51.677,
   "dezoom": [
-   62.9,
-   63.95
+   62.977,
+   64.027
   ],
-  "fin": 64.0
+  "fin": 64.077
  },
  "fin": [
-  64.0,
-  65.03999999999999
+  64.077,
+  65.117
  ],
  "feu": [
   "MAL",
@@ -77,7 +77,7 @@
  "images": [
   {
    "t0": 0.12,
-   "t1": 2.95,
+   "t1": 3.447,
    "icone": "coeur_plein",
    "style": "rose",
    "x": 0.79,
@@ -86,7 +86,8 @@
    "rot": 12,
    "anim": "pop",
    "bob": true,
-   "couche": "avant"
+   "couche": "avant",
+   "sortie": "fondu"
   },
   {
    "sur": "TIRAILLEURS",
@@ -313,7 +314,7 @@
   },
   {
    "sur": "ORCHIDÉES",
-   "apres": 53.0,
+   "apres": 53.077,
    "photo": "photos/orchidee.jpg",
    "style": "rouge",
    "cadre": "polaroid",
@@ -327,7 +328,7 @@
   },
   {
    "sur": "L'HEURE",
-   "apres": 53.0,
+   "apres": 53.077,
    "icone": "horloge",
    "style": "rouge",
    "x": 0.2,
@@ -342,23 +343,18 @@
   {
    "type": "fumee",
    "t0": 0,
-   "t1": 3.0,
+   "t1": 5.804,
    "couleur": "rouge"
   },
   {
    "type": "braises",
    "t0": 0,
-   "t1": 3.0
-  },
-  {
-   "type": "glitchrgb",
-   "t0": 2.85,
-   "t1": 3.05
+   "t1": 5.804
   },
   {
    "type": "fumee",
-   "t0": 3.0,
-   "t1": 5.5,
+   "t0": 3.077,
+   "t1": 5.577,
    "couleur": "gris"
   },
   {
@@ -397,7 +393,7 @@
   {
    "type": "glitchrgb",
    "sur": "MAL",
-   "apres": 17.4,
+   "apres": 17.477,
    "decal": 0,
    "duree": 0.25
   },
@@ -426,7 +422,7 @@
   {
    "type": "glitchrgb",
    "sur": "MARRE",
-   "apres": 23.5,
+   "apres": 23.577,
    "decal": 0,
    "duree": 0.6
   },
@@ -444,15 +440,15 @@
   {
    "type": "fumee",
    "sur": "C'EST",
-   "apres": 38.0,
+   "apres": 38.077,
    "decal": -0.2,
    "duree": 7,
    "couleur": "rouge"
   },
   {
    "type": "braises",
-   "t0": 38.6,
-   "t1": 51.6
+   "t0": 38.677,
+   "t1": 51.677
   },
   {
    "type": "pluie",
@@ -488,14 +484,14 @@
   },
   {
    "type": "fumee",
-   "t0": 51.6,
-   "t1": 64.0,
+   "t0": 51.677,
+   "t1": 64.077,
    "couleur": "rouge"
   },
   {
    "type": "braises",
-   "t0": 51.6,
-   "t1": 64.0
+   "t0": 51.677,
+   "t1": 64.077
   }
  ],
  "message": "POUR TOI\nZEN"

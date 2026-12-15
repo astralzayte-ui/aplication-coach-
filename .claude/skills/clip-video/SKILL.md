@@ -40,6 +40,32 @@ une au milieu (~50 %), une un peu avant la fin (~85 %), chacune sur un mot fort 
   ≈ 70 % avec seulement un lien) et ce qui ne peut pas être copié (photos, vidéos, logo du créateur).
 - Rappeler qu'une chanson du commerce publiée sans accord peut être bloquée ou monétisée par l'ayant droit.
 
+## Normes obligatoires (validées par l'utilisateur)
+
+**1. Rythme variable des sous-titres — jamais un débit uniforme.** Comme dans le clip de référence, le débit suit le son :
+- passages rapides (mots espacés de < 0,19 s) : les mots tombent **par groupes de 2-3** presque en même temps,
+  animation sèche (0,075 s, `ecrase`/`pop`), la caméra saute par groupe et pas à chaque mot ;
+- mots tenus ou suivis d'une pause (> 0,5 s) et passages calmes : entrée **lente** (0,2 à 0,38 s, `grandit`),
+  caméra qui glisse doucement (×1,7) puis **pousse** (zoom lent jusqu'à +12 %) tant que le mot est tenu ;
+- entre les deux : durée normale modulée par l'énergie du son (calme = ×1,35, fort = ×0,8).
+- C'est `rythmeVariable()` dans `engine/engine.js`, actif par défaut. Réglages : `"rythme_reglages": {"vite":0.19,"lent":0.5,"groupe":3}`,
+  `"rythme_variable": false` pour couper. Vérifier sur des images à 0,1 s d'intervalle qu'on voit bien des groupes ET des mots seuls lents.
+
+**2. Intro avec prod + loading (ou dédicace) : aucune coupure, ni au son ni à l'image.**
+- Le son de l'intro est la **vraie musique qui mène au premier mot** : prendre les 8 temps (≈ 3 s) juste avant le début
+  de l'extrait et **retirer la voix** avec Demucs (`pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu`
+  puis `pip install demucs` ; `python3 -m demucs --two-stems vocals -n htdemucs -o sep fenetre.wav` → `no_vocals.wav`).
+- Coupes **sur la grille des temps** (`beats` de `analyse_audio.py` sur le morceau entier) : début de l'extrait sur un temps
+  juste avant le premier mot, intro = 8 temps exactement (multiple de 4), raccord en fondu enchaîné de 40 ms
+  (`acrossfade=d=0.04`, segment d'intro rallongé de 0,04 s pour que l'extrait tombe pile sur le temps).
+- Ne jamais coller un bout de prod pris ailleurs dans le morceau (autre harmonie, autre niveau : ça s'entend).
+- Image : un seul fond continu (même fumée/braises de l'intro jusqu'à 2-3 s après le premier mot), le texte d'intro
+  **zoome à travers l'écran** dans les 12 % finaux et l'intro se termine pile au premier mot (`intro.message` jusqu'à
+  `t0` du 1er mot − 0,03). Pas de glitch couleur au raccord.
+- Dédicace : `"message": "POUR TOI\nPRÉNOM"`, `"intro": {"message":[0, t_premier_mot-0.03], "loading":[0.25, D-0.12]}` ;
+  les images avec `t0`/`t1` (ex. grand cœur rose `coeur_plein` style `rose`) s'affichent aussi pendant l'intro.
+- Personnages protégés (Disney, mangas…) : jamais ; proposer un élément original à la place.
+
 ## Refaire le délire sur une nouvelle musique
 
 ```bash
