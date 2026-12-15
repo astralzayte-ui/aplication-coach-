@@ -864,9 +864,25 @@
   };
 
   // ---------- intro / fin ----------
+  function introFin() { // fin de l'intro = fin de sa dernière étape (0 sans intro)
+    if (!P.intro) return 0; return Math.max(0, ...Object.values(P.intro).filter(Array.isArray).map(r => r[1]));
+  }
   function drawIntro(c, t) {
     const I = P.intro;
-    drawEffects(c, t, 'fond');
+    drawEffects(c, t, 'fond'); drawImages(c, t, 'fond');
+    if (inR(t, I.message)) { // dédicace : petite ligne blanche + grand mot rouge néon (P.message = "POUR TOI\nZEN")
+      const p = (t - I.message[0]) / (I.message[1] - I.message[0]), L = String(P.message || '').split('\n');
+      const pop = clamp(p / 0.07, 0, 1), s = lerp(0.6, 1, eOutExpo(pop)) + 0.04 * p + 0.03 * punchAt(t);
+      c.save(); c.translate(W / 2, H * (I.loading ? 0.34 : 0.5)); c.scale(s, s); c.textAlign = 'center';
+      c.globalAlpha = pop * clamp((1 - p) / 0.04, 0, 1);
+      if (L.length > 1) { c.font = F.droit(Math.round(70 * U)); c.shadowColor = 'rgba(255,255,255,0.6)'; c.shadowBlur = 18 * U; c.fillStyle = '#fff'; c.fillText(L[0], 0, -95 * U); }
+      const big = L[L.length - 1], px = Math.round(210 * U); c.font = F.droit(px);
+      c.shadowColor = 'rgba(255,0,20,0.95)'; c.shadowBlur = (40 + 25 * punchAt(t)) * U; c.fillStyle = '#e0141d'; c.fillText(big, 0, px * 0.38);
+      c.shadowBlur = 0; c.lineWidth = 3 * U; c.strokeStyle = '#ffb3b3'; c.strokeText(big, 0, px * 0.38);
+      c.restore(); c.textAlign = 'left'; c.globalAlpha = 1; c.shadowBlur = 0;
+      if (p < 0.05 || (p > 0.5 && p < 0.53)) glitch(c, t, 30 * U);
+    }
+    drawImages(c, t, 'avant');
     if (inR(t, I.credit)) {
       const p = (t - I.credit[0]) / (I.credit[1] - I.credit[0]);
       c.globalAlpha = clamp(p / 0.15, 0, 1) * clamp((1 - p) / 0.15, 0, 1);
@@ -949,8 +965,7 @@
   function drawScene(c, t, depth = 0) {
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.shadowBlur = 0;
     c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
-    const I = P.intro || {};
-    if (I.titre && t < I.titre[1]) { drawIntro(c, t); return; }
+    if (t < introFin()) { drawIntro(c, t); return; }
     if (P.fin && t >= P.fin[0]) { drawFin(c, t); return; }
     if (depth === 0 && P.recap && inR(t, P.recap)) {
       const r = st.recap[Math.max(0, lastIdx(st.recap, t))];
@@ -968,7 +983,7 @@
   function post(c, t) {
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.shadowBlur = 0;
     const pu = punchAt(t), fi = lastIdx(st.flashes, t), fl = fi >= 0 ? st.flashes[fi] : null, since = fl ? t - fl.t : 9;
-    const inLyrics = !(P.intro && t < P.intro.titre[1]) && !(P.fin && t >= P.fin[0]);
+    const inLyrics = !(t < introFin()) && !(P.fin && t >= P.fin[0]);
     if (inLyrics && (pu > 0.85 || since < 0.07)) { // aberration chromatique
       const amt = (since < 0.07 ? 10 : 6 * (pu - 0.85) / 0.55 + 2) * U;
       const R = st.tmpR.getContext('2d'), C = st.tmpC.getContext('2d');
@@ -985,7 +1000,7 @@
   }
 
   function blurVector(t) { // déplacement à l'écran de l'image pendant l'obturation (180°)
-    const inLyrics = st.cams.length && !(P.intro && t < P.intro.titre[1]) && !(P.fin && t >= P.fin[0]) && !(P.recap && inR(t, P.recap));
+    const inLyrics = st.cams.length && !(t < introFin()) && !(P.fin && t >= P.fin[0]) && !(P.recap && inR(t, P.recap));
     if (!inLyrics) return [0, 0];
     const a = camAt(t), b = camAt(t - 0.22 / P.fps), dx = a.x - b.x, dy = a.y - b.y, c = Math.cos(b.r), s = Math.sin(b.r);
     return [-(dx * c - dy * s) * b.z, -(dx * s + dy * c) * b.z];
