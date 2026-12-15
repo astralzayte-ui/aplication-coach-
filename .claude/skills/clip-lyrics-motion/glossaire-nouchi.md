@@ -27,3 +27,14 @@
 | next | passer au suivant, jeter quelqu'un | bouton « suivant » |
 | j'ai cerné | j'ai compris qui elle est | viseur qui se resserre sur le mot |
 | Imany | prénom (fille avec qui il traîne) | homme et femme qui marchent ensemble |
+
+## Ajouts expliqués par l'utilisateur (argot jeune, à réutiliser)
+| Mot / phrase | Sens | Mise en scène validée |
+|---|---|---|
+| on l'a trop déréglée | on l'a tellement gâtée (cadeaux, argent, sorties) que ses exigences ont explosé : plus rien ne l'impressionne | des gars la couvrent de cadeaux, jauge d'exigence qui monte au MAX, puis le Range arrive (sur le mot « Range ») et elle fait « BOF » bras croisés |
+| elle veut même pas le Range | même un Range Rover ne lui suffit plus | voiture sans marque écrite, elle tourne la tête |
+| j'l'ai cernée | j'ai compris qui elle est, je l'ai repérée | viseur qui verrouille la fille pendant qu'ils dansent |
+| mettre les deux doigts | geste des deux doigts levés pendant la danse | zoom caméra sur sa main en V pendant qu'il danse |
+| kpoclé | fille qui joue la fille bien mais ne l'est pas | la même femme : auréole sur sa tête (« fille bien »), puis vraie démone : cornes sur la tête, yeux rouges, queue, flammes |
+| 225 / enfant du pays / dur comme un bété | fierté ivoirienne, solide | une seule scène continue : il marche avec sa valise (Paris → Abidjan, drapeau, panneau), sur « bété » la vitre se brise sans changer d'image |
+| dedans / j'rentre en elle | être « dedans » | losange-portail vu de 3/4 : les danseurs (ou lui) s'envolent et rentrent dedans |
