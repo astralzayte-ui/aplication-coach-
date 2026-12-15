@@ -66,6 +66,26 @@ une au milieu (~50 %), une un peu avant la fin (~85 %), chacune sur un mot fort 
   les images avec `t0`/`t1` (ex. grand cœur rose `coeur_plein` style `rose`) s'affichent aussi pendant l'intro.
 - Personnages protégés (Disney, mangas…) : jamais ; proposer un élément original à la place.
 
+**3. Densité : plus d'animation, moins de sous-titres (mesuré sur le clip de référence avec Gemini, vérifié à la main sur 2 images/s).**
+
+| Mesure | Clip de référence | Notre 1re version (trop « karaoké ») |
+|---|---|---|
+| Temps avec un visuel non-texte à l'écran | 60 à 88 % | ~45 à 65 % |
+| Écran seulement du texte | ~12 % | ~42 % |
+| Surface : texte / visuels | ~28 % / ~42 % | ~50 % / ~15 % |
+| Événements visuels par minute, durée | ~38/min, ~1,4 s | ~19/min, ~3 s |
+| Mots lisibles en même temps | 2-3 (max 8) | 7-8 (max ~20) |
+| Hauteur du mot chanté | 30-45 % de l'écran | 15-22 % |
+| Transitions par minute (dont graphiques) | ~48/min (~65 % graphiques : aplats, glitch, flash) | ~22/min (~20 %) |
+| Moments plein cadre visuel (texte minime) | ~4/min | ~0,5/min |
+
+À appliquer : murs de 2-3 phrases (`phrases_par_mur` [2,3]), caméra centrée sur le mot chanté (`zoom_mot` 0,7,
+`hauteur_mot` 0,4), seules la phrase en cours et la précédente restent affichées (`blocs_visibles` 2), aplats en biais
+sur 2 coupes sur 3 (`transitions_graphiques`, auto). Images : ~38 par minute, grosses (taille 0,9 à 1,35, couche `fond`
+derrière le texte), 1 à 1,4 s chacune ; 3-4 moments plein cadre par minute (`plein` couleur + silhouette géante centrée).
+Les petits mots (articles, pronoms) restent écrits mais minuscules ; la référence en saute ~15 %, on ne le fait pas
+sans l'accord de l'utilisateur (il veut les vraies paroles).
+
 ## Refaire le délire sur une nouvelle musique
 
 ```bash

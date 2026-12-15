@@ -452,7 +452,7 @@
     const pool = mots.map(w => w.txt);
     const feu = new Set((P.feu || []).map(norm)), icoL = P.lettres_icones || {};
     let cl = null, clCount = 0, cap = 0, lastSec = null;
-    const newCluster = (mos) => { clCount++; cl = { ox: clCount * 40000, oy: (clCount % 2) * 9000, blocks: [], id: clCount, chain: rnd() < (P.part_chaines ?? 0.3) }; cap = 4 + Math.floor(rnd() * 4); if (mos) buildMosaic(cl, rnd); return cl; };
+    const newCluster = (mos) => { clCount++; cl = { ox: clCount * 40000, oy: (clCount % 2) * 9000, blocks: [], id: clCount, chain: rnd() < (P.part_chaines ?? 0.3) }; const pm = P.phrases_par_mur || [2, 3]; cap = pm[0] + Math.floor(rnd() * (pm[1] - pm[0] + 1)); if (mos) buildMosaic(cl, rnd); return cl; };
     for (const ph of phrases) {
       const sec = secAt(ph[0].t0), s = sec.style, isMos = s === 'mosaique' && P.mosaique, isRef = s === 'refrain' || s === 'refrainB';
       const sameFamily = lastSec === sec;
@@ -514,6 +514,14 @@
     }
     // flashs : changements de section et de groupe
     st.flashes = st.cams.filter(k => k.cut).map(k => ({ t: k.t, c: '255,255,255' }));
+    if (P.transitions_graphiques !== false) { // balayage d'aplat sur 2 coupes sur 3 (le clip de référence : ~65 % de transitions graphiques)
+      const rr = mulberry32((P.graine || 7) + 99), intro = introFin();
+      st.cams.filter(k => k.cut && k.t > intro + 0.3).forEach((k, i) => {
+        if (rr() > 0.66) return;
+        const dir = rr() < 0.5 ? -1 : 1;
+        (P.effets = P.effets || []).push({ type: 'aplat', t0: k.t - 0.1, t1: k.t + 0.16, x: dir < 0 ? 0.3 : 0.7, y: 0.5, w: 0.5, h: 1.9, rot: dir * (18 + rr() * 14), couleur: rr() < 0.75 ? '#c0121b' : '#e8e8e8', auto: true });
+      });
+    }
     st.recap.forEach(r => st.flashes.push({ t: r.t, c: '255,40,40' }));
     st.flashes.sort((a, b) => a.t - b.t);
   }
@@ -531,10 +539,12 @@
     const bw = B.w * cr + B.h * sr, bh = B.w * sr + B.h * cr;
     const wr = r + B.rot + w.lrot, cw = Math.abs(Math.cos(wr)), sw = Math.abs(Math.sin(wr));
     const ww = w.w * cw + w.h * sw, wh = w.w * sw + w.h * cw;
-    const zB = Math.min(0.78 * W / bw, 0.68 * H / bh), zW = Math.min(0.7 * W / ww, 0.42 * H / wh);
-    const z = Math.sqrt(zB * Math.min(zW, zB * 1.6));
+    const zB = Math.min(0.78 * W / bw, 0.68 * H / bh), zW = Math.min(0.8 * W / ww, (P.hauteur_mot ?? 0.4) * H / wh);
+    const fm = P.zoom_mot ?? 0.7; // 0 = cadre la phrase entière, 1 = cadre le mot chanté
+    const z = Math.exp(lerp(Math.log(zB), Math.log(Math.min(zW, zB * 2.6)), fm));
     const [wx, wy] = wordCenter(w);
-    return { x: lerp(B.x, wx, 0.55), y: lerp(B.y, wy, 0.55), z, r };
+    const fx = lerp(0.55, 0.85, P.zoom_mot ?? 0.7);
+    return { x: lerp(B.x, wx, fx), y: lerp(B.y, wy, fx), z, r };
   }
   function buildCamera() {
     const K = [];
@@ -674,7 +684,9 @@
     for (const B of st.blocks) {
       if (B.words[0].t0 > t) continue;
       if (Math.hypot(B.x - cam.x, B.y - cam.y) > view + B.r) continue;
-      const dim = B.idx >= cur - 1 ? 1 : 0.72;
+      let dim = B.idx >= cur - 1 ? 1 : 0.72;
+      const nv = P.blocs_visibles ?? 2;
+      if (B.idx <= cur - nv && cur >= 0) { const tc = st.blocks[B.idx + nv] ? st.blocks[B.idx + nv].words[0].t0 : t; dim *= clamp(1 - (t - tc) / 0.3, 0, 1); if (dim <= 0.01) continue; }
       c.save(); c.translate(B.x, B.y); c.rotate(B.rot);
       for (const w of B.words) drawWord(c, w, t, cam.z, dim);
       c.restore();

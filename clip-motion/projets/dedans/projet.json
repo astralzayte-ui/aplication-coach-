@@ -1,0 +1,893 @@
+{
+ "titre": "DEDANS",
+ "artiste": "L2B",
+ "signature": "TON NOM",
+ "monogramme": "TN",
+ "credit": "CLIP LYRICS\nRÉALISÉ PAR",
+ "audio": "extrait.mp3",
+ "mots_audio": "mots_audio_extrait.json",
+ "paroles_debut": 0,
+ "duree": 86.5,
+ "fps": 30,
+ "graine": 5,
+ "intro": {
+  "loading": [
+   0.2,
+   2.6
+  ],
+  "artiste": [
+   2.8,
+   5.2
+  ],
+  "titre": [
+   5.4,
+   10.55
+  ]
+ },
+ "sections": [
+  {
+   "t0": 0,
+   "t1": 19.3,
+   "style": "refrain"
+  },
+  {
+   "t0": 19.3,
+   "t1": 25.0,
+   "style": "refrainB"
+  },
+  {
+   "t0": 25.0,
+   "t1": 55.2,
+   "style": "couplet"
+  },
+  {
+   "t0": 55.2,
+   "t1": 62.4,
+   "style": "refrain"
+  },
+  {
+   "t0": 62.4,
+   "t1": 71.6,
+   "style": "refrainB"
+  },
+  {
+   "t0": 71.6,
+   "t1": 79.3,
+   "style": "refrain"
+  },
+  {
+   "t0": 79.3,
+   "t1": 86.5,
+   "style": "mosaique"
+  }
+ ],
+ "effets": [
+  {
+   "type": "fumee",
+   "t0": 0,
+   "t1": 12.0,
+   "couleur": "rouge"
+  },
+  {
+   "type": "braises",
+   "t0": 0,
+   "t1": 12.0
+  },
+  {
+   "type": "glitchrgb",
+   "sur": "YEAH-I-YEAH",
+   "decal": 0,
+   "duree": 0.25
+  },
+  {
+   "type": "plein",
+   "sur": "DANGER",
+   "apres": 13,
+   "decal": -0.05,
+   "duree": 0.35,
+   "couleur": "#b3121a",
+   "lignes": true
+  },
+  {
+   "type": "tache",
+   "sur": "DANGER",
+   "apres": 13,
+   "decal": 0.25,
+   "duree": 1.3,
+   "x": 0.3,
+   "y": 0.55,
+   "taille": 0.9,
+   "rot": -8
+  },
+  {
+   "type": "cercle",
+   "sur": "CHANGÉE",
+   "apres": 17,
+   "decal": -0.1,
+   "duree": 1.0,
+   "x": 0.78,
+   "y": 0.3,
+   "r": 0.18,
+   "couleur": "#a50f16",
+   "plein": true
+  },
+  {
+   "type": "stries",
+   "sur": "DISTANTE",
+   "apres": 19,
+   "decal": -0.1,
+   "duree": 1.2
+  },
+  {
+   "type": "glitchrgb",
+   "sur": "NEXT",
+   "apres": 23,
+   "decal": 0,
+   "duree": 0.3
+  },
+  {
+   "type": "plein",
+   "sur": "NEXT",
+   "apres": 23,
+   "decal": 0.1,
+   "duree": 0.3,
+   "couleur": "#f1f1f1"
+  },
+  {
+   "type": "bulles",
+   "sur": "CHAMPAGNE",
+   "apres": 30,
+   "decal": -0.1,
+   "duree": 1.8
+  },
+  {
+   "type": "etincelles",
+   "sur": "CIGARE",
+   "apres": 33,
+   "decal": -0.1,
+   "duree": 1.2,
+   "x": 0.22,
+   "y": 0.3
+  },
+  {
+   "type": "cercle",
+   "sur": "MONDE",
+   "apres": 36,
+   "decal": -0.1,
+   "duree": 1.1,
+   "x": 0.5,
+   "y": 0.5,
+   "r": 0.32,
+   "couleur": "#7a0b10",
+   "plein": false
+  },
+  {
+   "type": "tv",
+   "sur": "SWIMMING",
+   "apres": 38,
+   "decal": -0.2,
+   "duree": 2.0,
+   "x": 0.28,
+   "y": 0.5,
+   "w": 0.5,
+   "rot": 4
+  },
+  {
+   "type": "titre",
+   "sur": "GRAVE",
+   "apres": 41,
+   "decal": -0.05,
+   "duree": 0.45
+  },
+  {
+   "type": "flammes",
+   "sur": "EXCITÉ",
+   "apres": 47.8,
+   "decal": -0.1,
+   "duree": 1.3,
+   "x": 0.22,
+   "y": 0.62,
+   "w": 0.4
+  },
+  {
+   "type": "plein",
+   "sur": "VERRE",
+   "apres": 49.5,
+   "decal": -0.05,
+   "duree": 0.3,
+   "couleur": "#b3121a",
+   "lignes": true
+  },
+  {
+   "type": "etincelles",
+   "sur": "TCHEUMI",
+   "apres": 54,
+   "decal": -0.1,
+   "duree": 1.3,
+   "x": 0.22,
+   "y": 0.62
+  },
+  {
+   "type": "pluie",
+   "sur": "PROPOSÉ",
+   "apres": 61.5,
+   "decal": -0.1,
+   "duree": 1.6,
+   "icone": "billet",
+   "style": "vert"
+  },
+  {
+   "type": "tache",
+   "sur": "DOUTER",
+   "apres": 65.5,
+   "decal": 0,
+   "duree": 1.2,
+   "x": 0.75,
+   "y": 0.6,
+   "taille": 0.8,
+   "rot": 10
+  },
+  {
+   "type": "pluie",
+   "sur": "PROPOSÉ",
+   "apres": 69,
+   "decal": -0.1,
+   "duree": 1.8,
+   "icone": "billet",
+   "style": "vert"
+  },
+  {
+   "type": "plein",
+   "sur": "DEDANS",
+   "apres": 72,
+   "decal": -0.05,
+   "duree": 0.35,
+   "couleur": "#f1f1f1"
+  },
+  {
+   "type": "plein",
+   "sur": "DANGER",
+   "apres": 74.5,
+   "decal": -0.05,
+   "duree": 0.3,
+   "couleur": "#b3121a",
+   "lignes": true
+  },
+  {
+   "type": "stries",
+   "sur": "DISTANTE",
+   "apres": 79.5,
+   "decal": -0.1,
+   "duree": 1.2
+  },
+  {
+   "type": "glitchrgb",
+   "sur": "NEXT",
+   "apres": 84,
+   "decal": 0,
+   "duree": 0.3
+  },
+  {
+   "type": "fumee",
+   "t0": 79.3,
+   "t1": 86.5,
+   "couleur": "gris"
+  }
+ ],
+ "images": [
+  {
+   "sur": "DEDANS",
+   "icone": "coeur_plein",
+   "style": "rouge",
+   "x": 0.78,
+   "y": 0.3,
+   "taille": 1.1,
+   "anim": "pop",
+   "rot": 10,
+   "decal": -0.1,
+   "duree": 1.0,
+   "apres": 11,
+   "couche": "fond"
+  },
+  {
+   "sur": "DANGER",
+   "icone": "crane",
+   "style": "blanc",
+   "x": 0.22,
+   "y": 0.62,
+   "taille": 0.5,
+   "anim": "zoom",
+   "rot": -8,
+   "decal": -0.1,
+   "duree": 1.0,
+   "apres": 13
+  },
+  {
+   "sur": "DIFFICILE",
+   "icone": "cerveau",
+   "style": "rose",
+   "x": 0.78,
+   "y": 0.7,
+   "taille": 0.95,
+   "anim": "glisse-h",
+   "rot": 8,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 15,
+   "couche": "fond"
+  },
+  {
+   "sur": "PUISSANT",
+   "icone": "poing",
+   "style": "rouge",
+   "x": 0.22,
+   "y": 0.3,
+   "taille": 1.2,
+   "anim": "ecrase",
+   "rot": -10,
+   "decal": -0.1,
+   "duree": 1.0,
+   "apres": 16,
+   "couche": "fond"
+  },
+  {
+   "sur": "CHANGÉE",
+   "icone": "cycle",
+   "style": "blanc",
+   "x": 0.78,
+   "y": 0.3,
+   "taille": 0.55,
+   "anim": "tourne",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.0,
+   "apres": 17
+  },
+  {
+   "sur": "J'RESSENS",
+   "icone": "ondes",
+   "style": "gris",
+   "x": 0.22,
+   "y": 0.7,
+   "taille": 0.9,
+   "anim": "glisse-g",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 18,
+   "couche": "fond"
+  },
+  {
+   "sur": "DISTANTE",
+   "icone": "silhouette_marche",
+   "style": "gris",
+   "x": 0.78,
+   "y": 0.55,
+   "taille": 1.25,
+   "anim": "glisse-d",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.4,
+   "apres": 19,
+   "couche": "fond"
+  },
+  {
+   "sur": "DISTANTE",
+   "icone": "separe",
+   "style": "rouge",
+   "x": 0.22,
+   "y": 0.35,
+   "taille": 0.6,
+   "anim": "pop",
+   "rot": -6,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 20.5
+  },
+  {
+   "sur": "REVU",
+   "icone": "oeil",
+   "style": "rouge",
+   "x": 0.78,
+   "y": 0.28,
+   "taille": 1.0,
+   "anim": "zoom",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 22,
+   "couche": "fond"
+  },
+  {
+   "sur": "NEXT",
+   "icone": "sortie",
+   "style": "blanc",
+   "x": 0.22,
+   "y": 0.65,
+   "taille": 0.6,
+   "anim": "glisse-g",
+   "rot": -12,
+   "decal": -0.1,
+   "duree": 0.9,
+   "apres": 23
+  },
+  {
+   "sur": "FILLES",
+   "icone": "levres",
+   "style": "rouge",
+   "x": 0.78,
+   "y": 0.3,
+   "taille": 0.95,
+   "anim": "pop",
+   "rot": 8,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 25,
+   "couche": "fond"
+  },
+  {
+   "sur": "CÔTÉ",
+   "icone": "danse",
+   "style": "rose",
+   "x": 0.22,
+   "y": 0.7,
+   "taille": 0.6,
+   "anim": "glisse-b",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 25.5
+  },
+  {
+   "sur": "T'OUBLIER",
+   "icone": "larmes",
+   "style": "bleu",
+   "x": 0.78,
+   "y": 0.7,
+   "taille": 0.9,
+   "anim": "chute",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 29,
+   "couche": "fond"
+  },
+  {
+   "sur": "CHAMPAGNE",
+   "photo": "photos/champagne.jpg",
+   "style": "rouge",
+   "cadre": "polaroid",
+   "x": 0.74,
+   "y": 0.46,
+   "taille": 0.66,
+   "rot": -6,
+   "anim": "glisse-d",
+   "decal": -0.2,
+   "duree": 1.7,
+   "apres": 30
+  },
+  {
+   "sur": "CIGARE",
+   "icone": "joint",
+   "style": "blanc",
+   "x": 0.22,
+   "y": 0.3,
+   "taille": 0.55,
+   "anim": "glisse-g",
+   "rot": -14,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 33
+  },
+  {
+   "sur": "FULL",
+   "icone": "couronne",
+   "style": "or",
+   "x": 0.78,
+   "y": 0.25,
+   "taille": 1.0,
+   "anim": "chute",
+   "rot": 10,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 33,
+   "couche": "fond"
+  },
+  {
+   "sur": "FOULE",
+   "icone": "crie",
+   "style": "gris",
+   "x": 0.22,
+   "y": 0.68,
+   "taille": 1.2,
+   "anim": "zoom",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 35,
+   "couche": "fond"
+  },
+  {
+   "sur": "D'EGO",
+   "icone": "masque",
+   "style": "blanc",
+   "x": 0.78,
+   "y": 0.65,
+   "taille": 0.6,
+   "anim": "pop",
+   "rot": 8,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 35.8
+  },
+  {
+   "sur": "SWIMMING",
+   "photo": "photos/piscine.jpg",
+   "style": "thermique",
+   "cadre": "blanc",
+   "x": 0.28,
+   "y": 0.5,
+   "taille": 0.42,
+   "rot": 4,
+   "anim": "zoom",
+   "decal": -0.2,
+   "duree": 2.0,
+   "apres": 38
+  },
+  {
+   "sur": "PRIVÉE",
+   "icone": "certifie",
+   "style": "bleu",
+   "x": 0.78,
+   "y": 0.3,
+   "taille": 0.55,
+   "anim": "pop",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 40
+  },
+  {
+   "sur": "BÉBÉ",
+   "icone": "coeur",
+   "style": "rose",
+   "x": 0.22,
+   "y": 0.3,
+   "taille": 1.0,
+   "anim": "pop",
+   "rot": -10,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 42,
+   "couche": "fond"
+  },
+  {
+   "sur": "COMPLIQUÉE",
+   "icone": "carrefour",
+   "style": "blanc",
+   "x": 0.78,
+   "y": 0.65,
+   "taille": 1.1,
+   "anim": "glisse-d",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 43.5,
+   "couche": "fond"
+  },
+  {
+   "sur": "ENJOY",
+   "icone": "etoile",
+   "style": "or",
+   "x": 0.22,
+   "y": 0.65,
+   "taille": 0.6,
+   "anim": "tourne",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 45
+  },
+  {
+   "sur": "KIFFER",
+   "icone": "coeur_plein",
+   "style": "rouge",
+   "x": 0.78,
+   "y": 0.3,
+   "taille": 0.6,
+   "anim": "pop",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 46
+  },
+  {
+   "sur": "EXCITÉ",
+   "icone": "flamme",
+   "style": "rouge",
+   "x": 0.22,
+   "y": 0.4,
+   "taille": 1.3,
+   "anim": "grandit",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.3,
+   "apres": 47.8,
+   "couche": "fond"
+  },
+  {
+   "sur": "VERRE",
+   "icone": "verre",
+   "style": "blanc",
+   "x": 0.78,
+   "y": 0.62,
+   "taille": 0.95,
+   "anim": "glisse-b",
+   "rot": 8,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 50,
+   "couche": "fond"
+  },
+  {
+   "sur": "DEUXIÈME",
+   "icone": "verre",
+   "style": "rouge",
+   "x": 0.22,
+   "y": 0.35,
+   "taille": 0.6,
+   "anim": "glisse-h",
+   "rot": -10,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 50.8
+  },
+  {
+   "sur": "RAISON",
+   "icone": "cerveau",
+   "style": "blanc",
+   "x": 0.78,
+   "y": 0.3,
+   "taille": 1.0,
+   "anim": "zoom",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 52,
+   "couche": "fond"
+  },
+  {
+   "sur": "TCHEUMI",
+   "icone": "couronne",
+   "style": "or",
+   "x": 0.22,
+   "y": 0.62,
+   "taille": 0.65,
+   "anim": "chute",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 54
+  },
+  {
+   "sur": "PENSÉES",
+   "icone": "bulle",
+   "style": "blanc",
+   "x": 0.78,
+   "y": 0.3,
+   "taille": 1.1,
+   "anim": "pop",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 55.5,
+   "couche": "fond"
+  },
+  {
+   "sur": "DOUTER",
+   "icone": "croix",
+   "style": "rouge",
+   "x": 0.22,
+   "y": 0.65,
+   "taille": 0.6,
+   "anim": "ecrase",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 58
+  },
+  {
+   "sur": "PERSONNE",
+   "icone": "silhouette",
+   "style": "gris",
+   "x": 0.78,
+   "y": 0.6,
+   "taille": 1.3,
+   "anim": "glisse-d",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 59.3,
+   "couche": "fond"
+  },
+  {
+   "sur": "PROPOSER",
+   "icone": "argent_main",
+   "style": "vert",
+   "x": 0.22,
+   "y": 0.3,
+   "taille": 0.6,
+   "anim": "pop",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 60
+  },
+  {
+   "sur": "PROPOSÉ",
+   "icone": "lingots",
+   "style": "or",
+   "x": 0.78,
+   "y": 0.68,
+   "taille": 1.0,
+   "anim": "chute",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 61.5,
+   "couche": "fond"
+  },
+  {
+   "sur": "PENSÉES",
+   "icone": "cerveau",
+   "style": "rose",
+   "x": 0.22,
+   "y": 0.35,
+   "taille": 1.0,
+   "anim": "pop",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 63,
+   "couche": "fond"
+  },
+  {
+   "sur": "DOUTER",
+   "icone": "oeil",
+   "style": "blanc",
+   "x": 0.78,
+   "y": 0.65,
+   "taille": 0.6,
+   "anim": "zoom",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 65.5
+  },
+  {
+   "sur": "PERSONNE",
+   "icone": "silhouette_course",
+   "style": "rouge",
+   "x": 0.22,
+   "y": 0.62,
+   "taille": 1.25,
+   "anim": "glisse-g",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 66.8,
+   "couche": "fond"
+  },
+  {
+   "sur": "PROPOSÉ",
+   "icone": "cash",
+   "style": "vert",
+   "x": 0.78,
+   "y": 0.3,
+   "taille": 0.65,
+   "anim": "chute",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 69
+  },
+  {
+   "sur": "DEDANS",
+   "icone": "coeur_plein",
+   "style": "rouge",
+   "x": 0.22,
+   "y": 0.3,
+   "taille": 1.1,
+   "anim": "pop",
+   "rot": -10,
+   "decal": -0.1,
+   "duree": 1.0,
+   "apres": 72,
+   "couche": "fond"
+  },
+  {
+   "sur": "DANGER",
+   "photo": "photos/danger.jpg",
+   "style": "nb",
+   "cadre": "blanc",
+   "x": 0.72,
+   "y": 0.48,
+   "taille": 0.66,
+   "rot": 5,
+   "anim": "glisse-g",
+   "decal": -0.2,
+   "duree": 1.6,
+   "apres": 74.5
+  },
+  {
+   "sur": "PUISSANT",
+   "icone": "poing",
+   "style": "rouge",
+   "x": 0.22,
+   "y": 0.65,
+   "taille": 1.2,
+   "anim": "ecrase",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.0,
+   "apres": 77,
+   "couche": "fond"
+  },
+  {
+   "sur": "CHANGÉE",
+   "icone": "cycle",
+   "style": "blanc",
+   "x": 0.78,
+   "y": 0.3,
+   "taille": 0.55,
+   "anim": "tourne",
+   "rot": 0,
+   "decal": -0.1,
+   "duree": 1.2,
+   "apres": 78
+  }
+ ],
+ "_info": "Extrait de « Dedans » (L2B) : intro prod sans voix, refrain 1, couplet 1, pré-refrain, refrain 2, fin L2B.",
+ "calage": {
+  "0": [
+   10.6,
+   11.3
+  ]
+ },
+ "mosaique": {
+  "lettres": "L2B",
+  "t0": 79.3,
+  "dezoom": [
+   85.3,
+   86.0
+  ],
+  "fin": 86.05
+ },
+ "fin": [
+  86.05,
+  86.5
+ ],
+ "feu": [
+  "DANGER",
+  "EXCITÉ",
+  "TCHEUMI"
+ ],
+ "lettres_icones": {
+  "MONDE": "monde",
+  "POOL": "vague",
+  "GOULOT": "bouteille"
+ },
+ "piles": {
+  "5": "bas",
+  "7": "haut",
+  "10": "bas",
+  "12": "haut"
+ },
+ "phrases_par_mur": [
+  2,
+  3
+ ],
+ "zoom_mot": 0.7,
+ "hauteur_mot": 0.4,
+ "blocs_visibles": 2
+}
