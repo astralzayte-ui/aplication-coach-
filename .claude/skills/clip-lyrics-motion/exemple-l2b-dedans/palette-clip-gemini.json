@@ -1,0 +1,65 @@
+{
+  "palette": [
+    {
+      "hex": "#0C1E3C",
+      "nom": "Bleu Nuit Crépuscule",
+      "ou": "Ciel de début de clip, mer et ambiance nocturne",
+      "part": 25
+    },
+    {
+      "hex": "#D45D3B",
+      "nom": "Orange Ocre",
+      "ou": "Piste en terre battue et vêtements",
+      "part": 20
+    },
+    {
+      "hex": "#E5C396",
+      "nom": "Sable Chaud",
+      "ou": "Plage et sols clairs",
+      "part": 15
+    },
+    {
+      "hex": "#2C4A2E",
+      "nom": "Vert Palmier",
+      "ou": "Végétation tropicale et décors extérieurs",
+      "part": 15
+    },
+    {
+      "hex": "#000000",
+      "nom": "Noir Profond",
+      "ou": "Tenues, ombres et écran de fin",
+      "part": 15
+    },
+    {
+      "hex": "#FFFFFF",
+      "nom": "Blanc Pur",
+      "ou": "T-shirts, serviettes et typographies",
+      "part": 10
+    }
+  ],
+  "ambiance": "L'étalonnage oscille entre tons chauds de terre ocre en journée et bleus profonds au crépuscule. Le contraste est fort avec une saturation naturelle et un rendu visuel dynamique et festif.",
+  "textes": "À 00:30, le titre 'DEDANS. L2B.' apparaît en haut à gauche en typographie bâton grasse rouge/orange via un fondu cut (durée 4s). À 00:35, la mention 'un film de ARTHUR KEASY' s'affiche en bas à droite en blanc et rouge. À 03:23, une affiche de tournée fixe s'affiche plein écran avec typographie géante sans-serif blanche sur fond noir.",
+  "propositions": [
+    {
+      "nom": "Crépuscule Côtier",
+      "fond": "Bleu nuit sombre (#0C1E3C)",
+      "texte_principal": "#FFFFFF",
+      "texte_secondaire": "#E5C396",
+      "accent": "#D45D3B"
+    },
+    {
+      "nom": "Terre Ocre",
+      "fond": "Orange ocre chaud (#D45D3B)",
+      "texte_principal": "#FFFFFF",
+      "texte_secondaire": "#0C1E3C",
+      "accent": "#E5C396"
+    },
+    {
+      "nom": "Contraste Urbain",
+      "fond": "Noir profond (#000000)",
+      "texte_principal": "#FFFFFF",
+      "texte_secondaire": "#E5C396",
+      "accent": "#D45D3B"
+    }
+  ]
+}

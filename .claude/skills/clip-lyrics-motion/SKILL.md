@@ -48,9 +48,10 @@ Le son n'est pas dans le dépôt : le demander à l'utilisateur. Ne pas téléch
 Lire `BRIEF-L2B-DEDANS.md` pour l'historique et le détail du moteur.
 
 ## Préférences validées par l'utilisateur (L2B – Dedans)
-- Entrée des paroles en mode **BOOM** : le gros mot tombe de très près, s'écrase, rebondit, onde de choc + flash ; les petits mots surgissent avec un rebond.
+- **Couleurs** : faire analyser le clip officiel par Gemini (palette hex), proposer 3 thèmes fond + sous-titres (`THEMES` dans le template, `?theme=`), l'utilisateur choisit. L2B – Dedans : thème `tropical` (vert palmier, lune, lucioles, texte blanc / sable / or).
+- **Entrée des paroles = comme la vidéo de référence** (Josman « Décision », `analyse-gemini-josman-*.md`) : mot-clé = pop d'échelle 0 → 105 % → 100 % en 5 images + sursaut de glow ; punchline = pop + dédoublement glitch 4 images ; contour = révélation par masque gauche→droite en 5 images ; petit mot = glissé court avec flou de mouvement 4 images. Secousse 5 à 12 px seulement.
 - Mot-titre (« dedans ») = **trou noir** (`tunnel`) : aspiration/zoom, traînées swoosh, onde de choc à chaque mot fort, sans cadres penchés.
-- Bruitages légers mixés sous la musique : `boom` sur les mots forts du trou noir, `whoosh` juste avant l'entrée du bloc (synthétisés avec ffmpeg, voir l'historique du clip L2B).
+- Pas de bruitages ajoutés sur la musique (le « swoosh » demandé concernait l'animation des sous-titres).
 - Danses = pas du **clip officiel** (le faire analyser par Gemini avec `analyse-youtube`), synchronisées sur le BPM du morceau.
 - Scènes racontées en actions calées sur le tempo (ex. il descend du jet marche par marche, la foule l'acclame et le prend en photo).
 - Pas de nom de marque écrit quand l'objet suffit (voiture sans « Range Rover »).
