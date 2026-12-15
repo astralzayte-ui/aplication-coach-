@@ -1,7 +1,7 @@
 # clip-motion
 
 Lyrics video en motion design (typographie cinétique) à partir d'un mp3. Le mode d'emploi complet et la recette
-du style sont dans `.claude/skills/clip-motion/SKILL.md`.
+du style sont dans `.claude/skills/clip-video/SKILL.md`.
 
 ```bash
 npm install

@@ -1,11 +1,42 @@
 ---
-name: clip-motion
-description: Fabrique une lyrics video en motion design (typographie cinétique rouge/blanc/noir façon "Josman - Décisions" de Hurcle S) à partir d'un mp3 : mots calés sur la voix, caméra qui file de mot en mot, refrains néon, images qui poppent, fin sur initiales géantes. Utiliser dès que l'utilisateur envoie une musique pour un clip, une lyrics video, « le même délire », ou veut analyser et reproduire le style d'un clip.
+name: clip-video
+description: Fabrique un clip vidéo / lyrics video en motion design (typographie cinétique) à partir d'un mp3, en analysant puis en reproduisant le style d'un clip de référence (méthode mise au point sur « Josman - Décisions » de Hurcle S). Mots calés sur la voix, caméra qui file de mot en mot, piles, refrains en chaîne néon, images qui poppent sur les mots, 3 photos libres de droits, fin sur initiales géantes. Utiliser dès que l'utilisateur envoie une musique (mp3) pour un clip, demande « le même délire », envoie un clip à analyser ou veut reproduire le style d'une vidéo.
 ---
 
-# Clip motion : lyrics video en typographie cinétique
+# Clip vidéo : analyser un clip de référence et faire le même sur une autre musique
 
-Tout est dans `clip-motion/` (moteur canvas + scripts). Projet d'exemple : `clip-motion/projets/decisions/`.
+Tout le code est dans `clip-motion/` (moteur canvas + scripts). Projet d'exemple complet : `clip-motion/projets/decisions/`.
+Objectif : ressemblance maximale avec le style de référence, sans jamais copier ses images, photos, logo ni paroles.
+
+## Déroulé quand l'utilisateur envoie une musique
+
+1. **Demander ce qui manque, en une seule fois** : les paroles (à coller, jamais les taper soi-même), le clip de
+   référence s'il en veut un autre que « Décisions » (fichier mp4 de préférence, YouTube bloque le téléchargement ici),
+   le nom à mettre à la place de « TON NOM ».
+2. **Analyser la référence** (section « Analyser un clip de référence ») si c'est un nouveau style.
+3. **Préparer l'audio et les paroles** (section « Refaire le délire »), vérifier les paroles avec Gemini en audio.
+4. **Régler `projet.json`** : sections, piles, images et effets liés aux mots, 3 photos libres de droits.
+5. **Comparer côte à côte** original / rendu aux mêmes instants, corriger, recommencer jusqu'à ce que ça colle.
+6. **Rendu final 1080p**, vérifier durée + images prises tout au long, envoyer avec SendUserFile.
+7. **Commit + push** du code et de la méthode, jamais les paroles, le mp3 ni `timeline.json`.
+
+## 3 photos libres de droits (texture)
+
+Le clip de référence glisse parfois de vraies photos. En mettre 3 : une un peu après le début (~15 % de la durée),
+une au milieu (~50 %), une un peu avant la fin (~85 %), chacune sur un mot fort de la phrase à ce moment.
+- Sources : Wikimedia Commons (domaine public / CC0 / CC BY), Pexels, Unsplash, Pixabay. Vérifier la licence sur la
+  page de la photo, noter auteur + licence dans `projets/<nom>/credits.txt` (à mettre dans la description si publié).
+- Jamais les photos du clip de référence ni des photos virales de personnes réelles.
+- Traitement pour rester homogène : noir et blanc ou teinte rouge, contraste fort, grain, détourage ou cadre
+  façon écran ; entrée pop/glissé 0,2 s, 1 à 1,5 s à l'écran, sortie écrasée.
+- Le moteur n'affiche pour l'instant que des icônes : ajouter un effet `photo` (jpg dans `projets/<nom>/photos/`,
+  chargé comme les icônes, avec les mêmes entrées/sorties que les images) avant le premier usage.
+
+## Ce qu'on demande à l'utilisateur, et ce qu'on lui dit
+
+- Réponses courtes. Dire franchement le pourcentage de ressemblance possible (≈ 85 % avec le mp4 de référence,
+  ≈ 70 % avec seulement un lien) et ce qui ne peut pas être copié (photos, vidéos, logo du créateur).
+- Rappeler qu'une chanson du commerce publiée sans accord peut être bloquée ou monétisée par l'ayant droit.
 
 ## Refaire le délire sur une nouvelle musique
 
