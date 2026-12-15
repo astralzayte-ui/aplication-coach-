@@ -50,4 +50,5 @@
 | cracher son seum | déverser sa jalousie | le crachat du rageux s'écrase sur un bouclier autour du héros |
 | j'empoche | il encaisse l'argent | liasses qui glissent dans la poche du jean, « + 10 000 » |
 | dur comme un BT | solide comme un Bété (ethnie réputée costaude) | il s'arrête de marcher et contracte les biceps, sans effet de vitre brisée |
-| Règle | **Toujours écrire les sous-titres exactement comme la feuille de paroles de l'utilisateur** (orthographe comprise), même si un autre site écrit autrement | |
+| Règle | **Sous-titres = la feuille de paroles de l'utilisateur, à l'orthographe près. Si l'utilisateur corrige une ligne à l'oral après coup, sa correction prime sur la feuille.** Ici : « un brunch » (pas « un vrai joint »), « Tout mon papel, elle met dans les habits / Elle boit que du blanc » | |
+| Hook | Proposer les hooks **en vidéo** (5 aperçus de 4 s, `?hook=N` dans le gabarit), pas en texte | |
