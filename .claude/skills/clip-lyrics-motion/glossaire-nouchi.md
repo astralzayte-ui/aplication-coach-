@@ -51,4 +51,7 @@
 | j'empoche | il encaisse l'argent | liasses qui glissent dans la poche du jean, « + 10 000 » |
 | dur comme un BT | solide comme un Bété (ethnie réputée costaude) | il s'arrête de marcher et contracte les biceps, sans effet de vitre brisée |
 | Règle | **Sous-titres = la feuille de paroles de l'utilisateur, à l'orthographe près. Si l'utilisateur corrige une ligne à l'oral après coup, sa correction prime sur la feuille.** Ici : « un brunch » (pas « un vrai joint »), « Tout mon papel, elle met dans les habits / Elle boit que du blanc » | |
-| Hook | Proposer les hooks **en vidéo** (5 aperçus de 4 s, `?hook=N` dans le gabarit), pas en texte | |
+| Hook | Pour l'utilisateur, le « hook » = **l'animation d'ouverture** inspirée des paroles (pas un bandeau de texte). Proposer 5 idées de scène en texte, puis réaliser celle choisie. L2B : van qui « avale » la fille sur « De-de-dedans » | |
+| Paroles de référence L2B | Genius (version validée par l'utilisateur) : « Moi j'ai cerné », « brunch », « dans les habits », « blanc de blanc », « enfant du pays », « Bété », « l'maquis avec tout mes mogos », « la farocité », « comme Debordo (Marcory, 16h…) », « Imany, ouais », « Ça déjà la foule, même pas atterri », « toi prends 5 coups », « Clase Azul », « mogo… j'l'ai changée » | |
+| l'hymen | dit crûment, illustré sans vulgarité : il tire au pistolet sur une fleur rose ovale qui éclate en pétales | |
+| Scènes choisies (L2B) | « Imany… j'rentre en elle » : podium TOP, la fille jalouse pousse Imany (n°1 → n°3), tire le héros par la chaîne vers une porte qui claque (cœurs). Dernier « dedans… danger » : elle s'enfonce dans un cœur-sables mouvants, panneau « DANGER : CHUTE » qui clignote | |
