@@ -27,12 +27,13 @@ const projet = {
   W: Math.round(1920 * echelle / 2) * 2, H: Math.round(1080 * echelle / 2) * 2,
   mots: JSON.parse(fs.readFileSync(path.join(dossier, 'timeline.json'), 'utf8')),
   rythme: JSON.parse(fs.readFileSync(path.join(dossier, 'rythme.json'), 'utf8')),
+  dossier_url: '/' + path.relative(RACINE, dossier).split(path.sep).join('/'),
 };
 const fps = projet.fps || 30;
 const debut = parseFloat(opt('debut', '0')), fin = parseFloat(opt('fin', String(projet.duree)));
 
 // petit serveur statique (les polices ne se chargent pas en file://)
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2', '.json': 'application/json', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 const serveur = http.createServer((req, res) => {
   const p = path.join(RACINE, decodeURIComponent(req.url.split('?')[0]));
   if (!p.startsWith(RACINE) || !fs.existsSync(p)) { res.writeHead(404); return res.end(); }

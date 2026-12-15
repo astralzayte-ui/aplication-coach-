@@ -122,6 +122,45 @@
 
   // ---------- sprites d'icônes stylisées ----------
   const spriteCache = new Map();
+  // ---------- vraies photos libres de droits (projets/<nom>/photos/*.jpg) ----------
+  async function loadPhotos() {
+    st.photos = {};
+    const noms = [...new Set((P.images || []).filter(im => im.photo).map(im => im.photo))];
+    await Promise.all(noms.map(async n => {
+      const img = new Image(); img.src = (P.dossier_url || '') + '/' + n;
+      try { await img.decode(); st.photos[n] = img; } catch (e) { console.warn('photo introuvable', n); }
+    }));
+  }
+  // traitée pour rester dans le style : nb (N&B contrasté), rouge, thermique ou couleur ; grain, vignette ; cadre blanc/polaroid/ecran
+  function photoSprite(im, size) {
+    const key = 'photo|' + im.photo + '|' + im.style + '|' + im.cadre + '|' + size; if (spriteCache.has(key)) return spriteCache.get(key);
+    const img = st.photos[im.photo]; if (!img) return null;
+    const hh = size, ww = Math.min(size * img.naturalWidth / img.naturalHeight, size * (im.ratio_max || 1.6));
+    let sw = img.naturalHeight * ww / hh, sh = img.naturalHeight; if (sw > img.naturalWidth) { sw = img.naturalWidth; sh = sw * hh / ww; }
+    const sx = (img.naturalWidth - sw) / 2, sy = (img.naturalHeight - sh) / 2;
+    const bord = im.cadre === 'polaroid' ? Math.round(size * 0.035) : im.cadre === 'blanc' ? Math.round(size * 0.012) : 0;
+    const pad = Math.ceil(size * 0.08), style = im.style || 'nb';
+    const ph = mk(ww, hh), px = ph.getContext('2d');
+    px.filter = style === 'couleur' ? 'contrast(1.25) saturate(0.8) brightness(0.9)' : 'grayscale(1) contrast(1.7) brightness(0.92)';
+    px.drawImage(img, sx, sy, sw, sh, 0, 0, ww, hh); px.filter = 'none';
+    if (style === 'rouge') { px.globalCompositeOperation = 'multiply'; px.fillStyle = '#ff1a24'; px.fillRect(0, 0, ww, hh); }
+    if (style === 'thermique') { px.globalCompositeOperation = 'color'; const g = px.createLinearGradient(0, 0, 0, hh); g.addColorStop(0, '#ffd000'); g.addColorStop(0.5, '#ff4000'); g.addColorStop(1, '#600000'); px.fillStyle = g; px.fillRect(0, 0, ww, hh); }
+    px.globalCompositeOperation = 'source-over';
+    const gr = mk(Math.ceil(ww / 2), Math.ceil(hh / 2)), gx = gr.getContext('2d'), id = gx.createImageData(gr.width, gr.height), rnd = mulberry32((size * 7 + ww) | 0);
+    for (let i = 0; i < id.data.length; i += 4) { const v = rnd() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 45; }
+    gx.putImageData(id, 0, 0); px.drawImage(gr, 0, 0, ww, hh);
+    if (im.cadre === 'ecran' || style === 'thermique') { px.fillStyle = 'rgba(0,0,0,0.35)'; for (let y = 0; y < hh; y += Math.max(3, size / 120)) px.fillRect(0, y, ww, Math.max(1, size / 360)); }
+    const vg = px.createRadialGradient(ww / 2, hh / 2, Math.min(ww, hh) * 0.35, ww / 2, hh / 2, Math.max(ww, hh) * 0.75);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.65)'); px.fillStyle = vg; px.fillRect(0, 0, ww, hh);
+    const bas = im.cadre === 'polaroid' ? bord * 3 : 0;
+    const a = mk(ww + 2 * (pad + bord), hh + 2 * (pad + bord) + bas), ax = a.getContext('2d');
+    ax.shadowColor = style === 'rouge' ? 'rgba(255,0,20,0.5)' : 'rgba(0,0,0,0.85)'; ax.shadowBlur = size * 0.05;
+    if (bord) { ax.fillStyle = '#efefef'; ax.fillRect(pad, pad, ww + 2 * bord, hh + 2 * bord + bas); ax.shadowBlur = 0; }
+    ax.drawImage(ph, pad + bord, pad + bord); ax.shadowBlur = 0;
+    if (im.cadre === 'ecran') { ax.strokeStyle = 'rgba(255,255,255,0.8)'; ax.lineWidth = Math.max(2, size / 200); ax.strokeRect(pad, pad, ww, hh); }
+    const s = { cv: a, cx: a.width / 2, cy: a.height / 2 };
+    spriteCache.set(key, s); return s;
+  }
   function sprite(name, style, size) {
     const key = name + '|' + style + '|' + size; if (spriteCache.has(key)) return spriteCache.get(key);
     const ic = st.icons[name]; if (!ic) return null;
@@ -614,7 +653,7 @@
   function drawImages(c, t, couche) {
     for (const im of P.images || []) {
       if ((im.couche || 'avant') !== couche || im.t0 < 0 || t < im.t0 || t >= im.t1) continue;
-      const sz = Math.round(im.taille * H), spr = sprite(im.icone, im.style, sz); if (!spr) continue;
+      const sz = Math.round(im.taille * H), spr = im.photo ? photoSprite(im, sz) : sprite(im.icone, im.style, sz); if (!spr) continue;
       const dt = t - im.t0, rest = im.t1 - t;
       let x = im.x * W, y = im.y * H, s = 1 + 0.03 * dt, rot = (im.rot || 0) * DEG, a = 1, sy = 1;
       const D = 0.22;
@@ -966,7 +1005,7 @@
   window.boot = async function (projet) {
     P = projet; P.fps = P.fps || 30; W = P.W || 1920; H = P.H || 1080; U = H / 1080;
     cv = document.getElementById('c'); cv.width = W; cv.height = H; ctx = cv.getContext('2d');
-    await loadFonts(); await loadIcons(); makeTextures(); setup();
+    await loadFonts(); await loadIcons(); await loadPhotos(); makeTextures(); setup();
     return { frames: Math.ceil(P.duree * P.fps), blocs: st.blocks.length, mots: st.mots.length, cams: st.cams.length };
   };
 })();

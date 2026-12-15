@@ -29,8 +29,10 @@ une au milieu (~50 %), une un peu avant la fin (~85 %), chacune sur un mot fort 
 - Jamais les photos du clip de référence ni des photos virales de personnes réelles.
 - Traitement pour rester homogène : noir et blanc ou teinte rouge, contraste fort, grain, détourage ou cadre
   façon écran ; entrée pop/glissé 0,2 s, 1 à 1,5 s à l'écran, sortie écrasée.
-- Le moteur n'affiche pour l'instant que des icônes : ajouter un effet `photo` (jpg dans `projets/<nom>/photos/`,
-  chargé comme les icônes, avec les mêmes entrées/sorties que les images) avant le premier usage.
+- Dans `projet.json`, une photo est une image avec `photo` au lieu de `icone` :
+  `{"photo":"photos/ville.jpg","sur":"<mot>","apres":20,"duree":1.3,"x":0.68,"y":0.5,"taille":0.55,"style":"nb","cadre":"polaroid","rot":-5,"anim":"pop","couche":"avant"}`
+  (jpg dans `projets/<nom>/photos/`). `style` : nb, rouge, thermique, couleur. `cadre` : polaroid, blanc, ecran, rien.
+  Le moteur ajoute grain, vignette et ombre. Télécharger la photo en taille moyenne (~1200 px de large).
 
 ## Ce qu'on demande à l'utilisateur, et ce qu'on lui dit
 
