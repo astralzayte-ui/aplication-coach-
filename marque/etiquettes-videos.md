@@ -121,3 +121,4 @@
 | 6 | 12 h | Écharpe tartan (22,90 €, offerte avec un 2e article) | n°50 NA-KD — https://www.tiktok.com/@nakdfashion/video/7184024572826504454 |
 | 6 | 20 h | Pull duveteux épaules dénudées (34,90 €) | n°51 Edikted — https://www.tiktok.com/@edikted/video/7056125086587211010 |
 - Pub 3 robe satinée jaune (musique Epidemic jazz) · Pub 4 pull grosse maille (musique Epidemic funky) — voix de la sœur, 10/12, sans prix, sans mention IA écrite.
+- Pub 5 trench court ceinturé kaki, rue de Paris en automne (musique Epidemic « Funky, Intro, Logo 02 », epidemic_sound:194ccad2-4386-4fac-92a9-1ac044e019f9) · Pub 6 top corset bordeaux, Paris la nuit (musique Epidemic « Jazz, Soft, Piano, Bass », epidemic_sound:d64abc88-a678-4408-a30a-2e125205a9db) — voix de la sœur, 15/12, sans prix, 42 crédits. Jour 3 du calendrier fait.
