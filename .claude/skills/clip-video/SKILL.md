@@ -1,0 +1,140 @@
+---
+name: clip-video
+description: Fabrique un clip vidéo / lyrics video en motion design (typographie cinétique) à partir d'un mp3, en analysant puis en reproduisant le style d'un clip de référence (méthode mise au point sur « Josman - Décisions » de Hurcle S). Mots calés sur la voix, caméra qui file de mot en mot, piles, refrains en chaîne néon, images qui poppent sur les mots, 3 photos libres de droits, fin sur initiales géantes. Utiliser dès que l'utilisateur envoie une musique (mp3) pour un clip, demande « le même délire », envoie un clip à analyser ou veut reproduire le style d'une vidéo.
+---
+
+# Clip vidéo : analyser un clip de référence et faire le même sur une autre musique
+
+Tout le code est dans `clip-motion/` (moteur canvas + scripts). Projet d'exemple complet : `clip-motion/projets/decisions/`.
+Objectif : ressemblance maximale avec le style de référence, sans jamais copier ses images, photos, logo ni paroles.
+
+## Déroulé quand l'utilisateur envoie une musique
+
+1. **Demander ce qui manque, en une seule fois** : les paroles (à coller, jamais les taper soi-même), le clip de
+   référence s'il en veut un autre que « Décisions » (fichier mp4 de préférence, YouTube bloque le téléchargement ici),
+   le nom à mettre à la place de « TON NOM ».
+2. **Analyser la référence** (section « Analyser un clip de référence ») si c'est un nouveau style.
+3. **Préparer l'audio et les paroles** (section « Refaire le délire »), vérifier les paroles avec Gemini en audio.
+4. **Régler `projet.json`** : sections, piles, images et effets liés aux mots, 3 photos libres de droits.
+5. **Comparer côte à côte** original / rendu aux mêmes instants, corriger, recommencer jusqu'à ce que ça colle.
+6. **Rendu final 1080p**, vérifier durée + images prises tout au long, envoyer avec SendUserFile.
+7. **Commit + push** du code et de la méthode, jamais les paroles, le mp3 ni `timeline.json`.
+
+## Format vertical TikTok / Instagram (par défaut pour cet utilisateur)
+
+- Mettre `"format": "vertical"` dans `projet.json` (ou `--vertical` au rendu) : 1080×1920. Le moteur rétrécit alors
+  les blocs de mots et zoome plus fort pour que le texte reste gros.
+- Pas d'intro longue (le hook doit tomber dès la 1re seconde) : ne pas mettre `intro`, commencer sur la voix.
+- Tailles d'images = fraction de la hauteur (1920) : rester entre 0,12 et 0,3 ; y ≈ 0,2 (haut) ou 0,8 (bas), le texte est au centre.
+- Fin : couper juste après le dernier mot voulu, puis poser la carte « EDITED BY LE DOUBLE J » de l'utilisateur
+  par-dessus avec ffmpeg (fondu 0,18 s + léger zoom), durée totale pile 1:00.
+- Timing des mots : si des temps mot par mot précis existent déjà, les convertir en `mots_audio.json` ({t0,t1,w,p})
+  au lieu de relancer Whisper.
+
+## 3 photos libres de droits (texture)
+
+Le clip de référence glisse parfois de vraies photos. En mettre 3 : une un peu après le début (~15 % de la durée),
+une au milieu (~50 %), une un peu avant la fin (~85 %), chacune sur un mot fort de la phrase à ce moment.
+- Sources : Wikimedia Commons (domaine public / CC0 / CC BY), Pexels, Unsplash, Pixabay. Vérifier la licence sur la
+  page de la photo, noter auteur + licence dans `projets/<nom>/credits.txt` (à mettre dans la description si publié).
+- Jamais les photos du clip de référence ni des photos virales de personnes réelles.
+- Traitement pour rester homogène : noir et blanc ou teinte rouge, contraste fort, grain, détourage ou cadre
+  façon écran ; entrée pop/glissé 0,2 s, 1 à 1,5 s à l'écran, sortie écrasée.
+- Dans `projet.json`, une photo est une image avec `photo` au lieu de `icone` :
+  `{"photo":"photos/ville.jpg","sur":"<mot>","apres":20,"duree":1.3,"x":0.68,"y":0.5,"taille":0.55,"style":"nb","cadre":"polaroid","rot":-5,"anim":"pop","couche":"avant"}`
+  (jpg dans `projets/<nom>/photos/`). `style` : nb, rouge, thermique, couleur. `cadre` : polaroid, blanc, ecran, rien.
+  Le moteur ajoute grain, vignette et ombre. Télécharger la photo en taille moyenne (~1200 px de large).
+
+## Ce qu'on demande à l'utilisateur, et ce qu'on lui dit
+
+- Réponses courtes. Dire franchement le pourcentage de ressemblance possible (≈ 85 % avec le mp4 de référence,
+  ≈ 70 % avec seulement un lien) et ce qui ne peut pas être copié (photos, vidéos, logo du créateur).
+- Rappeler qu'une chanson du commerce publiée sans accord peut être bloquée ou monétisée par l'ayant droit.
+
+## Refaire le délire sur une nouvelle musique
+
+```bash
+cd clip-motion && npm install            # polices + icônes (une fois)
+pip install librosa faster-whisper       # une fois
+```
+
+1. `mkdir projets/<nom>` et copier le mp3 en `projets/<nom>/audio.mp3`.
+2. Rythme : `python3 tools/analyse_audio.py projets/<nom>/audio.mp3 projets/<nom>/rythme.json`
+3. Voix, mot par mot : `python3 tools/timing_mots.py projets/<nom>/audio.mp3 projets/<nom>/mots_audio.json`
+   (modèle `large-v3-turbo`, ~4 min ; s'il est déjà en cache : `HF_HUB_OFFLINE=1`). Si Whisper rate une
+   partie (musique trop forte), vérifier avec Gemini en audio s'il y a de la voix à cet endroit.
+4. `projet.json` : copier celui de `projets/decisions` et adapter :
+   - `titre`, `artiste`, `signature` (nom du monteur), `monogramme` (2 lettres du logo), `duree`, `paroles_debut`
+   - `intro` : finit juste avant le premier mot chanté
+   - `sections` : couplet / refrain / mosaique (lire `mots_audio.json` : les lignes qui reviennent = refrain)
+   - `mosaique` : `lettres` = initiales de l'artiste, sur le dernier refrain ; `dezoom` juste après la voix
+   - `recap` et `fin` sur l'outro instrumentale
+   - `images` / `effets` : 1 image toutes les 5 à 15 s, sur un mot fort (champ `mot` = mot imposé en mode modèle)
+5. Paroles : si l'utilisateur les donne, les mettre dans `projets/<nom>/paroles.txt` (une ligne = une phrase à l'écran).
+   Sinon le mode MODÈLE affiche `tools/texte_modele.txt` sur le rythme exact de la voix.
+   Ne jamais taper soi-même les paroles d'une chanson du commerce : demander à l'utilisateur de les coller.
+6. `python3 tools/construire_timeline.py projets/<nom>`
+7. Vérifier des images fixes : `node tools/render.mjs projets/<nom> --echelle 0.5 --images 18,30,66,140` → `out/<nom>_images/`
+8. Rendu final : `node tools/render.mjs projets/<nom> --workers 4` → `out/<nom>.mp4` (~5 min pour 3 min de son),
+   puis l'envoyer avec SendUserFile. Extrait : `--debut 20 --fin 40`. Aperçu rapide : `--echelle 0.5`.
+
+## La recette du style (ce que le moteur reproduit)
+
+- **Fond** noir, grain léger, vignettage. Palette : blanc `#fff`, rouge `#d3121b`, rouge sombre `#7c0b10`, gris `#8d8d8d`, feu jaune→rouge.
+- **Police** : Saira 900 italique élargie (≈ la police du clip original) ; variante condensée ; Permanent Marker pour quelques petits mots.
+- **Mur de mots** : chaque phrase = un bloc, 3 tailles (mot fort 1, moyen 0,6, petit 0,33), petits mots empilés,
+  1 bloc sur 3 avec un mot couché à 90° sur le côté. Les blocs se collent à droite ou dessous du précédent ;
+  nouveau mur toutes les 4 à 7 phrases et à chaque section (coupe sèche + flash).
+- **Mot chanté** : pop en 0,13 s (0,25 → 1,14 → 1, ou écrasé 1,6 → 1, ou glissé sous masque), blanc avec halo
+  (rouge ou dégradé feu sur les mots forts des refrains).
+- **Mot passé** : gris, rouge sombre, contour rouge, contour blanc ; en refrain : néon rouge (contour + halo).
+- **Caméra** : glisse vers chaque mot (0,16 s dans le même bloc, 0,26 s vers le bloc suivant, easing expo) avec un
+  petit recul pendant le trajet, contre-rotation des blocs tournés, rotation de 90° une fois sur deux sur un mot
+  couché, punch de zoom +7 % sur les kicks, tremblement 2 à 13 px, flou de mouvement directionnel.
+- **Images** : icônes détourées (game-icons.net CC BY 3.0, Phosphor MIT) en style thermique / feu / or / blanc ;
+  entrée pop, glissé ou tourné en 0,22 s ; sortie écrasée en 0,1 s ; 1 à 2 s à l'écran.
+- **Effets** : aplats rouges, taches, cercles, écran TV VHS, flammes, fumée, braises, stries, étincelles, bulles,
+  herbe, neige, cible (`FX` dans `engine/engine.js`).
+- **Intro** : crédit → logo monogramme (séparation RGB → néon cyan → blanc + nom) → barre LOADING → nom de
+  l'artiste rouge flou dans la fumée → titre rouge usé qui pulse.
+- **Fin** : dernier refrain rangé dans les initiales géantes, dézoom de 4 s, montage rapide calé sur les temps, titre rouge flou.
+
+## Réglages avancés de `projet.json` (copiés du clip de référence)
+
+- `piles` : `{"<n° ligne>": "haut"|"bas"}` → la phrase s'affiche un mot par ligne qui monte ou descend, les mots
+  passés deviennent gris. Sans ça, ~15 % des phrases de couplet deviennent des piles (`part_piles`).
+- Refrains : les blocs s'enchaînent en chaîne qui tourne de 0/±30/±90° (`part_chaines` pour les couplets, 0,3).
+- Sections `refrainB` (contour néon rouge en police condensée) et `mosaique` (lettres géantes remplies des mots).
+- `feu` : mots en dégradé feu (ex. `["SEUM"]`) ; `remplacements` : `{"CASH":"CA$H"}` ;
+  `lettres_icones` : `{"FAUCON":"oeil"}` → le O devient une icône ; `part_accents` : 1 lettre rouge par mot (0,22).
+- `calage` : `{"<n° ligne>": [début, fin]}` quand Whisper rate une phrase (on vérifie le temps avec Gemini en audio).
+- Images et effets liés à un mot : `{"sur":"FAUCON","apres":12,"decal":-0.2,"duree":1.4,...}`
+  (`apres` = temps mini pour viser la bonne occurrence). Styles d'image : thermique, feu, or, blanc, jaune, rose,
+  sable, blancGris, grisFonce ; entrées pop/glisse-b/glisse-h/zoom/fondu.
+- Effets ajoutés : `plein` (écran couleur + lignes), `titre`, `pluie` d'icônes, `ligne`, `damier`, `glitchrgb`,
+  `fumee` (`couleur` sable/gris/rouge, `densite` > 1 = nuage épais).
+- Paroles : `paroles.txt` et `timeline.json` contiennent les paroles → dans le `.gitignore`, ne jamais les commiter.
+
+## Analyser un autre clip de référence
+
+1. Retrouver la vidéo (recherche web ou `youtube-com/videos/channel_videos` via Firecrawl Alexandria).
+2. Images réelles toutes les 2 s : `scrapecreators/youtube/video` donne `storyboardSpec` ; télécharger
+   `https://i.ytimg.com/sb/<id>/storyboard3_L2/M<n>.jpg?sqp=...&sigh=<sigh du niveau L2>` (grilles 5×5 de 160×90),
+   découper et étiqueter chaque case avec son temps (n × intervalle).
+3. Gemini (`.claude/skills/analyse-youtube/`), deux questions précises, en demandant des chiffres et « incertain » si besoin :
+   - **Style** : format, fond (hex), typo (style, police probable, casse, taille en % de l'image, position),
+     animation des paroles (unité, type, durée, easing, sortie), images (nature, entrée/sortie, lien avec les mots,
+     5 exemples horodatés), caméra, transitions, synchro musique, effets, intro, outro, recette en une phrase.
+   - **Mécanique** (sans recopier les paroles) : mur de mots (placement, % de mots à 90°, hiérarchie des tailles),
+     caméra (durées, rotations, zooms, tremblement, flou), états actif/passé, entrée d'un mot, styles par section
+     avec plages de temps, décors non-texte horodatés, outro, intro.
+4. Si l'utilisateur envoie le mp4 : planches de contact horodatées à 2 i/s
+   (`ffmpeg -vf "fps=2,scale=320:180,drawtext=...%{pts}"` puis `tile=6x6`), et bandes à 25 i/s sur les passages rapides.
+   Puis comparer côte à côte original / rendu (`--images t1,t2,...`) aux mêmes instants et corriger jusqu'à ce que ça colle.
+5. Croiser Gemini avec les vraies images du storyboard (Gemini se trompe parfois) avant de régler `projet.json` et le moteur.
+
+## Limites légales
+
+Copier le style et la méthode, jamais les images, le logo ni les photos du clip d'origine. Les icônes sont libres
+(mettre « Icônes : game-icons.net (CC BY 3.0) » dans la description si le clip est publié). Une vidéo sur une chanson
+du commerce peut être bloquée ou monétisée par l'ayant droit (Content ID) : sans accord, la garder pour s'entraîner.

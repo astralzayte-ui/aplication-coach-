@@ -1,0 +1,17 @@
+{
+  "name": "clip-motion",
+  "private": true,
+  "type": "module",
+  "description": "Moteur de lyrics video en motion design (typographie cinétique) rendu en MP4",
+  "scripts": {
+    "render": "node tools/render.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/saira": "*",
+    "@fontsource/bebas-neue": "*",
+    "@fontsource/permanent-marker": "*",
+    "@fontsource/exo-2": "*",
+    "@iconify-json/game-icons": "*",
+    "@iconify-json/ph": "*"
+  }
+}
