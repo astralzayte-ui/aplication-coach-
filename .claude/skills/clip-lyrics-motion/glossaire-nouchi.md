@@ -38,3 +38,16 @@
 | kpoclé | fille qui joue la fille bien mais ne l'est pas | la même femme : auréole sur sa tête (« fille bien »), puis vraie démone : cornes sur la tête, yeux rouges, queue, flammes |
 | 225 / enfant du pays / dur comme un bété | fierté ivoirienne, solide | une seule scène continue : il marche avec sa valise (Paris → Abidjan, drapeau, panneau), sur « bété » la vitre se brise sans changer d'image |
 | dedans / j'rentre en elle | être « dedans » | losange-portail vu de 3/4 : les danseurs (ou lui) s'envolent et rentrent dedans |
+
+### Ajouts (clip L2B « Dedans », paroles officielles fournies par l'utilisateur)
+
+| Mot / expression | Sens | Choix de scène |
+|---|---|---|
+| sentiments môkô (moko) | « Sentiment Môkô » : chanson et danse coupé-décalé de DJ Caloudji. *Môkô* = « un » en lingala → un seul sentiment : le plaisir, pas d'amour (style frimeur) | il danse le coupé-décalé avec une fille, les cœurs fusionnent en un seul « ×1 », légende « MÔKÔ = UN SEUL » |
+| l'makia (maquis) | maquis = bar-restaurant en plein air en Côte d'Ivoire (pas un van) | arrivée au maquis en van de luxe, plongée dans le van (3 gars + 3 filles), sortie du van |
+| mogos | les potes, la bande | les 6 de la bande sortent du van |
+| prendre l'seum | être aigri, jaloux | un rageux qui fume de la tête, puis qui part en courant sur « cours » |
+| cracher son seum | déverser sa jalousie | le crachat du rageux s'écrase sur un bouclier autour du héros |
+| j'empoche | il encaisse l'argent | liasses qui glissent dans la poche du jean, « + 10 000 » |
+| dur comme un BT | solide comme un Bété (ethnie réputée costaude) | il s'arrête de marcher et contracte les biceps, sans effet de vitre brisée |
+| Règle | **Toujours écrire les sous-titres exactement comme la feuille de paroles de l'utilisateur** (orthographe comprise), même si un autre site écrit autrement | |
