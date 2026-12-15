@@ -89,7 +89,19 @@
       gg.addColorStop(0, `rgba(255,255,255,${0.05 + rnd() * 0.07})`); gg.addColorStop(1, 'rgba(255,255,255,0)');
       sx.fillStyle = gg; sx.fillRect(0, 0, 512, 512);
     }
-    st.smoke = { rouge: tint(sm, '#c0101a'), gris: tint(sm, '#8a8a8a') };
+    st.nuage = {}; // nuage de poussière en volutes (sables mouvants)
+    for (const [nom, cols] of Object.entries({ sable: ['#f0b25e', '#c97a2a', '#7a4214', '#3a1a06'] })) {
+      const nc = mk(1024, 560), nx = nc.getContext('2d'), r2 = mulberry32(5);
+      for (let i = 0; i < 520; i++) {
+        const a = r2() * TAU, d = Math.sqrt(r2()), x = 512 + Math.cos(a) * d * 430, y = 300 + Math.sin(a) * d * 200 - (1 - d) * 40;
+        const r = 18 + r2() * r2() * 110, top = (y - 100) / 400, col = cols[Math.min(3, Math.max(0, Math.floor(top * 3 + r2() * 1.3)))];
+        const g = nx.createRadialGradient(x - r * 0.25, y - r * 0.3, r * 0.1, x, y, r);
+        g.addColorStop(0, col); g.addColorStop(0.65, col + 'aa'); g.addColorStop(1, col + '00');
+        nx.globalAlpha = 0.18 + r2() * 0.22; nx.fillStyle = g; nx.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+      st.nuage[nom] = nc;
+    }
+    st.smoke = { rouge: tint(sm, '#c0101a'), gris: tint(sm, '#8a8a8a'), sable: tint(sm, '#c27a2c') };
     st.tmp = mk(W, H); st.tmpR = mk(W, H); st.tmpC = mk(W, H); st.acc = mk(W, H);
   }
   function tint(src, color) {
@@ -126,6 +138,11 @@
       case 'bleu': ax.fillStyle = grad([[0, '#9ad7ff'], [0.5, '#2a7fd4'], [1, '#0b2a6b']]); glow = 'rgba(140,200,255,0.5)'; blur = 24; break;
       case 'vert': ax.fillStyle = grad([[0, '#c8ff6a'], [0.5, '#5bb82a'], [1, '#1d5a0d']]); break;
       case 'rouge': ax.fillStyle = '#d9121b'; glow = 'rgba(255,0,20,0.6)'; blur = 26; break;
+      case 'jaune': ax.fillStyle = grad([[0, '#fff7a6'], [0.5, '#f2d93a'], [1, '#b89400']]); glow = 'rgba(255,230,80,0.45)'; blur = 22; break;
+      case 'rose': ax.fillStyle = grad([[0, '#ff8fc8'], [0.5, '#ff2f8e'], [1, '#b0004f']]); glow = 'rgba(255,60,150,0.55)'; blur = 22; break;
+      case 'sable': ax.fillStyle = grad([[0, '#f2c27a'], [0.5, '#c27a2c'], [1, '#6b3a10']]); glow = 'rgba(220,140,50,0.4)'; blur = 30; break;
+      case 'blancGris': ax.fillStyle = grad([[0, '#ffffff'], [0.6, '#c9c9c9'], [1, '#7d7d7d']]); glow = 'rgba(255,255,255,0.35)'; blur = 18; break;
+      case 'grisFonce': ax.fillStyle = '#3a3a3a'; break;
       case 'rougeSombre': ax.fillStyle = '#7a0a10'; break;
       case 'gris': ax.fillStyle = '#9a9a9a'; break;
       case 'noir': ax.fillStyle = '#060606'; break;
@@ -148,8 +165,8 @@
     w.w = ctx.measureText(w.txt).width + w.px * ITAL[w.font];
     w.h = w.px * CAP[w.font];
   }
-  function buildBlock(ws, rnd, scale) {
-    const n = ws.length;
+  function buildBlock(ws, rnd, scale, opt = {}) {
+    const n = ws.length, haut = opt.sec === 'refrainB' || opt.sec === 'mosaique';
     let iFort = 0, best = -1;
     ws.forEach((w, k) => {
       const L = w.txt.replace(/[^A-Z0-9À-Ý]/g, '').length;
@@ -162,10 +179,12 @@
       if (k === iFort) lvl = 0.95 + rnd() * 0.25;
       else if (!w.petit && rnd() < 0.18) lvl = 0.82;
       w.font = w.petit ? (rnd() < 0.1 ? 'brush' : 'main') : (rnd() < 0.12 ? 'cond' : rnd() < 0.03 ? 'brush' : 'main');
-      if (w.font === 'cond') lvl *= 1.4;
+      if (haut) { w.font = 'bebas'; lvl *= w.petit ? 1.3 : 1.25; }
+      else if (w.font === 'cond') lvl *= 1.4;
       w.fort = k === iFort;
       w.px = S * lvl * scale; w.lrot = 0;
     });
+    if (opt.pile) return buildPile(ws, rnd, scale, opt.pile === 'bas' ? 1 : -1);
     let vert = null;
     if (n >= 4 && rnd() < 0.3) {
       const c = ws.filter((w, k) => !w.petit && !w.fort && (k === n - 1 || k === 0));
@@ -214,8 +233,59 @@
     for (const w of ws) { w.lx -= cx; w.ly -= cy; }
     return { words: ws, w: x1 - x0, h: y1 - y0 };
   }
+  // pile : un mot par ligne, la pile monte (le 1er mot chanté est en bas), lignes centrées et décalées
+  function buildPile(ws, rnd, scale, dir) {
+    const lines = [];
+    for (let k = 0; k < ws.length;) {
+      const w = ws[k];
+      if (w.petit && k + 1 < ws.length && ws[k + 1].petit && rnd() < 0.45) { lines.push([w, ws[k + 1]]); k += 2; } else { lines.push([w]); k++; }
+    }
+    ws.forEach(w => { w.font = w.petit ? 'main' : (rnd() < 0.15 ? 'cond' : 'main'); w.px = S * scale * (w.petit ? 0.42 : (0.5 + rnd() * 0.22) * (w.fort ? 1.3 : 1)) * (w.font === 'cond' ? 1.35 : 1); w.lrot = 0; measureWord(w); });
+    const gx = S * 0.12 * scale, gy = S * 0.11 * scale; let y = 0;
+    for (const L of lines) {
+      const lw = L.reduce((a, w) => a + w.w, 0) + gx * (L.length - 1), lh = Math.max(...L.map(w => w.h));
+      let x = -lw / 2 + (rnd() - 0.5) * S * scale * 0.45;
+      if (dir > 0) y += lh;
+      for (const w of L) { w.lx = x; w.ly = y - (lh - w.h) * 0.5; x += w.w + gx; }
+      if (dir > 0) y += gy; else y -= lh + gy;
+    }
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const w of ws) { x0 = Math.min(x0, w.lx); x1 = Math.max(x1, w.lx + w.w); y0 = Math.min(y0, w.ly - w.h); y1 = Math.max(y1, w.ly); }
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    for (const w of ws) { w.lx -= cx; w.ly -= cy; }
+    return { words: ws, w: x1 - x0, h: y1 - y0, pile: true, pileDir: dir };
+  }
   function extents(B) { const c = Math.abs(Math.cos(B.rot)), s = Math.abs(Math.sin(B.rot)); B.ew = B.w * c + B.h * s; B.eh = B.w * s + B.h * c; }
   function overlaps(list, x, y, ew, eh, m) { return list.some(Q => Math.abs(Q.x - x) < (Q.ew + ew) / 2 + m && Math.abs(Q.y - y) < (Q.eh + eh) / 2 + m); }
+  function corners(B, m) {
+    const c = Math.cos(B.rot), s = Math.sin(B.rot), hw = B.w / 2 + m, hh = B.h / 2 + m;
+    return [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => [B.x + x * c - y * s, B.y + x * s + y * c]);
+  }
+  function obbHit(A, B, m) { // axes séparateurs
+    const a = corners(A, m), b = corners(B, 0);
+    for (const R of [A.rot, A.rot + Math.PI / 2, B.rot, B.rot + Math.PI / 2]) {
+      const ax = Math.cos(R), ay = Math.sin(R), pa = a.map(p => p[0] * ax + p[1] * ay), pb = b.map(p => p[0] * ax + p[1] * ay);
+      if (Math.max(...pa) < Math.min(...pb) || Math.max(...pb) < Math.min(...pa)) return false;
+    }
+    return true;
+  }
+  function placeChain(cl, B, rnd) {
+    B.chain = true;
+    if (!cl.blocks.length) { B.rot = 0; extents(B); B.x = cl.ox; B.y = cl.oy; cl.blocks.push(B); return; }
+    const Pv = cl.blocks[cl.blocks.length - 1], gap = S * 0.16;
+    const turns = [[0, 0.22], [30 * DEG, 0.2], [-30 * DEG, 0.18], [90 * DEG, 0.2], [-90 * DEG, 0.2]];
+    for (let k = 0; k < 80; k++) {
+      let rot = Pv.rot + pick(rnd, turns);
+      if (Math.abs(rot) > 95 * DEG) continue;
+      const c = Math.cos(Pv.rot), s = Math.sin(Pv.rot), ex = Pv.x + c * Pv.w / 2, ey = Pv.y + s * Pv.w / 2;
+      const c2 = Math.cos(rot), s2 = Math.sin(rot), turned = Math.abs(rot - Pv.rot) > 0.1;
+      const off = turned ? (rot > Pv.rot ? 1 : -1) * (B.h * 0.5 - Pv.h * 0.2) : (rnd() - 0.5) * B.h * 0.6;
+      const along = gap * (1 + k * 0.05) + B.w / 2 - (turned ? Math.min(B.w * 0.25, Pv.h) : 0);
+      const T = { rot, w: B.w, h: B.h, x: ex + c2 * along - s2 * off, y: ey + s2 * along + c2 * off };
+      if (!cl.blocks.some(Q => obbHit(Q, T, S * 0.05))) { B.rot = rot; B.x = T.x; B.y = T.y; extents(B); cl.blocks.push(B); return; }
+    }
+    B.chain = false; placeInCluster(cl, B, rnd);
+  }
   function placeInCluster(cl, B, rnd) {
     B.rot = pick(rnd, [[0, 0.7], [-Math.PI / 2, 0.08], [Math.PI / 2, 0.05], [(rnd() < 0.5 ? -1 : 1) * (4 + rnd() * 7) * DEG, 0.17]]);
     extents(B);
@@ -237,13 +307,13 @@
   // ---------- mosaïque finale : initiales géantes remplies de mots ----------
   function buildMosaic(cl, rnd) {
     const M = P.mosaique, txt = M.lettres;
-    const mw = 1400, mh = 560, m = mk(mw, mh), mx = m.getContext('2d');
-    let px = 520; mx.font = F.main(px);
-    while (mx.measureText(txt).width > mw * 0.94) { px -= 10; mx.font = F.main(px); }
+    const mw = 1400, mh = 760, m = mk(mw, mh), mx = m.getContext('2d');
+    let px = Math.round(mh * 0.92 / CAP.cond); mx.font = F.cond(px); mx.letterSpacing = '30px';
+    while (mx.measureText(txt).width > mw * 0.9) { px -= 10; mx.font = F.cond(px); }
     const tw = mx.measureText(txt).width;
-    mx.fillStyle = '#fff'; mx.fillText(txt, (mw - tw) / 2, mh / 2 + px * CAP.main / 2);
+    mx.fillStyle = '#fff'; mx.fillText(txt, (mw - tw) / 2, mh / 2 + px * CAP.cond / 2);
     const data = mx.getImageData(0, 0, mw, mh).data;
-    const k = 7.2; // unités monde par pixel de masque
+    const k = 3.6; // unités monde par pixel de masque
     const WW = mw * k, HH = mh * k, ox = cl.ox - WW / 2, oy = cl.oy - HH / 2;
     const inside = (x, y) => { const i = Math.floor((x - ox) / k), j = Math.floor((y - oy) / k); return i >= 0 && j >= 0 && i < mw && j < mh && data[(j * mw + i) * 4 + 3] > 128; };
     const rectIn = (x, y, ew, eh) => { for (let a = 0; a <= 4; a++) for (let b = 0; b <= 3; b++) if (!inside(x - ew / 2 + ew * a / 4, y - eh / 2 + eh * b / 3)) return false; return true; };
@@ -264,25 +334,38 @@
   function fillMosaic(cl, rnd, pool) {
     const mo = cl.mos, list = [];
     const all = cl.blocks.slice();
-    for (let n = 0; n < 12000 && list.length < 700; n++) {
+    for (let n = 0; n < 12000 && list.length < 520; n++) {
       const x = mo.ox + rnd() * mo.WW, y = mo.oy + rnd() * mo.HH;
       if (!mo.inside(x, y)) continue;
       const big = n < 6000; // d'abord de gros mots, puis on comble les trous avec des petits
-      const w = { txt: pool[Math.floor(rnd() * pool.length)], font: rnd() < 0.15 ? 'cond' : 'main', px: S * 0.62 * (big ? 0.55 + rnd() * 0.7 : 0.25 + rnd() * 0.3) };
+      const w = { txt: pool[Math.floor(rnd() * pool.length)], font: rnd() < 0.6 ? 'bebas' : 'main', px: S * 0.8 * (big ? 0.75 + rnd() * 0.9 : 0.35 + rnd() * 0.3) };
       measureWord(w);
       const B = { w: w.w, h: w.h, rot: rnd() < 0.3 ? -Math.PI / 2 : 0 }; extents(B);
       if (mo.rectIn(x, y, B.ew, B.eh) && !overlaps(all, x, y, B.ew, B.eh, S * 0.03)) { B.x = x; B.y = y; B.word = w; all.push(B); list.push(B); }
     }
     // calque pré-rendu (contours néon rouges + lettres sombres derrière)
     const LW = 3600, sc = LW / mo.WW, LH = Math.ceil(mo.HH * sc), L = mk(LW, LH), lx = L.getContext('2d');
-    lx.shadowColor = 'rgba(200,0,15,0.8)'; lx.shadowBlur = 30; lx.drawImage(tint(mo.mask, '#2a0306'), 0, 0, LW, LH);
+    lx.shadowColor = 'rgba(200,0,15,0.6)'; lx.shadowBlur = 20; lx.drawImage(tint(mo.mask, '#120102'), 0, 0, LW, LH);
     lx.shadowColor = 'rgba(255,0,20,0.9)'; lx.shadowBlur = 5;
     for (const B of list) {
       lx.save(); lx.translate((B.x - mo.ox) * sc, (B.y - mo.oy) * sc); lx.rotate(B.rot); lx.scale(sc, sc);
-      lx.font = F[B.word.font](B.word.px); lx.lineWidth = 3.4 / sc * 0.35; lx.strokeStyle = 'rgba(255,40,50,0.9)';
+      lx.font = F[B.word.font](B.word.px); lx.fillStyle = 'rgba(60,0,4,0.9)'; lx.fillText(B.word.txt, -B.word.w / 2, B.word.h / 2);
+      lx.lineWidth = 6 / sc * 0.35; lx.strokeStyle = 'rgba(255,60,70,1)';
       lx.strokeText(B.word.txt, -B.word.w / 2, B.word.h / 2); lx.restore();
     }
     mo.layer = L; mo.sc = sc;
+  }
+
+  // ---------- images / effets calés sur un mot : "sur": "FAUCON" (option "apres": t, "decal", "duree") ----------
+  function resolveCues(mots) {
+    const nm = x => String(x).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9$]/g, '');
+    for (const cue of [...(P.images || []), ...(P.effets || [])]) {
+      if (!cue.sur) continue;
+      const k = nm(cue.sur), after = cue.apres || 0;
+      const m = mots.find(w => w.t0 >= after && nm(w.txt) === k) || mots.find(w => w.t0 >= after && nm(w.txt).includes(k));
+      if (!m) { console.warn('mot introuvable pour', cue.sur); cue.t0 = cue.t1 = -1; continue; }
+      cue.t0 = m.t0 + (cue.decal || 0); cue.t1 = cue.t0 + (cue.duree || 1.6);
+    }
   }
 
   // ---------- préparation ----------
@@ -290,34 +373,57 @@
     const rnd = mulberry32(P.graine || 7);
     const sections = P.sections || [];
     const secAt = t => sections.find(s => t >= s.t0 && t < s.t1) || { style: 'couplet' };
-    const mots = P.mots.map((m, i) => ({ ...m, i, txt: String(m.txt).toUpperCase().replace(/’/g, "'") }));
+    const norm = x => String(x).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9$]/g, '');
+    const remp = P.remplacements || {};
+    const mots = P.mots.map((m, i) => { let txt = String(m.txt).toUpperCase().replace(/’/g, "'").replace(/[,.!?;:]+$/, ''); const k = norm(txt); if (remp[k]) txt = txt.replace(new RegExp(k.split('').join("[^A-Z0-9$]*")), remp[k]); return { ...m, i, txt }; });
     mots.forEach((w, i) => { const nx = mots[i + 1]; w.tEnd = nx ? Math.min(nx.t0, w.t1 + 0.8) : w.t1 + 0.8; });
-    const phrases = []; mots.forEach(w => { const last = phrases[phrases.length - 1]; if (!last || last[0].phrase !== w.phrase) phrases.push([w]); else last.push(w); });
     st.mots = mots; st.blocks = [];
+    resolveCues(mots);
+    const phrases = []; mots.forEach(w => { const last = phrases[phrases.length - 1]; if (!last || last[0].phrase !== w.phrase) phrases.push([w]); else last.push(w); });
     const pool = mots.map(w => w.txt);
+    const feu = new Set((P.feu || []).map(norm)), icoL = P.lettres_icones || {};
     let cl = null, clCount = 0, cap = 0, lastSec = null;
-    const newCluster = (mos) => { clCount++; cl = { ox: clCount * 40000, oy: (clCount % 2) * 9000, blocks: [], id: clCount }; cap = 4 + Math.floor(rnd() * 4); if (mos) buildMosaic(cl, rnd); return cl; };
+    const newCluster = (mos) => { clCount++; cl = { ox: clCount * 40000, oy: (clCount % 2) * 9000, blocks: [], id: clCount, chain: rnd() < (P.part_chaines ?? 0.3) }; cap = 4 + Math.floor(rnd() * 4); if (mos) buildMosaic(cl, rnd); return cl; };
     for (const ph of phrases) {
-      const sec = secAt(ph[0].t0), isMos = sec.style === 'mosaique' && P.mosaique;
-      if (!cl || sec !== lastSec || (!cl.mos && cl.blocks.length >= cap)) newCluster(isMos);
+      const sec = secAt(ph[0].t0), s = sec.style, isMos = s === 'mosaique' && P.mosaique, isRef = s === 'refrain' || s === 'refrainB';
+      const sameFamily = lastSec === sec;
+      if (!cl || !sameFamily || (!cl.mos && cl.blocks.length >= cap)) newCluster(isMos);
       lastSec = sec;
       let B;
       if (isMos) {
         let sc = 0.6, ok = false;
-        for (let k = 0; k < 4 && !ok; k++, sc *= 0.82) { B = buildBlock(ph, rnd, sc); ok = cl.placeMosaic(B); }
+        for (let k = 0; k < 4 && !ok; k++, sc *= 0.82) { B = buildBlock(ph, rnd, sc, { sec: s }); ok = cl.placeMosaic(B); }
         if (!ok) { B.rot = 0; extents(B); B.x = cl.mos.ox + cl.mos.WW + B.ew; B.y = cl.oy; cl.blocks.push(B); }
-      } else { B = buildBlock(ph, rnd, 1); placeInCluster(cl, B, rnd); }
-      B.cluster = cl; B.idx = st.blocks.length; B.sec = sec.style; st.blocks.push(B);
-      B.r = Math.hypot(B.w, B.h) / 2;
-      for (const w of ph) {
-        w.block = B;
-        const s = sec.style;
-        w.anim = pick(rnd, [['pop', 0.5], ['ecrase', 0.3], ['glisse', 0.2]]);
-        if (s === 'refrain') { w.act = w.fort ? pick(rnd, [['feu', 0.6], ['blanc', 0.4]]) : 'blanc'; w.arch = pick(rnd, [['neon', 0.6], ['rougeSombre', 0.2], ['gris', 0.2]]); }
-        else if (s === 'mosaique') { w.act = pick(rnd, [['blanc', 0.6], ['feu', 0.4]]); w.arch = pick(rnd, [['neon', 0.85], ['contourBlanc', 0.15]]); }
-        else { w.act = w.fort ? pick(rnd, [['blanc', 0.75], ['rouge', 0.25]]) : 'blanc'; w.arch = pick(rnd, [['gris', 0.34], ['rougeSombre', 0.3], ['contourRouge', 0.18], ['contourBlanc', 0.1], ['grisFonce', 0.08]]); }
-        w.camTurn = w.lrot && rnd() < 0.5;
+      } else {
+        const forced = (P.piles || {})[ph[0].phrase];
+        const pile = forced ? forced : s === 'couplet' && ph.length >= 3 && ph.length <= 8 && rnd() < (P.part_piles ?? 0.15) ? (rnd() < 0.5 ? 'haut' : 'bas') : null;
+        B = buildBlock(ph, rnd, 1, { sec: s, pile });
+        if (isRef || (cl.chain && !B.pile)) placeChain(cl, B, rnd); else placeInCluster(cl, B, rnd);
       }
+      B.cluster = cl; B.idx = st.blocks.length; B.sec = s; st.blocks.push(B);
+      B.r = Math.hypot(B.w, B.h) / 2;
+      ph.forEach((w, k) => {
+        w.block = B;
+        const n = norm(w.txt);
+        if (B.pile) { w.anim = k === 0 ? 'pop' : B.pileDir > 0 ? 'vol' : 'chute'; w.volR = -(6 + rnd() * 10) * DEG; w.volA = Math.PI / 2; }
+        else if (isRef || isMos) w.anim = pick(rnd, [['vol', 0.45], ['grandit', 0.3], ['pop', 0.25]]);
+        else w.anim = pick(rnd, [['vol', 0.32], ['pop', 0.3], ['ecrase', 0.18], ['glisse', 0.2]]);
+        if (w.anim === 'vol') { w.volA = pick(rnd, [[0, 3], [Math.PI / 2, 2], [Math.PI / 4, 2], [-Math.PI / 2, 1], [Math.PI, 0.6]]); w.volR = (rnd() - 0.5) * 50 * DEG; }
+        if (s === 'refrain') { w.act = feu.has(n) ? 'feu' : 'blancRouge'; w.arch = feu.has(n) ? 'feu' : 'blancRouge'; }
+        else if (s === 'refrainB' || s === 'mosaique') { w.act = feu.has(n) ? 'feu' : 'neonVif'; w.arch = pick(rnd, [['neon', 0.85], ['contourBlanc', 0.15]]); }
+        else if (B.pile) { w.act = w.fort && rnd() < 0.35 ? 'rouge' : 'blanc'; w.arch = pick(rnd, [['gris', 0.6], ['grisFonce', 0.15], ['rougeSombre', 0.25]]); }
+        else { w.act = feu.has(n) ? 'feu' : w.fort ? pick(rnd, [['blanc', 0.7], ['rouge', 0.3]]) : 'blanc'; w.arch = pick(rnd, [['gris', 0.34], ['rougeSombre', 0.3], ['contourRouge', 0.18], ['contourBlanc', 0.1], ['grisFonce', 0.08]]); }
+        w.camTurn = w.lrot && rnd() < 0.5;
+        // lettre remplacée par une icône (FAUC◉N) ou lettre d'accent d'une autre couleur
+        ctx.font = F[w.font](w.px);
+        const ic = icoL[n];
+        if (ic) { const lt = ic.lettre || 'O', i = w.txt.indexOf(lt, 1); if (i > 0) w.ico = { i, name: ic.icone || ic, x0: ctx.measureText(w.txt.slice(0, i)).width, x1: ctx.measureText(w.txt.slice(0, i + 1)).width }; }
+        const L = w.txt.length;
+        if (!w.ico && !w.petit && L >= 4 && s === 'couplet' && rnd() < (P.part_accents ?? 0.22)) {
+          let i = 1 + Math.floor(rnd() * (L - 2)); if (!/[A-ZÀ-Ý]/.test(w.txt[i])) i = 1;
+          w.acc = { i, x0: ctx.measureText(w.txt.slice(0, i)).width };
+        }
+      });
     }
     for (const c of new Set(st.blocks.map(b => b.cluster))) if (c.mos) fillMosaic(c, rnd, pool);
     st.mosCluster = st.blocks.map(b => b.cluster).find(c => c.mos) || null;
@@ -348,15 +454,15 @@
     const c = Math.cos(B.rot), s = Math.sin(B.rot); return [B.x + lx * c - ly * s, B.y + lx * s + ly * c];
   }
   function target(w) {
-    const B = w.block, small = Math.abs(B.rot) < 0.3 && B.rot !== 0;
+    const B = w.block, small = !B.chain && Math.abs(B.rot) < 0.3 && B.rot !== 0;
     let r = small ? -B.rot * 0.45 : -B.rot;
     if (w.camTurn) r = -(B.rot + w.lrot);
     const rel = r + B.rot, cr = Math.abs(Math.cos(rel)), sr = Math.abs(Math.sin(rel));
     const bw = B.w * cr + B.h * sr, bh = B.w * sr + B.h * cr;
     const wr = r + B.rot + w.lrot, cw = Math.abs(Math.cos(wr)), sw = Math.abs(Math.sin(wr));
     const ww = w.w * cw + w.h * sw, wh = w.w * sw + w.h * cw;
-    const zB = Math.min(0.8 * W / bw, 0.7 * H / bh), zW = Math.min(0.7 * W / ww, 0.42 * H / wh);
-    const z = Math.sqrt(zB * Math.min(zW, zB * 2.4));
+    const zB = Math.min(0.78 * W / bw, 0.68 * H / bh), zW = Math.min(0.7 * W / ww, 0.42 * H / wh);
+    const z = Math.sqrt(zB * Math.min(zW, zB * 1.6));
     const [wx, wy] = wordCenter(w);
     return { x: lerp(B.x, wx, 0.55), y: lerp(B.y, wy, 0.55), z, r };
   }
@@ -368,12 +474,13 @@
       if (dz && w.t0 >= dz[0]) break;
       const cut = !prev || prev.block.cluster !== w.block.cluster;
       const same = prev && prev.block === w.block;
-      K.push({ t: w.t0 - (cut ? 0 : 0.05), d: cut ? 0 : same ? 0.16 : 0.26, to: target(w), cut, whip: !same && !cut });
+      const ch = !cut && !same && w.block.chain; // virage de la chaîne : la caméra tourne pendant que le mot arrive
+      K.push({ t: w.t0 - (cut ? 0 : ch ? 0.22 : 0.05), d: cut ? 0 : same ? 0.16 : ch ? 0.42 : 0.26, to: target(w), cut, whip: !same && !cut && !ch, ease: ch ? eInOutCubic : null });
       prev = w;
     }
     if (dz && st.mosCluster) {
       const mo = st.mosCluster.mos;
-      K.push({ t: dz[0], d: dz[1] - dz[0], to: { x: mo.cx, y: mo.cy, z: Math.min(0.9 * W / mo.WW, 0.85 * H / mo.HH), r: 0 }, cut: false, ease: eInOutCubic, hold: true });
+      K.push({ t: dz[0], d: dz[1] - dz[0], to: { x: mo.cx, y: mo.cy, z: Math.min(1.0 * W / mo.WW, 1.0 * H / mo.HH), r: 0 }, cut: false, ease: eInOutCubic, hold: true });
     }
     K.forEach((k, i) => { k.from = i === 0 ? k.to : evalK(K[i - 1], k.t); });
     st.cams = K;
@@ -398,53 +505,86 @@
   }
 
   // ---------- dessin des mots ----------
+  function T(c, w, mode) { // texte du mot, en sautant la lettre remplacée par une icône
+    const f = mode === 's' ? (x, s) => c.strokeText(s, x, 0) : (x, s) => c.fillText(s, x, 0);
+    if (w.ico) { f(0, w.txt.slice(0, w.ico.i)); f(w.ico.x1, w.txt.slice(w.ico.i + 1)); } else f(0, w.txt);
+  }
+  function accent(c, w, col) { if (w.acc) { c.fillStyle = col; c.fillText(w.txt[w.acc.i], w.acc.x0, 0); } }
   function glowText(c, w, fill, glow, blur, a) {
     c.globalAlpha = a; c.fillStyle = fill; c.shadowColor = glow;
-    c.shadowBlur = blur * 1.6 * U; c.fillText(w.txt, 0, 0);
-    c.shadowBlur = blur * 0.5 * U; c.fillText(w.txt, 0, 0); c.shadowBlur = 0;
+    c.shadowBlur = blur * 1.6 * U; T(c, w, 'f');
+    c.shadowBlur = blur * 0.5 * U; T(c, w, 'f'); c.shadowBlur = 0;
   }
   function drawActive(c, w, a, lw) {
     if (w.act === 'feu') {
       const g = c.createLinearGradient(0, -w.h, 0, 0);
       g.addColorStop(0, '#fff45c'); g.addColorStop(0.45, '#ffb000'); g.addColorStop(0.8, '#ff3a00'); g.addColorStop(1, '#c80010');
       glowText(c, w, g, 'rgba(255,110,0,0.9)', 24, a);
-      c.lineWidth = 2 * lw; c.strokeStyle = 'rgba(70,0,0,0.9)'; c.strokeText(w.txt, 0, 0);
-    } else if (w.act === 'rouge') glowText(c, w, '#ff1a22', 'rgba(255,20,30,0.9)', 26, a);
-    else glowText(c, w, '#ffffff', 'rgba(255,255,255,0.85)', 26, a);
+      c.lineWidth = 2 * lw; c.strokeStyle = 'rgba(70,0,0,0.9)'; T(c, w, 's');
+    } else if (w.act === 'rouge') { glowText(c, w, '#ff1a22', 'rgba(255,20,30,0.9)', 26, a); accent(c, w, '#ffffff'); }
+    else if (w.act === 'blancRouge') { glowText(c, w, '#ffffff', 'rgba(255,0,20,0.95)', 30, a); c.lineWidth = 1.6 * lw; c.strokeStyle = 'rgba(120,0,10,0.6)'; T(c, w, 's'); }
+    else if (w.act === 'neonVif') {
+      c.globalAlpha = a; c.fillStyle = 'rgba(70,0,6,0.9)'; T(c, w, 'f');
+      c.shadowColor = 'rgba(255,0,20,1)'; c.shadowBlur = 34 * U; c.lineWidth = 4.5 * lw; c.strokeStyle = '#ff1d28'; T(c, w, 's');
+      c.shadowBlur = 10 * U; T(c, w, 's'); c.shadowBlur = 0; c.lineWidth = 1.6 * lw; c.strokeStyle = '#ffd0d0'; T(c, w, 's');
+    } else {
+      glowText(c, w, '#ffffff', 'rgba(255,255,255,0.8)', 24, a);
+      c.lineWidth = 1.4 * lw; c.strokeStyle = 'rgba(30,30,30,0.75)'; T(c, w, 's'); accent(c, w, '#e3141d');
+    }
   }
   function drawArch(c, w, a, lw) {
     c.globalAlpha = a;
     switch (w.arch) {
-      case 'gris': c.fillStyle = '#8d8d8d'; c.fillText(w.txt, 0, 0); break;
-      case 'grisFonce': c.fillStyle = '#4b4b4b'; c.fillText(w.txt, 0, 0); break;
-      case 'rougeSombre': c.fillStyle = '#7c0b10'; c.fillText(w.txt, 0, 0); break;
-      case 'contourRouge': c.lineWidth = 2.6 * lw; c.strokeStyle = '#d3121b'; c.strokeText(w.txt, 0, 0); break;
-      case 'contourBlanc': c.lineWidth = 2.2 * lw; c.strokeStyle = 'rgba(235,235,235,0.9)'; c.strokeText(w.txt, 0, 0); break;
+      case 'gris': c.fillStyle = '#8d8d8d'; T(c, w, 'f'); c.lineWidth = 1.2 * lw; c.strokeStyle = 'rgba(210,210,210,0.55)'; T(c, w, 's'); accent(c, w, '#a3141a'); break;
+      case 'grisFonce': c.fillStyle = '#4b4b4b'; T(c, w, 'f'); accent(c, w, '#6d0a0f'); break;
+      case 'rougeSombre': c.fillStyle = '#7c0b10'; T(c, w, 'f'); accent(c, w, '#bdbdbd'); break;
+      case 'contourRouge': c.lineWidth = 2.6 * lw; c.strokeStyle = '#d3121b'; T(c, w, 's'); break;
+      case 'contourBlanc': c.lineWidth = 2.2 * lw; c.strokeStyle = 'rgba(235,235,235,0.9)'; T(c, w, 's'); break;
+      case 'feu': { const g = c.createLinearGradient(0, -w.h, 0, 0); g.addColorStop(0, '#ffe45c'); g.addColorStop(0.5, '#ff9a00'); g.addColorStop(1, '#c80010'); c.fillStyle = g; c.shadowColor = 'rgba(255,80,0,0.7)'; c.shadowBlur = 14 * U; T(c, w, 'f'); c.shadowBlur = 0; break; }
+      case 'blancRouge': c.globalAlpha = a * 0.9; c.fillStyle = '#f2f2f2'; c.shadowColor = 'rgba(255,0,20,0.85)'; c.shadowBlur = 22 * U; T(c, w, 'f'); c.shadowBlur = 0; break;
       case 'neon':
-        c.fillStyle = 'rgba(38,0,2,0.85)'; c.fillText(w.txt, 0, 0);
-        c.shadowColor = 'rgba(255,0,20,0.95)'; c.shadowBlur = 16 * U; c.lineWidth = 3 * lw; c.strokeStyle = '#ff2b33'; c.strokeText(w.txt, 0, 0);
-        c.shadowBlur = 0; c.lineWidth = 1.1 * lw; c.strokeStyle = '#ffb3b3'; c.strokeText(w.txt, 0, 0); break;
+        c.fillStyle = 'rgba(38,0,2,0.85)'; T(c, w, 'f');
+        c.shadowColor = 'rgba(255,0,20,0.95)'; c.shadowBlur = 16 * U; c.lineWidth = 3 * lw; c.strokeStyle = '#ff2b33'; T(c, w, 's');
+        c.shadowBlur = 0; c.lineWidth = 1.1 * lw; c.strokeStyle = '#ffb3b3'; T(c, w, 's'); break;
     }
   }
+  const AD = { pop: 0.13, ecrase: 0.13, glisse: 0.13, vol: 0.22, chute: 0.16, grandit: 0.12 };
   function drawWord(c, w, t, z, dim) {
     const dt = t - w.t0; if (dt < 0) return;
-    c.save(); c.translate(w.lx, w.ly); if (w.lrot) c.rotate(w.lrot);
-    let a = 1; const D = 0.13;
-    if (dt < D) {
-      const p = dt / D; let s = 1;
-      if (w.anim === 'pop') s = p < 0.55 ? lerp(0.25, 1.14, eOutExpo(p / 0.55)) : lerp(1.14, 1, smooth((p - 0.55) / 0.45));
-      else if (w.anim === 'ecrase') s = lerp(1.6, 1, eOutExpo(p));
-      if (s !== 1) { c.translate(w.w / 2, -w.h / 2); c.scale(s, s); c.translate(-w.w / 2, w.h / 2); }
-      if (w.anim === 'glisse') { c.beginPath(); c.rect(-w.px * 0.2, -w.h * 1.3, w.w + w.px * 0.4, w.h * 1.55); c.clip(); c.translate(0, lerp(w.h * 1.25, 0, eOutExpo(p))); }
-      a = clamp(p / 0.3, 0, 1);
+    if ((w.anim === 'vol' || w.anim === 'chute') && dt < AD[w.anim]) { // traînée : copies des images précédentes
+      for (let k = 4; k >= 1; k--) if (dt - k * 0.0025 > 0) drawWordAt(c, w, t, z, dim, dt - k * 0.0025, 0.16);
     }
+    drawWordAt(c, w, t, z, dim, dt, 1);
+  }
+  function drawWordAt(c, w, t, z, dim, dt, am) {
+    c.save(); c.translate(w.lx, w.ly); if (w.lrot) c.rotate(w.lrot);
+    let a = 1; const D = AD[w.anim] || 0.13;
+    const around = (r, sx, sy) => { c.translate(w.w / 2, -w.h / 2); if (r) c.rotate(r); c.scale(sx, sy); c.translate(-w.w / 2, w.h / 2); };
+    if (dt < D) {
+      const p = dt / D, e = eOutExpo(p);
+      if (w.anim === 'pop') { const s = p < 0.55 ? lerp(0.25, 1.14, eOutExpo(p / 0.55)) : lerp(1.14, 1, smooth((p - 0.55) / 0.45)); around(0, s, s); }
+      else if (w.anim === 'ecrase') { const s = lerp(1.6, 1, e); around(0, s, s); }
+      else if (w.anim === 'grandit') { const s = lerp(0.3, 1, e); around(0, s, s); }
+      else if (w.anim === 'glisse') { c.beginPath(); c.rect(-w.px * 0.2, -w.h * 1.3, w.w + w.px * 0.4, w.h * 1.55); c.clip(); c.translate(0, lerp(w.h * 1.25, 0, e)); }
+      else if (w.anim === 'vol') { const d = W * 0.9 / z * (1 - e); c.translate(Math.cos(w.volA) * d, Math.sin(w.volA) * d); around(w.volR * (1 - e), lerp(1.2, 1, e), lerp(1.2, 1, e)); }
+      else if (w.anim === 'chute') { c.translate(0, -H * 0.55 / z * (1 - e)); around(w.volR * (1 - e), 1, 1 + 0.5 * (1 - e)); }
+      a = w.anim === 'vol' || w.anim === 'chute' ? 1 : clamp(p / 0.3, 0, 1);
+    }
+    a *= am;
     c.font = F[w.font](w.px);
     const lw = 1 / z;
+    let q = 0;
     if (t < w.tEnd) drawActive(c, w, a, lw);
     else {
-      const q = clamp((t - w.tEnd) / 0.12, 0, 1);
+      q = clamp((t - w.tEnd) / 0.12, 0, 1);
       if (q < 1) drawActive(c, w, a * (1 - q), lw);
       drawArch(c, w, a * q * dim, lw);
+    }
+    if (w.ico) { // icône à la place d'une lettre
+      const spr = sprite(w.ico.name, q < 0.5 ? 'blanc' : 'gris', 256); if (spr) {
+        const k = w.h * 1.25 / 256, cx = (w.ico.x0 + w.ico.x1) / 2 + w.px * 0.03;
+        c.globalAlpha = a * (q < 0.5 ? 1 : dim); c.drawImage(spr.cv, cx - spr.cx * k, -w.h / 2 - spr.cy * k, spr.cv.width * k, spr.cv.height * k); c.globalAlpha = 1;
+      }
     }
     c.restore();
   }
@@ -455,7 +595,7 @@
     const mc = st.mosCluster;
     if (mc && t >= P.mosaique.t0 && Math.hypot(mc.mos.cx - cam.x, mc.mos.cy - cam.y) < view + mc.mos.WW) {
       const mo = mc.mos, pulse = 0.75 + 0.25 * Math.sin(t * 6);
-      c.globalAlpha = clamp((t - P.mosaique.t0) / 0.3, 0, 1) * (t > P.mosaique.dezoom[0] ? pulse : 0.8);
+      c.globalAlpha = clamp((t - P.mosaique.t0) / 0.3, 0, 1) * (t > P.mosaique.dezoom[0] ? 0.85 + 0.15 * pulse : 0.85);
       c.drawImage(mo.layer, mo.ox, mo.oy, mo.WW, mo.HH); c.globalAlpha = 1;
     }
     const iw = lastIdx(st.mots, t, 't0'), cur = iw >= 0 ? st.mots[iw].block.idx : -1;
@@ -473,7 +613,7 @@
   // ---------- images et effets (en coordonnées écran) ----------
   function drawImages(c, t, couche) {
     for (const im of P.images || []) {
-      if ((im.couche || 'avant') !== couche || t < im.t0 || t >= im.t1) continue;
+      if ((im.couche || 'avant') !== couche || im.t0 < 0 || t < im.t0 || t >= im.t1) continue;
       const sz = Math.round(im.taille * H), spr = sprite(im.icone, im.style, sz); if (!spr) continue;
       const dt = t - im.t0, rest = im.t1 - t;
       let x = im.x * W, y = im.y * H, s = 1 + 0.03 * dt, rot = (im.rot || 0) * DEG, a = 1, sy = 1;
@@ -482,24 +622,77 @@
         const p = dt / D;
         if (im.anim === 'glisse-g') x = lerp(-spr.cv.width / 2, x, eOutExpo(p));
         else if (im.anim === 'glisse-d') x = lerp(W + spr.cv.width / 2, x, eOutExpo(p));
+        else if (im.anim === 'glisse-b') y = lerp(H + spr.cv.height / 2, y, eOutExpo(p));
+        else if (im.anim === 'glisse-h') y = lerp(-spr.cv.height / 2, y, eOutExpo(p));
+        else if (im.anim === 'zoom') s *= lerp(1.6, 1, eOutExpo(p));
+        else if (im.anim === 'fondu') { }
         else if (im.anim === 'tourne') { rot += lerp(-90 * DEG, 0, eOutExpo(p)); s *= lerp(0.3, 1, eOutExpo(p)); }
         else s *= p < 0.6 ? lerp(0, 1.12, eOutExpo(p / 0.6)) : lerp(1.12, 1, smooth((p - 0.6) / 0.4));
         a = clamp(p / 0.25, 0, 1);
       }
-      if (rest < 0.1) sy = rest / 0.1; // sortie : écrasement vertical
+      if (rest < 0.1) { if (im.sortie === 'fondu') a *= rest / 0.1; else sy = rest / 0.1; } // sortie : écrasement vertical
+      if (im.miroir) c.save();
       if (im.tourne) rot += im.tourne * DEG * dt;
       if (im.bob) { y -= Math.abs(Math.sin(dt * 11)) * sz * 0.05; rot += Math.sin(dt * 11) * 0.05; }
-      c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(rot); c.scale(s, s * sy); c.drawImage(spr.cv, -spr.cx, -spr.cy); c.restore();
+      if (im.miroir) c.restore();
+      c.save(); c.globalAlpha = a * (im.alpha ?? 1); c.translate(x, y); c.rotate(rot); c.scale(s * (im.miroir ? -1 : 1), s * sy); c.drawImage(spr.cv, -spr.cx, -spr.cy); c.restore();
     }
   }
-  const COUCHE = { aplat: 'fond', tache: 'fond', cercle: 'fond', tv: 'fond', tapis: 'fond', flammes: 'fond', fumee: 'fond', stries: 'fond', bulles: 'fond', neige: 'avant', etincelles: 'avant', braises: 'avant', herbe: 'avant', cible: 'avant' };
+  const COUCHE = { plein: 'fond', damier: 'fond', pluie: 'avant', ligne: 'avant', titre: 'avant', glitchrgb: 'avant', aplat: 'fond', tache: 'fond', cercle: 'fond', tv: 'fond', tapis: 'fond', flammes: 'fond', fumee: 'fond', stries: 'fond', bulles: 'fond', neige: 'avant', etincelles: 'avant', braises: 'avant', herbe: 'avant', cible: 'avant' };
   function drawEffects(c, t, couche) {
     for (const e of P.effets || []) {
-      if ((e.couche || COUCHE[e.type]) !== couche || t < e.t0 || t >= e.t1) continue;
+      if ((e.couche || COUCHE[e.type]) !== couche || e.t0 < 0 || t < e.t0 || t >= e.t1) continue;
       const dt = t - e.t0, rest = e.t1 - t, fn = FX[e.type]; if (fn) { c.save(); fn(c, e, t, dt, rest); c.restore(); }
     }
   }
   const FX = {
+    plein(c, e, t, dt, rest) { // tout l'écran d'une couleur (fond rouge, jaune...) avec un dégradé
+      const a = clamp(dt / 0.06, 0, 1) * clamp(rest / 0.08, 0, 1); c.globalAlpha = a;
+      c.fillStyle = e.couleur || '#b3121a'; c.fillRect(0, 0, W, H);
+      const g = c.createRadialGradient(W * 0.5, H * 0.45, H * 0.1, W * 0.5, H * 0.5, H * 1.1); g.addColorStop(0, 'rgba(255,255,255,0.08)'); g.addColorStop(1, 'rgba(0,0,0,0.45)');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      if (e.lignes) { c.fillStyle = 'rgba(0,0,0,0.12)'; for (let y = 0; y < H; y += 5 * U) c.fillRect(0, y, W, 2 * U); }
+    },
+    titre(c, e, t, dt, rest) { // le titre usé en plein écran, sur noir
+      const a = clamp(dt / 0.05, 0, 1) * clamp(rest / 0.1, 0, 1), spr = st.titreSpr;
+      c.globalAlpha = a; c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+      c.translate(W / 2 + noise1(t * 30) * 6 * U, H / 2); const s = 0.8 + 0.05 * dt; c.scale(s, s);
+      c.shadowColor = 'rgba(255,0,0,0.7)'; c.shadowBlur = 24 * U; c.globalAlpha = a * (0.75 + 0.25 * noise1(t * 20));
+      c.drawImage(spr, -spr.width / 2, -spr.height / 2);
+    },
+    pluie(c, e, t, dt, rest) { // icônes qui tombent (billets...)
+      const a = clamp(rest / 0.15, 0, 1);
+      for (let i = 0; i < (e.n || 14); i++) {
+        const spr = sprite(e.icone || 'billet', e.style || 'vert', Math.round(H * (0.1 + h1(i + 3) * 0.08))); if (!spr) return;
+        const x = h1(i) * W, y = -H * 0.2 + ((dt * (0.6 + h1(i + 1) * 0.8) * H) + h1(i + 2) * H * 0.6), r = dt * (h1(i + 4) - 0.5) * 6 + i;
+        c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(r); c.drawImage(spr.cv, -spr.cx, -spr.cy); c.restore();
+      }
+    },
+    ligne(c, e, t, dt) { // trait fin (laisse) entre deux points
+      const p = eOutExpo(clamp(dt / 0.15, 0, 1));
+      c.strokeStyle = e.couleur || '#ffffff'; c.lineWidth = (e.epais || 4) * U; c.shadowColor = 'rgba(255,255,255,0.6)'; c.shadowBlur = 8 * U;
+      c.beginPath(); c.moveTo(e.x0 * W, e.y0 * H); c.lineTo(lerp(e.x0, e.x1, p) * W, lerp(e.y0, e.y1, p) * H); c.stroke();
+    },
+    damier(c, e, t, dt, rest) { // sol en damier en perspective (ligne de départ)
+      const a = clamp(dt / 0.1, 0, 1) * clamp(rest / 0.1, 0, 1), hz = H * (e.y || 0.62), n = 14;
+      c.globalAlpha = a;
+      for (let j = 0; j < 8; j++) {
+        const y0 = hz + (H - hz) * Math.pow(j / 8, 1.6), y1 = hz + (H - hz) * Math.pow((j + 1) / 8, 1.6);
+        for (let i = -n; i < n; i++) {
+          const k0 = 0.3 + 0.7 * (y0 - hz) / (H - hz), k1 = 0.3 + 0.7 * (y1 - hz) / (H - hz), cw = W / 7, off = (t * 2) % 2 < 1 ? 0 : 0;
+          c.fillStyle = (i + j + off) % 2 ? (e.c1 || '#e9d63a') : (e.c2 || '#b3121a');
+          c.beginPath(); c.moveTo(W / 2 + i * cw * k0, y0); c.lineTo(W / 2 + (i + 1) * cw * k0, y0); c.lineTo(W / 2 + (i + 1) * cw * k1, y1); c.lineTo(W / 2 + i * cw * k1, y1); c.fill();
+        }
+      }
+    },
+    glitchrgb(c, e, t, dt) { // bandes magenta / vert / bleu (transition de l'intro)
+      const seed = Math.floor(t * 30);
+      for (let i = 0; i < 22; i++) {
+        const y = h1(seed * 5 + i) * H, h = H * (0.01 + h1(seed + i * 7) * 0.06), x = h1(seed * 3 + i) * W * 0.6;
+        c.fillStyle = ['#ff2bd6', '#e0168a', '#2cff8a', '#2a6bff', '#ff8a1a', '#ffffff'][Math.floor(h1(i + seed) * 6)];
+        c.globalAlpha = 0.85; c.fillRect(i % 3 ? 0 : x, y, i % 3 ? W : W * 0.4, h);
+      }
+    },
     aplat(c, e, t, dt) {
       const p = eOutExpo(clamp(dt / 0.16, 0, 1)), w = e.w * W, h = e.h * H;
       c.translate(e.x * W, e.y * H); c.rotate((e.rot || 0) * DEG); c.translate(0, lerp(h * 0.6, 0, p)); c.globalAlpha = p;
@@ -551,7 +744,16 @@
       }
     },
     fumee(c, e, t, dt, rest) {
-      const spr = st.smoke[e.couleur === 'gris' ? 'gris' : 'rouge'], a = clamp(dt / 0.6, 0, 1) * clamp(rest / 0.6, 0, 1);
+      const dens = e.densite || 1, fi = dens > 1 ? 0.15 : 0.6;
+      const spr = st.smoke[e.couleur] || st.smoke.rouge, a = clamp(dt / fi, 0, 1) * clamp(rest / fi, 0, 1);
+      if (dens > 1 && st.nuage[e.couleur]) { // nuage de volutes au centre, derrière le texte
+        const nu = st.nuage[e.couleur], g = 1 + dt * 0.06;
+        for (let i = 0; i < 3; i++) {
+          const ww = W * (0.95 - i * 0.12) * g, hh = ww * 560 / 1024;
+          c.globalAlpha = a * (i ? 0.5 : 1); c.save(); c.translate(W / 2 + Math.sin(t * 0.7 + i * 2) * 25 * U, H * 0.56 + i * 10 * U); c.scale(i % 2 ? -1 : 1, 1); c.drawImage(nu, -ww / 2, -hh / 2, ww, hh); c.restore();
+        }
+        return;
+      }
       for (let i = 0; i < 7; i++) {
         const x = (h1(i) * 1.4 - 0.2) * W + Math.sin(t * 0.25 + i) * W * 0.08 + t * 18 * U * (h1(i + 2) - 0.5);
         const y = (0.3 + h1(i + 5) * 0.6) * H + Math.cos(t * 0.2 + i * 2) * H * 0.05, s = H * (0.9 + h1(i + 7) * 0.8);
@@ -614,7 +816,7 @@
       }
     },
     cible(c, e, t, dt) {
-      const s = eOutExpo(clamp(dt / 0.15, 0, 1)), r = H * 0.09 * s;
+      const s = eOutExpo(clamp(dt / 0.15, 0, 1)), r = H * (e.r || 0.09) * s;
       c.translate(e.x * W, e.y * H); c.rotate(dt * 1.5); c.lineWidth = 5 * U; c.strokeStyle = '#ff1a22';
       c.shadowColor = 'rgba(255,0,0,0.8)'; c.shadowBlur = 12 * U;
       c.beginPath(); c.arc(0, 0, r, 0, TAU); c.stroke();
@@ -629,18 +831,19 @@
     if (inR(t, I.credit)) {
       const p = (t - I.credit[0]) / (I.credit[1] - I.credit[0]);
       c.globalAlpha = clamp(p / 0.15, 0, 1) * clamp((1 - p) / 0.15, 0, 1);
-      c.font = F.cond(Math.round(46 * U)); c.fillStyle = '#7a0c10'; c.textAlign = 'center'; c.fillText(P.credit || '', W / 2, H / 2 + 16 * U); c.textAlign = 'left'; c.globalAlpha = 1;
+      c.font = F.droit(Math.round(34 * U)); c.fillStyle = '#8a0d12'; c.textAlign = 'center';
+      String(P.credit || '').split('\n').forEach((l, i, A) => c.fillText(l, W / 2, H / 2 + (i - (A.length - 1) / 2) * 40 * U + 12 * U)); c.textAlign = 'left'; c.globalAlpha = 1;
     }
     if (inR(t, I.logo)) drawLogo(c, (t - I.logo[0]) / (I.logo[1] - I.logo[0]), t);
     if (inR(t, I.loading)) {
       const p = (t - I.loading[0]) / (I.loading[1] - I.loading[0]);
-      const prog = p < 0.12 ? 0 : p < 0.3 ? 0.34 : p < 0.55 ? lerp(0.34, 0.62, smooth((p - 0.3) / 0.25)) : p < 0.75 ? 0.8 : 1;
+      const steps = [0.24, 0.46, 0.69, 0.9, 1], prog = steps[Math.min(4, Math.floor(p * 5.2))];
       c.globalAlpha = clamp(p / 0.08, 0, 1) * clamp((1 - p) / 0.06, 0, 1);
-      const x0 = W * 0.36, x1 = W * 0.64, y = H * 0.5;
+      const x0 = W * 0.1, x1 = W * 0.88, y = H * 0.5;
       c.fillStyle = 'rgba(255,255,255,0.13)'; c.fillRect(x0, y, x1 - x0, 2 * U);
       c.shadowColor = 'rgba(255,0,0,0.9)'; c.shadowBlur = 14 * U; c.fillStyle = '#e8e8e8'; c.fillRect(x0, y - 0.5 * U, (x1 - x0) * prog, 3 * U); c.shadowBlur = 0;
-      c.font = F.droit(Math.round(19 * U)); c.fillStyle = '#bdbdbd'; c.fillText('LOADING' + '.'.repeat(1 + Math.floor(t * 3) % 3), x0, y - 14 * U);
-      c.textAlign = 'right'; c.fillText(Math.round(prog * 100) + '%', x1, y - 14 * U); c.textAlign = 'left'; c.globalAlpha = 1;
+      c.font = F.cond(Math.round(60 * U)); c.fillStyle = '#9a9a9a'; c.fillText('LOADING ...', x0, y + 40 * U);
+      c.textAlign = 'right'; c.fillStyle = '#ff3a3a'; c.fillText(Math.round(prog * 100) + '%', x1, y + 40 * U); c.fillStyle = '#9a9a9a'; c.textAlign = 'left'; c.globalAlpha = 1;
     }
     if (inR(t, I.artiste)) {
       const p = (t - I.artiste[0]) / (I.artiste[1] - I.artiste[0]);
@@ -655,8 +858,8 @@
       const p = (t - I.titre[0]) / (I.titre[1] - I.titre[0]), spr = st.titreSpr;
       const s = 1 + 0.05 * p + 0.04 * punchAt(t) + (p > 0.94 ? (p - 0.94) * 6 : 0);
       c.save(); c.translate(W * lerp(0.44, 0.56, p), H / 2); c.scale(s, s);
-      c.globalAlpha = clamp(p / 0.08, 0, 1); c.shadowColor = 'rgba(255,0,0,0.7)'; c.shadowBlur = (18 + 20 * punchAt(t)) * U;
-      c.drawImage(spr, -spr.width / 2, -spr.height / 2); c.restore();
+      c.globalAlpha = clamp(p / 0.08, 0, 1) * 0.8; c.shadowColor = 'rgba(255,0,0,0.6)'; c.shadowBlur = (18 + 20 * punchAt(t)) * U;
+      c.filter = `blur(${(2.5 + 2 * Math.abs(noise1(t * 4))) * U}px) brightness(0.75)`; c.drawImage(spr, -spr.width / 2, -spr.height / 2); c.filter = 'none'; c.restore();
     }
     drawEffects(c, t, 'avant');
   }
@@ -745,12 +948,13 @@
   function blurVector(t) { // déplacement à l'écran de l'image pendant l'obturation (180°)
     const inLyrics = st.cams.length && !(P.intro && t < P.intro.titre[1]) && !(P.fin && t >= P.fin[0]) && !(P.recap && inR(t, P.recap));
     if (!inLyrics) return [0, 0];
-    const a = camAt(t), b = camAt(t - 0.5 / P.fps), dx = a.x - b.x, dy = a.y - b.y, c = Math.cos(b.r), s = Math.sin(b.r);
+    const a = camAt(t), b = camAt(t - 0.22 / P.fps), dx = a.x - b.x, dy = a.y - b.y, c = Math.cos(b.r), s = Math.sin(b.r);
     return [-(dx * c - dy * s) * b.z, -(dx * s + dy * c) * b.z];
   }
   window.renderFrame = function (t) {
     drawScene(ctx, t);
-    const [vx, vy] = blurVector(t), L = Math.hypot(vx, vy);
+    let [vx, vy] = blurVector(t), L = Math.hypot(vx, vy);
+    if (L > 48 * U) { vx *= 48 * U / L; vy *= 48 * U / L; L = 48 * U; }
     if (L > 10 * U) { // flou de mouvement directionnel : moyenne de copies décalées le long du mouvement
       const n = Math.min(18, Math.ceil(L / (5 * U))), A = st.acc.getContext('2d');
       A.globalCompositeOperation = 'copy'; A.drawImage(cv, 0, 0); A.globalCompositeOperation = 'source-over';

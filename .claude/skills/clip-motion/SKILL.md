@@ -55,6 +55,22 @@ pip install librosa faster-whisper       # une fois
   l'artiste rouge flou dans la fumée → titre rouge usé qui pulse.
 - **Fin** : dernier refrain rangé dans les initiales géantes, dézoom de 4 s, montage rapide calé sur les temps, titre rouge flou.
 
+## Réglages avancés de `projet.json` (copiés du clip de référence)
+
+- `piles` : `{"<n° ligne>": "haut"|"bas"}` → la phrase s'affiche un mot par ligne qui monte ou descend, les mots
+  passés deviennent gris. Sans ça, ~15 % des phrases de couplet deviennent des piles (`part_piles`).
+- Refrains : les blocs s'enchaînent en chaîne qui tourne de 0/±30/±90° (`part_chaines` pour les couplets, 0,3).
+- Sections `refrainB` (contour néon rouge en police condensée) et `mosaique` (lettres géantes remplies des mots).
+- `feu` : mots en dégradé feu (ex. `["SEUM"]`) ; `remplacements` : `{"CASH":"CA$H"}` ;
+  `lettres_icones` : `{"FAUCON":"oeil"}` → le O devient une icône ; `part_accents` : 1 lettre rouge par mot (0,22).
+- `calage` : `{"<n° ligne>": [début, fin]}` quand Whisper rate une phrase (on vérifie le temps avec Gemini en audio).
+- Images et effets liés à un mot : `{"sur":"FAUCON","apres":12,"decal":-0.2,"duree":1.4,...}`
+  (`apres` = temps mini pour viser la bonne occurrence). Styles d'image : thermique, feu, or, blanc, jaune, rose,
+  sable, blancGris, grisFonce ; entrées pop/glisse-b/glisse-h/zoom/fondu.
+- Effets ajoutés : `plein` (écran couleur + lignes), `titre`, `pluie` d'icônes, `ligne`, `damier`, `glitchrgb`,
+  `fumee` (`couleur` sable/gris/rouge, `densite` > 1 = nuage épais).
+- Paroles : `paroles.txt` et `timeline.json` contiennent les paroles → dans le `.gitignore`, ne jamais les commiter.
+
 ## Analyser un autre clip de référence
 
 1. Retrouver la vidéo (recherche web ou `youtube-com/videos/channel_videos` via Firecrawl Alexandria).
@@ -68,7 +84,10 @@ pip install librosa faster-whisper       # une fois
    - **Mécanique** (sans recopier les paroles) : mur de mots (placement, % de mots à 90°, hiérarchie des tailles),
      caméra (durées, rotations, zooms, tremblement, flou), états actif/passé, entrée d'un mot, styles par section
      avec plages de temps, décors non-texte horodatés, outro, intro.
-4. Croiser Gemini avec les vraies images du storyboard (Gemini se trompe parfois) avant de régler `projet.json` et le moteur.
+4. Si l'utilisateur envoie le mp4 : planches de contact horodatées à 2 i/s
+   (`ffmpeg -vf "fps=2,scale=320:180,drawtext=...%{pts}"` puis `tile=6x6`), et bandes à 25 i/s sur les passages rapides.
+   Puis comparer côte à côte original / rendu (`--images t1,t2,...`) aux mêmes instants et corriger jusqu'à ce que ça colle.
+5. Croiser Gemini avec les vraies images du storyboard (Gemini se trompe parfois) avant de régler `projet.json` et le moteur.
 
 ## Limites légales
 

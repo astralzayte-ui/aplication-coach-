@@ -13,6 +13,14 @@ const LISTE = {
   eclaboussure: 'g:splash', etoile: 'g:falling-star', menottes: 'g:handcuffs', pistolet: 'g:pistol-gun',
   horloge: 'g:alarm-clock', masque: 'g:duality-mask', cerveau: 'g:brain',
   silhouette: 'g:person', silhouette_course: 'p:person-simple-run-fill', silhouette_marche: 'p:person-simple-walk-fill',
+  foot: 'g:soccer-kick', argent_main: 'g:take-my-money', lit: 'g:person-in-bed', cycle: 'g:cycle', viseur: 'g:convergence-target',
+  prof: 'g:teacher', vague: 'g:big-wave', terre_fissure: 'g:earth-crack', levres: 'g:lips', croix: 'g:cross-mark',
+  lingots: 'g:gold-bar', dragon: 'g:dragon-head', sortie: 'g:exit-door', poignee: 'g:shaking-hands', oreille: 'p:ear-fill',
+  ondes: 'g:sound-waves', oiseau: 'p:bird-fill', certifie: 'p:seal-check-fill', trophee: 'g:trophy-cup', rose: 'g:rose',
+  cartes: 'p:cards-fill', drapeau: 'g:checkered-flag', faucheuse: 'g:grim-reaper', ecart: 'g:van-damme-split',
+  separe: 'g:split-body', danse: 'g:avoidance', assis: 'g:despair', crie: 'g:shouting', verre: 'g:glass-shot',
+  plume: 'g:quill-ink', soleil: 'g:sun', coeur_plein: 'p:heart-fill', cash: 'g:cash', poing: 'g:fist', tv_icone: 'g:tv',
+  main_couteau: 'g:knife-thrust', poing_pied: 'g:high-kick', marche: 'g:walk', medaille: 'g:laurels-trophy', billet: 'g:banknote',
 };
 const out = {};
 for (const [nom, src] of Object.entries(LISTE)) {
