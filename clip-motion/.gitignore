@@ -1,0 +1,6 @@
+node_modules/
+out/
+# fichiers de l'utilisateur, jamais publiés : musique, transcription, paroles
+projets/*/audio.*
+projets/*/mots_audio*.json
+projets/*/paroles.txt

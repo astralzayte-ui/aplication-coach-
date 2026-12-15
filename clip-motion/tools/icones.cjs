@@ -1,0 +1,27 @@
+// Extrait les icônes libres (game-icons CC BY 3.0, Phosphor MIT) dans engine/assets/icons.js
+// Usage : node tools/icones.cjs   (ajouter une icône = ajouter une ligne dans LISTE)
+const fs = require('fs');
+const g = require('../node_modules/@iconify-json/game-icons/icons.json');
+const ph = require('../node_modules/@iconify-json/ph/icons.json');
+const LISTE = {
+  chien: 'g:wolf-head', faucon: 'g:eagle-head', monde: 'g:earth-africa-europe', coureur: 'g:sprint',
+  feu: 'g:fire', flamme: 'g:flame', tirelire: 'g:piggy-bank', bouteille: 'g:brandy-bottle', joint: 'g:cigarette',
+  chaine: 'g:crossed-chains', herbe: 'g:high-grass', couteau: 'g:dripping-knife', bulle: 'g:chat-bubble',
+  flocon: 'g:snowflake-2', etincelles: 'g:sparkles', billets: 'g:money-stack', micro: 'g:old-microphone',
+  mallette: 'g:briefcase', ailes: 'g:angel-wings', coeur: 'g:broken-heart', larmes: 'g:tear-tracks',
+  carrefour: 'g:crossroad', crane: 'g:death-skull', couronne: 'g:crown', oeil: 'g:beast-eye',
+  eclaboussure: 'g:splash', etoile: 'g:falling-star', menottes: 'g:handcuffs', pistolet: 'g:pistol-gun',
+  horloge: 'g:alarm-clock', masque: 'g:duality-mask', cerveau: 'g:brain',
+  silhouette: 'g:person', silhouette_course: 'p:person-simple-run-fill', silhouette_marche: 'p:person-simple-walk-fill',
+};
+const out = {};
+for (const [nom, src] of Object.entries(LISTE)) {
+  const [lib, id] = src.split(':');
+  const set = lib === 'g' ? g : ph;
+  const ic = set.icons[id];
+  if (!ic) { console.error('absente', src); continue; }
+  const w = ic.width || set.width || 512, h = ic.height || set.height || 512;
+  out[nom] = { w, h, body: ic.body, source: lib === 'g' ? 'game-icons.net (CC BY 3.0)' : 'Phosphor Icons (MIT)' };
+}
+fs.writeFileSync(__dirname + '/../engine/assets/icons.js', 'window.ICONS = ' + JSON.stringify(out) + ';\n');
+console.log(Object.keys(out).length, 'icônes');

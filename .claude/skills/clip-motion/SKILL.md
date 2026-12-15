@@ -1,0 +1,77 @@
+---
+name: clip-motion
+description: Fabrique une lyrics video en motion design (typographie cinétique rouge/blanc/noir façon "Josman - Décisions" de Hurcle S) à partir d'un mp3 : mots calés sur la voix, caméra qui file de mot en mot, refrains néon, images qui poppent, fin sur initiales géantes. Utiliser dès que l'utilisateur envoie une musique pour un clip, une lyrics video, « le même délire », ou veut analyser et reproduire le style d'un clip.
+---
+
+# Clip motion : lyrics video en typographie cinétique
+
+Tout est dans `clip-motion/` (moteur canvas + scripts). Projet d'exemple : `clip-motion/projets/decisions/`.
+
+## Refaire le délire sur une nouvelle musique
+
+```bash
+cd clip-motion && npm install            # polices + icônes (une fois)
+pip install librosa faster-whisper       # une fois
+```
+
+1. `mkdir projets/<nom>` et copier le mp3 en `projets/<nom>/audio.mp3`.
+2. Rythme : `python3 tools/analyse_audio.py projets/<nom>/audio.mp3 projets/<nom>/rythme.json`
+3. Voix, mot par mot : `python3 tools/timing_mots.py projets/<nom>/audio.mp3 projets/<nom>/mots_audio.json`
+   (modèle `large-v3-turbo`, ~4 min ; s'il est déjà en cache : `HF_HUB_OFFLINE=1`). Si Whisper rate une
+   partie (musique trop forte), vérifier avec Gemini en audio s'il y a de la voix à cet endroit.
+4. `projet.json` : copier celui de `projets/decisions` et adapter :
+   - `titre`, `artiste`, `signature` (nom du monteur), `monogramme` (2 lettres du logo), `duree`, `paroles_debut`
+   - `intro` : finit juste avant le premier mot chanté
+   - `sections` : couplet / refrain / mosaique (lire `mots_audio.json` : les lignes qui reviennent = refrain)
+   - `mosaique` : `lettres` = initiales de l'artiste, sur le dernier refrain ; `dezoom` juste après la voix
+   - `recap` et `fin` sur l'outro instrumentale
+   - `images` / `effets` : 1 image toutes les 5 à 15 s, sur un mot fort (champ `mot` = mot imposé en mode modèle)
+5. Paroles : si l'utilisateur les donne, les mettre dans `projets/<nom>/paroles.txt` (une ligne = une phrase à l'écran).
+   Sinon le mode MODÈLE affiche `tools/texte_modele.txt` sur le rythme exact de la voix.
+   Ne jamais taper soi-même les paroles d'une chanson du commerce : demander à l'utilisateur de les coller.
+6. `python3 tools/construire_timeline.py projets/<nom>`
+7. Vérifier des images fixes : `node tools/render.mjs projets/<nom> --echelle 0.5 --images 18,30,66,140` → `out/<nom>_images/`
+8. Rendu final : `node tools/render.mjs projets/<nom> --workers 4` → `out/<nom>.mp4` (~5 min pour 3 min de son),
+   puis l'envoyer avec SendUserFile. Extrait : `--debut 20 --fin 40`. Aperçu rapide : `--echelle 0.5`.
+
+## La recette du style (ce que le moteur reproduit)
+
+- **Fond** noir, grain léger, vignettage. Palette : blanc `#fff`, rouge `#d3121b`, rouge sombre `#7c0b10`, gris `#8d8d8d`, feu jaune→rouge.
+- **Police** : Saira 900 italique élargie (≈ la police du clip original) ; variante condensée ; Permanent Marker pour quelques petits mots.
+- **Mur de mots** : chaque phrase = un bloc, 3 tailles (mot fort 1, moyen 0,6, petit 0,33), petits mots empilés,
+  1 bloc sur 3 avec un mot couché à 90° sur le côté. Les blocs se collent à droite ou dessous du précédent ;
+  nouveau mur toutes les 4 à 7 phrases et à chaque section (coupe sèche + flash).
+- **Mot chanté** : pop en 0,13 s (0,25 → 1,14 → 1, ou écrasé 1,6 → 1, ou glissé sous masque), blanc avec halo
+  (rouge ou dégradé feu sur les mots forts des refrains).
+- **Mot passé** : gris, rouge sombre, contour rouge, contour blanc ; en refrain : néon rouge (contour + halo).
+- **Caméra** : glisse vers chaque mot (0,16 s dans le même bloc, 0,26 s vers le bloc suivant, easing expo) avec un
+  petit recul pendant le trajet, contre-rotation des blocs tournés, rotation de 90° une fois sur deux sur un mot
+  couché, punch de zoom +7 % sur les kicks, tremblement 2 à 13 px, flou de mouvement directionnel.
+- **Images** : icônes détourées (game-icons.net CC BY 3.0, Phosphor MIT) en style thermique / feu / or / blanc ;
+  entrée pop, glissé ou tourné en 0,22 s ; sortie écrasée en 0,1 s ; 1 à 2 s à l'écran.
+- **Effets** : aplats rouges, taches, cercles, écran TV VHS, flammes, fumée, braises, stries, étincelles, bulles,
+  herbe, neige, cible (`FX` dans `engine/engine.js`).
+- **Intro** : crédit → logo monogramme (séparation RGB → néon cyan → blanc + nom) → barre LOADING → nom de
+  l'artiste rouge flou dans la fumée → titre rouge usé qui pulse.
+- **Fin** : dernier refrain rangé dans les initiales géantes, dézoom de 4 s, montage rapide calé sur les temps, titre rouge flou.
+
+## Analyser un autre clip de référence
+
+1. Retrouver la vidéo (recherche web ou `youtube-com/videos/channel_videos` via Firecrawl Alexandria).
+2. Images réelles toutes les 2 s : `scrapecreators/youtube/video` donne `storyboardSpec` ; télécharger
+   `https://i.ytimg.com/sb/<id>/storyboard3_L2/M<n>.jpg?sqp=...&sigh=<sigh du niveau L2>` (grilles 5×5 de 160×90),
+   découper et étiqueter chaque case avec son temps (n × intervalle).
+3. Gemini (`.claude/skills/analyse-youtube/`), deux questions précises, en demandant des chiffres et « incertain » si besoin :
+   - **Style** : format, fond (hex), typo (style, police probable, casse, taille en % de l'image, position),
+     animation des paroles (unité, type, durée, easing, sortie), images (nature, entrée/sortie, lien avec les mots,
+     5 exemples horodatés), caméra, transitions, synchro musique, effets, intro, outro, recette en une phrase.
+   - **Mécanique** (sans recopier les paroles) : mur de mots (placement, % de mots à 90°, hiérarchie des tailles),
+     caméra (durées, rotations, zooms, tremblement, flou), états actif/passé, entrée d'un mot, styles par section
+     avec plages de temps, décors non-texte horodatés, outro, intro.
+4. Croiser Gemini avec les vraies images du storyboard (Gemini se trompe parfois) avant de régler `projet.json` et le moteur.
+
+## Limites légales
+
+Copier le style et la méthode, jamais les images, le logo ni les photos du clip d'origine. Les icônes sont libres
+(mettre « Icônes : game-icons.net (CC BY 3.0) » dans la description si le clip est publié). Une vidéo sur une chanson
+du commerce peut être bloquée ou monétisée par l'ayant droit (Content ID) : sans accord, la garder pour s'entraîner.
