@@ -6,7 +6,7 @@
  "credit": "CLIP LYRICS\nRÉALISÉ PAR",
  "audio": "extrait.mp3",
  "mots_audio": "mots_audio_extrait.json",
- "duree": 51.85,
+ "duree": 55.5,
  "fps": 30,
  "graine": 11,
  "format": "vertical",
@@ -27,88 +27,92 @@
  },
  "lignes_temps": [
   [
-   4.29,
-   7.14
+   4.78,
+   7.91
   ],
   [
-   7.14,
-   9.99
+   7.96,
+   10.81
   ],
   [
-   10.09,
-   12.89
+   10.81,
+   13.66
   ],
   [
-   12.99,
-   15.49
+   13.76,
+   16.56
   ],
   [
-   15.52,
-   18.64
+   16.66,
+   19.16
   ],
   [
-   18.69,
-   21.52
+   19.19,
+   22.31
   ],
   [
-   21.59,
-   24.09
+   22.36,
+   25.19
   ],
   [
-   24.12,
-   29.04
+   25.26,
+   27.76
   ],
   [
-   29.14,
-   34.84
+   27.79,
+   32.71
   ],
   [
-   34.89,
-   40.14
+   32.81,
+   38.51
   ],
   [
-   40.19,
-   47.44
+   38.56,
+   43.81
+  ],
+  [
+   43.86,
+   51.11
   ]
  ],
  "sections": [
   {
    "t0": 0,
-   "t1": 24.1,
+   "t1": 27.77,
    "style": "couplet"
   },
   {
-   "t0": 24.1,
-   "t1": 34.87,
+   "t0": 27.77,
+   "t1": 38.54,
    "style": "refrain"
   },
   {
-   "t0": 34.87,
-   "t1": 40.17,
+   "t0": 38.54,
+   "t1": 43.84,
    "style": "refrainB"
   },
   {
-   "t0": 40.17,
-   "t1": 51.85,
+   "t0": 43.84,
+   "t1": 55.5,
    "style": "mosaique"
   }
  ],
  "mosaique": {
   "lettres": "TOTO",
-  "t0": 40.17,
+  "t0": 43.84,
   "dezoom": [
-   47.5,
-   48.6
+   51.17,
+   52.27
   ],
-  "fin": 48.7
+  "fin": 52.37
  },
  "fin": [
-  48.7,
-  51.85
+  52.37,
+  55.5
  ],
  "piles": {
-  "2": "haut",
-  "5": "bas"
+  "3": "haut",
+  "6": "bas"
  },
  "phrases_par_mur": [
   2,
@@ -119,8 +123,48 @@
  "blocs_visibles": 2,
  "images": [
   {
+   "sur": "كانعاني",
+   "apres": 5.34,
+   "icone": "larmes",
+   "style": "blanc",
+   "anim": "pop",
+   "taille": 0.5,
+   "x": 0.3,
+   "y": 0.26,
+   "decal": -0.08,
+   "duree": 1.0,
+   "rot": -8
+  },
+  {
+   "sur": "vie",
+   "apres": 6.63,
+   "icone": "terre_fissure",
+   "style": "rouge",
+   "anim": "zoom",
+   "taille": 1.2,
+   "x": 0.47,
+   "y": 0.44,
+   "decal": -0.08,
+   "duree": 1.3,
+   "couche": "fond",
+   "rot": 0
+  },
+  {
+   "sur": "تقاد",
+   "apres": 7.74,
+   "icone": "horloge",
+   "style": "blanc",
+   "anim": "ecrase",
+   "taille": 0.5,
+   "x": 0.66,
+   "y": 0.68,
+   "decal": -0.08,
+   "duree": 0.9,
+   "rot": 8
+  },
+  {
    "sur": "Salaire",
-   "apres": 4.33,
+   "apres": 8.0,
    "icone": "billet",
    "style": "or",
    "anim": "pop",
@@ -133,7 +177,7 @@
   },
   {
    "sur": "كافيش",
-   "apres": 5.25,
+   "apres": 8.92,
    "icone": "portefeuille",
    "style": "blanc",
    "anim": "ecrase",
@@ -146,7 +190,7 @@
   },
   {
    "sur": "زهري",
-   "apres": 6.17,
+   "apres": 9.84,
    "icone": "etoile",
    "style": "jaune",
    "anim": "zoom",
@@ -159,7 +203,7 @@
   },
   {
    "sur": "10",
-   "apres": 7.29,
+   "apres": 10.96,
    "icone": "calendrier",
    "style": "blanc",
    "anim": "pop",
@@ -172,7 +216,7 @@
   },
   {
    "sur": "مشيتي",
-   "apres": 8.63,
+   "apres": 12.3,
    "icone": "silhouette_marche",
    "style": "grisFonce",
    "anim": "glisse-h",
@@ -186,7 +230,7 @@
   },
   {
    "sur": "ڭلبي",
-   "apres": 10.07,
+   "apres": 13.74,
    "icone": "coeur_brise",
    "style": "rouge",
    "anim": "ecrase",
@@ -199,7 +243,7 @@
   },
   {
    "sur": "يا",
-   "apres": 11.31,
+   "apres": 14.98,
    "icone": "rose",
    "style": "rouge",
    "anim": "pop",
@@ -212,7 +256,7 @@
   },
   {
    "sur": "ولدك",
-   "apres": 11.86,
+   "apres": 15.53,
    "icone": "bebe",
    "style": "blanc",
    "anim": "zoom",
@@ -225,7 +269,7 @@
   },
   {
    "sur": "ڭاع",
-   "apres": 13.71,
+   "apres": 17.38,
    "icone": "lune_chauves",
    "style": "blancGris",
    "anim": "zoom",
@@ -239,7 +283,7 @@
   },
   {
    "sur": "matraque",
-   "apres": 14.73,
+   "apres": 18.4,
    "icone": "matraque",
    "style": "blanc",
    "anim": "ecrase",
@@ -252,7 +296,7 @@
   },
   {
    "sur": "oui",
-   "apres": 15.9,
+   "apres": 19.57,
    "icone": "certifie",
    "style": "blanc",
    "anim": "pop",
@@ -265,7 +309,7 @@
   },
   {
    "sur": "Big",
-   "apres": 17.25,
+   "apres": 20.92,
    "icone": "voiture",
    "style": "or",
    "anim": "glisse-h",
@@ -278,7 +322,7 @@
   },
   {
    "sur": "d'citadine",
-   "apres": 18.21,
+   "apres": 21.88,
    "icone": "croix",
    "style": "rouge",
    "anim": "ecrase",
@@ -291,7 +335,7 @@
   },
   {
    "sur": "رزقي",
-   "apres": 18.73,
+   "apres": 22.4,
    "icone": "liasse",
    "style": "or",
    "anim": "pop",
@@ -304,7 +348,7 @@
   },
   {
    "sur": "amis",
-   "apres": 19.48,
+   "apres": 23.15,
    "icone": "groupe",
    "style": "blanc",
    "anim": "glisse-b",
@@ -317,7 +361,7 @@
   },
   {
    "sur": "plume",
-   "apres": 20.39,
+   "apres": 24.06,
    "icone": "plume",
    "style": "or",
    "anim": "zoom",
@@ -330,7 +374,7 @@
   },
   {
    "sur": "ماريجوانا",
-   "apres": 20.88,
+   "apres": 24.55,
    "icone": "herbe",
    "style": "blancGris",
    "anim": "pop",
@@ -343,7 +387,7 @@
   },
   {
    "sur": "back-pack",
-   "apres": 21.25,
+   "apres": 24.92,
    "icone": "sac_dos",
    "style": "thermique",
    "anim": "ecrase",
@@ -356,7 +400,7 @@
   },
   {
    "sur": "كتابة",
-   "apres": 21.63,
+   "apres": 25.3,
    "icone": "ondes",
    "style": "blanc",
    "anim": "pop",
@@ -369,7 +413,7 @@
   },
   {
    "sur": "داوي",
-   "apres": 23.47,
+   "apres": 27.14,
    "icone": "levres",
    "style": "rouge",
    "anim": "pop",
@@ -382,7 +426,7 @@
   },
   {
    "sur": "مغير",
-   "apres": 24.13,
+   "apres": 27.8,
    "icone": "cycle",
    "style": "rouge",
    "anim": "zoom",
@@ -396,7 +440,7 @@
   },
   {
    "sur": "ومغير",
-   "apres": 27.69,
+   "apres": 31.36,
    "icone": "masque",
    "style": "blanc",
    "anim": "pop",
@@ -409,7 +453,7 @@
   },
   {
    "sur": "بالي",
-   "apres": 29.19,
+   "apres": 32.86,
    "icone": "cerveau",
    "style": "rose",
    "anim": "glisse-b",
@@ -422,7 +466,7 @@
   },
   {
    "sur": "مغير",
-   "apres": 29.79,
+   "apres": 33.46,
    "icone": "separe",
    "style": "blanc",
    "anim": "ecrase",
@@ -435,7 +479,7 @@
   },
   {
    "sur": "ومغير",
-   "apres": 33.09,
+   "apres": 36.76,
    "icone": "cycle",
    "style": "feu",
    "anim": "zoom",
@@ -449,7 +493,7 @@
   },
   {
    "sur": "صغري",
-   "apres": 34.89,
+   "apres": 38.56,
    "icone": "bebe",
    "style": "blanc",
    "anim": "pop",
@@ -462,7 +506,7 @@
   },
   {
    "sur": "كامل",
-   "apres": 35.29,
+   "apres": 38.96,
    "icone": "sablier",
    "style": "or",
    "anim": "zoom",
@@ -475,7 +519,7 @@
   },
   {
    "sur": "ضايع",
-   "apres": 35.69,
+   "apres": 39.36,
    "icone": "labyrinthe",
    "style": "rouge",
    "anim": "zoom",
@@ -489,7 +533,7 @@
   },
   {
    "sur": "وضايع",
-   "apres": 37.39,
+   "apres": 41.06,
    "icone": "question",
    "style": "blanc",
    "anim": "ecrase",
@@ -502,7 +546,7 @@
   },
   {
    "sur": "محير",
-   "apres": 41.39,
+   "apres": 45.06,
    "icone": "boussole",
    "style": "thermique",
    "anim": "zoom",
@@ -515,7 +559,7 @@
   },
   {
    "sur": "ومحير",
-   "apres": 44.59,
+   "apres": 48.26,
    "icone": "carrefour2",
    "style": "blancGris",
    "anim": "glisse-h",
@@ -529,7 +573,7 @@
   },
   {
    "sur": "Bye-bye",
-   "apres": 9.69,
+   "apres": 13.36,
    "photo": "photos/chauves_souris.jpg",
    "style": "nb",
    "cadre": "polaroid",
@@ -544,7 +588,7 @@
   },
   {
    "sur": "بالي",
-   "apres": 23.03,
+   "apres": 26.7,
    "photo": "photos/ville_nuit.jpg",
    "style": "rouge",
    "cadre": "ecran",
@@ -559,7 +603,7 @@
   },
   {
    "sur": "مستقبلي",
-   "apres": 40.19,
+   "apres": 43.86,
    "photo": "photos/route_brouillard.jpg",
    "style": "nb",
    "cadre": "polaroid",
@@ -577,25 +621,25 @@
   {
    "type": "fumee",
    "t0": 0,
-   "t1": 7.0,
+   "t1": 8.0,
    "couleur": "rouge"
   },
   {
    "type": "braises",
    "t0": 0,
-   "t1": 7.0
+   "t1": 8.0
   },
   {
    "type": "glitchrgb",
-   "sur": "Salaire",
-   "apres": 4.33,
+   "sur": "بوحدي",
+   "apres": 4.76,
    "decal": 0,
    "duree": 0.25
   },
   {
    "type": "plein",
    "sur": "الخفافيش",
-   "apres": 13.49,
+   "apres": 17.16,
    "decal": -0.05,
    "duree": 0.35,
    "couleur": "#b3121a",
@@ -604,7 +648,7 @@
   {
    "type": "plein",
    "sur": "مغير",
-   "apres": 24.13,
+   "apres": 27.8,
    "decal": -0.05,
    "duree": 0.4,
    "couleur": "#0d0d0d",
@@ -613,7 +657,7 @@
   {
    "type": "plein",
    "sur": "ضايع",
-   "apres": 35.69,
+   "apres": 39.36,
    "decal": -0.05,
    "duree": 0.35,
    "couleur": "#b3121a",
@@ -622,7 +666,7 @@
   {
    "type": "tache",
    "sur": "تدعقها",
-   "apres": 14.55,
+   "apres": 18.22,
    "decal": 0.1,
    "duree": 1.0,
    "x": 0.35,
@@ -633,7 +677,7 @@
   {
    "type": "cercle",
    "sur": "Merco",
-   "apres": 17.62,
+   "apres": 21.29,
    "decal": -0.1,
    "duree": 0.9,
    "x": 0.62,
@@ -645,7 +689,7 @@
   {
    "type": "fumee",
    "sur": "ماريجوانا",
-   "apres": 20.88,
+   "apres": 24.55,
    "decal": 0,
    "duree": 1.3,
    "couleur": "gris"
@@ -653,28 +697,28 @@
   {
    "type": "etincelles",
    "sur": "كتابة",
-   "apres": 21.63,
+   "apres": 25.3,
    "decal": 0,
    "duree": 1.0
   },
   {
    "type": "glitchrgb",
    "sur": "مغير",
-   "apres": 24.13,
+   "apres": 27.8,
    "decal": 0.35,
    "duree": 0.25
   },
   {
    "type": "neige",
    "sur": "مستقبلي",
-   "apres": 40.19,
+   "apres": 43.86,
    "decal": 0,
    "duree": 5.0
   },
   {
    "type": "fumee",
    "sur": "محير",
-   "apres": 41.39,
+   "apres": 45.06,
    "decal": 0,
    "duree": 3.0,
    "couleur": "gris",
@@ -682,28 +726,36 @@
   }
  ],
  "temps_mots": {
-  "8": [
-   29.24,
-   29.54,
-   29.84,
-   33.14
-  ],
   "9": [
-   34.94,
-   35.34,
-   35.74,
-   37.44
+   32.91,
+   33.21,
+   33.51,
+   36.81
   ],
   "10": [
-   40.24,
-   41.44,
-   44.64,
-   46.24
+   38.61,
+   39.01,
+   39.41,
+   41.11
+  ],
+  "11": [
+   43.91,
+   45.11,
+   48.31,
+   49.91
   ]
  },
  "feu": [
   "مغير",
   "مغير"
  ],
- "lettres_icones": {}
+ "lettres_icones": {},
+ "palette": {
+  "accent": "#22c9b4",
+  "accent2": "#d4e04a",
+  "noir": "#06201b",
+  "decal_rose": 20,
+  "saturation": 1.0,
+  "_source": "couleurs de la pochette de l'album (turquoise, jaune-vert, vert très sombre)"
+ }
 }

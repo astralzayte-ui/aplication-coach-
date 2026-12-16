@@ -1162,7 +1162,42 @@
       ctx.globalAlpha = 1;
     }
     post(ctx, t);
+    if (P.palette) palette(ctx);
   };
+  // ---------- palette du clip (choisie avant chaque clip, ex. couleurs de la pochette) ----------
+  // Le moteur dessine en rouge/orange ; ici on remplace les teintes : rouge -> "accent", jaune -> "accent2",
+  // les teintes entre les deux sont interpolées (le dégradé feu devient un dégradé accent2 -> accent).
+  // Les roses/magentas suivent l'accent. Le noir prend la teinte "noir". Blanc et gris ne changent pas.
+  let PAL = null;
+  function hueOf(hex) { const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m;
+    if (!d) return 0; let h = M === r ? ((g - b) / d) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; return h < 0 ? h + 360 : h; }
+  function palette(c) {
+    if (!PAL) {
+      const a = hueOf(P.palette.accent), a2 = hueOf(P.palette.accent2 || P.palette.accent), lut = new Float32Array(361);
+      const mix = (x, y, f) => { let d = ((y - x + 540) % 360) - 180; return (x + d * f + 360) % 360; };
+      for (let h = 0; h <= 360; h++) {
+        if (h <= 60) lut[h] = mix(a, a2, h / 60);
+        else if (h >= 290) lut[h] = mix(a, (a + (P.palette.decal_rose ?? 15) + 360) % 360, (360 - h) / 70);
+        else lut[h] = h;
+      }
+      const n = parseInt((P.palette.noir || '#000000').slice(1), 16);
+      PAL = { lut, nr: n >> 16, ng: n >> 8 & 255, nb: n & 255, sat: P.palette.saturation ?? 1 };
+    }
+    const img = c.getImageData(0, 0, W, H), d = img.data, { lut, nr, ng, nb, sat } = PAL;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], g = d[i + 1], b = d[i + 2], M = r > g ? (r > b ? r : b) : (g > b ? g : b), m = r < g ? (r < b ? r : b) : (g < b ? g : b), D = M - m;
+      if (D > 18) {
+        let h = M === r ? (g - b) / D : M === g ? (b - r) / D + 2 : (r - g) / D + 4; h *= 60; if (h < 0) h += 360;
+        const H2 = lut[h | 0], S = Math.min(1, D / M * sat), V = M;
+        const k = H2 / 60, f = k - Math.floor(k), p2 = V * (1 - S), q = V * (1 - S * f), u = V * (1 - S * (1 - f));
+        switch (Math.floor(k) % 6) { case 0: d[i] = V; d[i + 1] = u; d[i + 2] = p2; break; case 1: d[i] = q; d[i + 1] = V; d[i + 2] = p2; break;
+          case 2: d[i] = p2; d[i + 1] = V; d[i + 2] = u; break; case 3: d[i] = p2; d[i + 1] = q; d[i + 2] = V; break;
+          case 4: d[i] = u; d[i + 1] = p2; d[i + 2] = V; break; default: d[i] = V; d[i + 1] = p2; d[i + 2] = q; }
+      }
+      if (M < 60) { const f = 1 - M / 60; d[i] += nr * f; d[i + 1] += ng * f; d[i + 2] += nb * f; }
+    }
+    c.putImageData(img, 0, 0);
+  }
   window.boot = async function (projet) {
     P = projet; P.fps = P.fps || 30; W = P.W || 1920; H = P.H || 1080; U = Math.min(W, H) / 1080; // vertical : unité sur le petit côté
     // zone sûre en vertical (1080x1920) : haut 10 %, bas 22 % (légende, musique), gauche 6 %, droite 13 % (colonne de boutons)

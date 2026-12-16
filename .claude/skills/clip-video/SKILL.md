@@ -13,12 +13,20 @@ Objectif : ressemblance maximale avec le style de référence, sans jamais copie
 1. **Demander ce qui manque, en une seule fois** : les paroles (à coller, jamais les taper soi-même), le clip de
    référence s'il en veut un autre que « Décisions » (fichier mp4 de préférence, YouTube bloque le téléchargement ici),
    le nom à mettre à la place de « TON NOM ».
-2. **Analyser la référence** (section « Analyser un clip de référence ») si c'est un nouveau style.
-3. **Préparer l'audio et les paroles** (section « Refaire le délire »), vérifier les paroles avec Gemini en audio.
-4. **Régler `projet.json`** : sections, piles, images et effets liés aux mots, 3 photos libres de droits.
-5. **Comparer côte à côte** original / rendu aux mêmes instants, corriger, recommencer jusqu'à ce que ça colle.
-6. **Rendu final 1080p**, vérifier durée + images prises tout au long, envoyer avec SendUserFile.
-7. **Commit + push** du code et de la méthode, jamais les paroles, le mp3 ni `timeline.json`.
+2. **Choisir la palette AVANT de commencer** (demande de l'utilisateur) : on ne reste pas toujours sur rouge/orange.
+   Par défaut, prendre les couleurs de la pochette du son (ou de l'artiste) : relever 1 couleur principale (« accent »,
+   remplace le rouge), 1 couleur secondaire (« accent2 », remplace le jaune/orange du feu) et 1 teinte de fond très sombre
+   (« noir »). Dans projet.json : `"palette": {"accent":"#22c9b4","accent2":"#d4e04a","noir":"#06201b"}`.
+   Le moteur (`palette()` dans engine.js) remplace les teintes de chaque image : rouge → accent, jaune → accent2, le feu
+   devient un dégradé accent2 → accent, les roses suivent l'accent, le noir prend la teinte du fond ; blanc et gris ne
+   bougent pas. On ne met JAMAIS la pochette elle-même dans le clip, seulement ses couleurs. Sans `palette` : rouge d'origine.
+   Vérifier sur les images de test que le texte reste lisible (contraste) avec la nouvelle palette.
+3. **Analyser la référence** (section « Analyser un clip de référence ») si c'est un nouveau style.
+4. **Préparer l'audio et les paroles** (section « Refaire le délire »), vérifier les paroles avec Gemini en audio.
+5. **Régler `projet.json`** : sections, piles, images et effets liés aux mots, 3 photos libres de droits.
+6. **Comparer côte à côte** original / rendu aux mêmes instants, corriger, recommencer jusqu'à ce que ça colle.
+7. **Rendu final 1080p**, vérifier durée + images prises tout au long, envoyer avec SendUserFile.
+8. **Commit + push** du code et de la méthode, jamais les paroles, le mp3 ni `timeline.json`.
 
 ## 3 photos libres de droits (texture)
 
