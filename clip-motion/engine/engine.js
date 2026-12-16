@@ -40,7 +40,7 @@
     "CE CES CET QUE QU' QUI DANS POUR PAS Y L' AU AUX SUR PAR SE S' ME M' TE T' ÇA CA NE N' OU OÙ MAIS DONC SI LUI LEUR NOS VOS EST C'EST " +
     "J'AI J'SUIS AVEC SANS COMME TOUT PLUS TRÈS Y'A MOI TOI").split(' '));
 
-  let P, W, H, U, cv, ctx;
+  let P, W, H, U, cv, ctx, ZS, OX, OY, SW, SH; // ZS : zone sûre (hors boutons TikTok/Reels/Shorts), OX/OY : centre de cette zone, SW/SH : sa taille
   const S = 160; // taille de base d'un mot fort, en unités monde
   const st = {}; // état préparé
 
@@ -541,7 +541,7 @@
     const wr = r + B.rot + w.lrot, cw = Math.abs(Math.cos(wr)), sw = Math.abs(Math.sin(wr));
     const ww = w.w * cw + w.h * sw, wh = w.w * sw + w.h * cw;
     const vert = W < H; // format vertical : le mot chanté ne doit pas toucher les bords
-    const zB = Math.min(0.78 * W / bw, 0.68 * H / bh), zW = Math.min((vert ? 0.64 : 0.8) * W / ww, (P.hauteur_mot ?? 0.4) * Math.min(W, H) / wh);
+    const zB = Math.min(0.78 * SW / bw, 0.68 * SH / bh), zW = Math.min(0.8 * SW / ww, (P.hauteur_mot ?? 0.4) * Math.min(W, H) / wh);
     const fm = P.zoom_mot ?? 0.7; // 0 = cadre la phrase entière, 1 = cadre le mot chanté
     const z = Math.exp(lerp(Math.log(zB), Math.log(Math.min(zW, zB * (vert ? 2.2 : 2.6))), fm));
     const [wx, wy] = wordCenter(w);
@@ -598,7 +598,7 @@
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const m of ws) {
       const [wx, wy] = wordCenter(m), dx = (wx - cam.x) * cam.z, dy = (wy - cam.y) * cam.z;
-      const sx = W / 2 + dx * c - dy * s, sy = H / 2 + dx * s + dy * c, a = cam.r + m.block.rot + m.lrot;
+      const sx = OX + dx * c - dy * s, sy = OY + dx * s + dy * c, a = cam.r + m.block.rot + m.lrot;
       const hw = (m.w * Math.abs(Math.cos(a)) + m.h * Math.abs(Math.sin(a))) / 2 * cam.z, hh = (m.w * Math.abs(Math.sin(a)) + m.h * Math.abs(Math.cos(a))) / 2 * cam.z;
       x0 = Math.min(x0, sx - hw); x1 = Math.max(x1, sx + hw); y0 = Math.min(y0, sy - hh); y1 = Math.max(y1, sy + hh);
     }
@@ -608,7 +608,7 @@
     const L = (P.images || []).filter(im => im.t0 >= 0).sort((a, b) => a.t0 - b.t0), M = 0.05 * H;
     const actifs = [];
     for (const im of L) {
-      const sz = Math.round(im.taille * H), spr = im.photo ? photoSprite(im, sz) : sprite(im.icone, im.style, sz); if (!spr) continue;
+      const sz = Math.round(im.taille * Math.min(W, H)), spr = im.photo ? photoSprite(im, sz) : sprite(im.icone, im.style, sz); if (!spr) continue;
       const hw = spr.cv.width / 2 * 1.06, hh = spr.cv.height / 2 * 1.06;
       // photos et grandes images : derrière le texte, assombries si elles passent sous le mot
       if (im.photo || (2 * hw) * (2 * hh) > 0.3 * W * H) { im.couche = 'fond'; im._grand = true; }
@@ -616,9 +616,13 @@
       for (let k = actifs.length - 1; k >= 0; k--) if (actifs[k].t1 <= im.t0) actifs.splice(k, 1);
       while (actifs.length >= 2) { const o = actifs.shift(); o.t1 = Math.max(o.t0 + 0.3, im.t0 + 0.08); }
       actifs.push(im);
-      if (im._grand) continue;
+      if (im._grand) { // grand logo/image derrière le texte : son centre reste dans la zone sûre (jamais sous la légende ni sous les boutons)
+        if (W < H) { im.x = clamp(im.x * W, ZS.g * W + hw * 0.3, (1 - ZS.d) * W - hw * 0.3) / W; im.y = clamp(im.y * H, ZS.h * H + hh * 0.3, (1 - ZS.b) * H - hh * 0.3) / H; }
+        continue;
+      }
       // icônes : poussées hors de la boîte du mot chanté + marge (calcul fait une fois, au moment où l'image apparaît)
       let x = im.x * W, y = im.y * H;
+      x = clamp(x, ZS.g * W + hw * 0.75, (1 - ZS.d) * W - hw * 0.75); y = clamp(y, ZS.h * H + hh * 0.75, (1 - ZS.b) * H - hh * 0.75);
       for (const tr of [im.t0 + 0.3, im.t0 + 0.8]) {
         const b = motBox(Math.min(tr, im.t1 - 0.05)); if (!b) continue;
         const X0 = b.x0 - M - hw, X1 = b.x1 + M + hw, Y0 = b.y0 - M - hh, Y1 = b.y1 + M + hh;
@@ -627,7 +631,7 @@
         const opts = [
           { x: x < cx ? X0 : X1, y }, { x: x < cx ? X1 : X0, y },
           { x, y: y < cy ? Y0 : Y1 }, { x, y: y < cy ? Y1 : Y0 }];
-        const inside = o => o.x - hw * 0.5 >= 0 && o.x + hw * 0.5 <= W && o.y - hh * 0.5 >= 0 && o.y + hh * 0.5 <= H;
+        const inside = o => o.x - hw * 0.75 >= ZS.g * W && o.x + hw * 0.75 <= (1 - ZS.d) * W && o.y - hh * 0.75 >= ZS.h * H && o.y + hh * 0.75 <= (1 - ZS.b) * H;
         let best = null, bd = Infinity;
         for (const o of opts) { const d = Math.hypot(o.x - x, o.y - y); if (inside(o) && d < bd) { bd = d; best = o; } }
         if (best) { x = best.x; y = best.y; } else { im.couche = 'fond'; im._grand = true; break; }
@@ -731,7 +735,7 @@
   }
   function drawWorld(c, t, cam, shx, shy) {
     c.save();
-    c.translate(W / 2 + shx, H / 2 + shy); c.rotate(cam.r); c.scale(cam.z, cam.z); c.translate(-cam.x, -cam.y);
+    c.translate(OX + shx, OY + shy); c.rotate(cam.r); c.scale(cam.z, cam.z); c.translate(-cam.x, -cam.y);
     const view = Math.hypot(W, H) / 2 / cam.z;
     const mc = st.mosCluster;
     if (mc && t >= P.mosaique.t0 && Math.hypot(mc.mos.cx - cam.x, mc.mos.cy - cam.y) < view + mc.mos.WW) {
@@ -757,7 +761,7 @@
   function drawImages(c, t, couche) {
     for (const im of P.images || []) {
       if ((im.couche || 'avant') !== couche || im.t0 < 0 || t < im.t0 || t >= im.t1) continue;
-      const sz = Math.round(im.taille * H), spr = im.photo ? photoSprite(im, sz) : sprite(im.icone, im.style, sz); if (!spr) continue;
+      const sz = Math.round(im.taille * Math.min(W, H)), spr = im.photo ? photoSprite(im, sz) : sprite(im.icone, im.style, sz); if (!spr) continue;
       const dt = t - im.t0, rest = im.t1 - t;
       let x = im.x * W, y = im.y * H, s = 1 + 0.03 * dt, rot = (im.rot || 0) * DEG, a = 1, sy = 1;
       const D = 0.22;
@@ -1125,6 +1129,9 @@
   };
   window.boot = async function (projet) {
     P = projet; P.fps = P.fps || 30; W = P.W || 1920; H = P.H || 1080; U = Math.min(W, H) / 1080; // vertical : unité sur le petit côté
+    // zone sûre en vertical (1080x1920) : haut 10 %, bas 22 % (légende, musique), gauche 6 %, droite 13 % (colonne de boutons)
+    ZS = P.zone_sure || (W < H ? { h: 0.10, b: 0.22, g: 0.06, d: 0.13 } : { h: 0, b: 0, g: 0, d: 0 });
+    OX = W * (ZS.g + 1 - ZS.d) / 2; OY = H * (ZS.h + 1 - ZS.b) / 2; SW = W * (1 - ZS.g - ZS.d); SH = H * (1 - ZS.h - ZS.b);
     cv = document.getElementById('c'); cv.width = W; cv.height = H; ctx = cv.getContext('2d');
     await loadFonts(); await loadIcons(); await loadPhotos(); makeTextures(); setup();
     return { frames: Math.ceil(P.duree * P.fps), blocs: st.blocks.length, mots: st.mots.length, cams: st.cams.length };

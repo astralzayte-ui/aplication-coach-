@@ -103,6 +103,18 @@ Ce que fait le moteur tout seul (`placeImages()` dans engine.js, désactivable a
 - 3e image qui arrive : la plus ancienne disparaît ;
 - vérification obligatoire : rendre des images fixes aux moments des images (`--images`) et contrôler qu'aucun mot chanté n'est caché.
 
+
+**5. Format vertical plein écran (TikTok, Instagram Reels, YouTube Shorts) : même fichier pour les trois**
+
+Les trois applis utilisent 1080×1920 (9:16) : on fait UNE seule version verticale, valable partout. Le clip de référence (Décisions) est un clip YouTube horizontal 1920×1080 : ses mesures (normes 3 et 4) se convertissent avec le calcul ci-dessous, elles ne se recopient pas telles quelles.
+
+1. *Zone sûre* (les boutons et la légende de l'appli couvrent le reste) : on prend la plus grande marge des trois applis à chaque bord. Haut 10 % (192 px), bas 22 % (422 px, légende + musique), gauche 6 % (65 px), droite 13 % (140 px, colonne de boutons). Il reste une zone de 875×1306 px, centrée en x = 46,5 %, y = 44 %. Le moteur la gère tout seul quand `"format": "vertical"` est dans projet.json (modifiable avec `"zone_sure": {"h":…,"b":…,"g":…,"d":…}`).
+2. *Sous-titres* : la caméra centre le mot chanté au milieu de la zone sûre (pas au milieu de l'écran). Largeur du mot chanté ≤ 80 % de la zone sûre (≈ 65 % de l'écran), hauteur ≤ 40 % de 1080 px. Les blocs de phrases sont 2 fois plus étroits qu'en horizontal.
+3. *Taille des logos/images* : même nombre de pixels qu'en horizontal (les deux formats ont 2 073 600 px, donc même part de l'écran). Dans projet.json, `taille` est une fraction du PETIT côté (1080 px) dans les deux formats : une valeur reste valable quand on passe d'un format à l'autre.
+4. *Position des logos/images* : en horizontal, la référence met 50 % des images À CÔTÉ du mot. En vertical, il n'y a pas la place sur les côtés, alors « à côté » devient « au-dessus / en dessous ». Conversion d'une position horizontale (x, y) en verticale : x' = 0,465 + (x − 0,5) × 0,55 ; y' = 0,44 + (y − 0,5) × 0,55 ± 0,17 (− si l'image était à gauche → au-dessus, + si elle était à droite → en dessous), puis bornée entre 0,14 et 0,74. Ensuite `placeImages()` pousse les logos/images hors du mot chanté et les garde dans la zone sûre. Les grands logos/images derrière le texte gardent leur centre dans la zone sûre.
+5. *Faire les deux formats d'un même clip* : créer `projets/<nom>_9x16/` avec des liens vers les fichiers du projet horizontal (son, timeline, rythme, photos), un projet.json avec `"format": "vertical"` et les positions converties (formule du point 4). Rendu : `node tools/render.mjs projets/<nom>_9x16 --workers 4`.
+6. *Vérification* : images de test avec la zone sûre dessinée par-dessus (`ffmpeg … -vf "drawbox=x=iw*0.06:y=ih*0.10:w=iw*0.81:h=ih*0.68:color=cyan:t=3"`). Le mot chanté et les logos/images importants doivent être dans le cadre.
+
 ## Refaire le délire sur une nouvelle musique
 
 ```bash
