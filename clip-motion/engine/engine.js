@@ -525,7 +525,7 @@
     { // titre : taille réduite pour tenir dans la zone sûre (vertical : 90 % de la largeur utile)
       let px = Math.round(190 * U); ctx.font = F.main(px); const tw = ctx.measureText(P.titre || '').width * 1.15;
       if (tw > SW * 0.9) px = Math.floor(px * SW * 0.9 / tw);
-      st.titreSpr = distressed(P.titre || '', 'main', px, '#c4121a', 3);
+      st.titreSpr = distressed(P.titre || '', 'main', px, P.palette ? '#f4f4f4' : '#c4121a', 3);
     }
     st.monoSpr = (() => { const px = Math.round(400 * U); ctx.font = F.brush(px); const w = ctx.measureText(P.monogramme || '').width; const c = mk(w + px * 0.6, px * 1.6), x = c.getContext('2d'); x.font = F.brush(px); x.fillStyle = '#fff'; x.fillText(P.monogramme || '', px * 0.3, px * 1.15); return c; })();
     st.monoT = { cyan: tint(st.monoSpr, '#6ff7ff'), rouge: tint(st.monoSpr, '#ff2020'), bleu: tint(st.monoSpr, '#2a4bff') };
@@ -1044,8 +1044,9 @@
       const px = Math.round(170 * U); c.font = F.cond(px); const tw = c.measureText(P.artiste || '').width;
       const x = W * lerp(0.47, 0.53, p) - tw / 2, y = H / 2 + px * 0.35;
       c.globalAlpha = clamp(p / 0.15, 0, 1) * (0.75 + 0.25 * noise1(t * 14));
-      c.shadowColor = 'rgba(255,0,0,0.9)'; c.shadowBlur = 40 * U; c.fillStyle = '#9e0b12'; c.fillText(P.artiste || '', x, y);
-      c.shadowBlur = 8 * U; c.fillStyle = '#c8101a'; c.fillText(P.artiste || '', x + 3 * U, y); c.shadowBlur = 0; c.globalAlpha = 1;
+      const pa = !!P.palette; // avec une palette, l'intro est déjà de la couleur d'accent : nom en clair pour rester lisible
+      c.shadowColor = pa ? 'rgba(255,215,0,0.9)' : 'rgba(255,0,0,0.9)'; c.shadowBlur = 40 * U; c.fillStyle = pa ? '#e8e8e8' : '#9e0b12'; c.fillText(P.artiste || '', x, y);
+      c.shadowBlur = 8 * U; c.fillStyle = pa ? '#ffffff' : '#c8101a'; c.fillText(P.artiste || '', x + 3 * U, y); c.shadowBlur = 0; c.globalAlpha = 1;
       if (p > 0.88) glitch(c, t, 26 * U);
     }
     if (inR(t, I.titre)) {
