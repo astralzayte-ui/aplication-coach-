@@ -58,6 +58,23 @@ const image = (page, t, q) => page.evaluate(([t, q]) => { window.renderFrame(t);
 fs.mkdirSync(path.join(RACINE, 'out'), { recursive: true });
 const t0 = Date.now();
 
+if (args.includes('--audit')) { // vérification : rien ne doit rester à l'écran quand la phrase suivante commence
+  const { navigateur, page } = await ouvrir();
+  const pas = 0.1, mosT0 = projet.mosaique ? projet.mosaique.t0 : Infinity, pb = [];
+  for (let t = 0; t <= projet.duree; t = Math.round((t + pas) * 1000) / 1000) {
+    const r = await page.evaluate(t => window.audit(t), t);
+    if (r.ph < 0 || t >= mosT0) continue;
+    const vus = r.mots.filter(m => m.x > -0.02 && m.x < 1.02 && m.y > -0.02 && m.y < 1.02);
+    const vieux = vus.filter(m => m.ph < r.ph), futurs = vus.filter(m => m.ph > r.ph);
+    if (vieux.length) pb.push(`${t.toFixed(1)} s : ${vieux.length} mot(s) de la phrase ${vieux[0].ph} encore visibles (phrase en cours ${r.ph})`);
+    if (futurs.length) pb.push(`${t.toFixed(1)} s : ${futurs.length} mot(s) d'une phrase pas encore chantée`);
+    for (const im of r.images) if (im.ph !== undefined && im.ph !== r.ph) pb.push(`${t.toFixed(1)} s : logo/image « ${im.sur} » de la phrase ${im.ph} encore là (phrase en cours ${r.ph})`);
+    for (const e of r.effets) if (e.ph !== undefined && e.ph !== r.ph) pb.push(`${t.toFixed(1)} s : effet ${e.type} de la phrase ${e.ph} encore là`);
+  }
+  console.log(pb.length ? pb.join('\n') : 'audit : aucun problème');
+  console.log('problèmes :', pb.length);
+  await navigateur.close(); serveur.close(); process.exit(0);
+}
 if (images) {
   const dir = path.join(RACINE, 'out', `${nom}_images`); fs.mkdirSync(dir, { recursive: true });
   const { navigateur, page, info } = await ouvrir();

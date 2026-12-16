@@ -398,12 +398,17 @@
   // ---------- images / effets calés sur un mot : "sur": "FAUCON" (option "apres": t, "decal", "duree") ----------
   function resolveCues(mots) {
     const nm = x => String(x).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9$]/g, '');
+    const ph0 = {}; for (const w of mots) if (ph0[w.phrase] === undefined || w.t0 < ph0[w.phrase]) ph0[w.phrase] = w.t0;
     for (const cue of [...(P.images || []), ...(P.effets || [])]) {
       if (!cue.sur) continue;
       const k = nm(cue.sur), after = cue.apres || 0;
       const m = mots.find(w => w.t0 >= after && nm(w.txt) === k) || mots.find(w => w.t0 >= after && nm(w.txt).includes(k));
       if (!m) { console.warn('mot introuvable pour', cue.sur); cue.t0 = cue.t1 = -1; continue; }
-      cue.t0 = m.t0 + (cue.decal || 0); cue.t1 = cue.t0 + (cue.duree || 1.6);
+      cue.t0 = m.t0 + (cue.decal || 0); cue._ph = m.phrase;
+      if (P.anciens_mots !== 'garder' && ph0[m.phrase] !== undefined) cue.t0 = Math.max(cue.t0, ph0[m.phrase]);
+      cue.t1 = cue.t0 + (cue.duree || 1.6);
+      const tn = ph0[m.phrase + 1]; // norme 6 : rien ne reste sur la phrase suivante
+      if (tn !== undefined && !['plein', 'titre', 'glitchrgb'].includes(cue.type) && P.anciens_mots !== 'garder') cue.t1 = Math.max(Math.min(cue.t1, tn), Math.min(cue.t1, cue.t0 + 0.3));
     }
   }
 
@@ -752,10 +757,10 @@
       const nv = P.blocs_visibles ?? 2;
       if (B.idx <= cur - nv && cur >= 0) { const tc = st.blocks[B.idx + nv] ? st.blocks[B.idx + nv].words[0].t0 : t; dim *= clamp(1 - (t - tc) / 0.3, 0, 1); if (dim <= 0.01) continue; }
       c.save(); c.translate(B.x, B.y); c.rotate(B.rot);
-      for (const w of B.words) { // norme 6 : dès que la phrase suivante commence, les mots des phrases d'avant partent (fondu 0,12 s)
+      for (const w of B.words) { // norme 6 : dès que la phrase suivante commence, les mots des phrases d'avant partent (fondu de 0,08 s qui finit pile au début de la phrase suivante)
         let f = 1;
-        if (P.anciens_mots !== 'garder' && !(P.mosaique && t >= P.mosaique.t0)) { const tn = st.phT0[w.phrase + 1]; if (tn !== undefined && t >= tn) f = clamp(1 - (t - tn) / 0.12, 0, 1); }
-        if (f > 0.01) drawWord(c, w, t, cam.z, dim * f);
+        if (P.anciens_mots !== 'garder' && !(P.mosaique && w.t0 >= P.mosaique.t0)) { const tn = st.phT0[w.phrase + 1]; if (tn !== undefined && t >= tn - 0.08) f = clamp((tn - t) / 0.08, 0, 1); }
+        if (f > 0.01) { drawWord(c, w, t, cam.z, dim * f); if (st.audit && t >= w.t0 && dim * f > 0.05) { const [wx, wy] = wordCenter(w), dx = (wx - cam.x) * cam.z, dy = (wy - cam.y) * cam.z, cr = Math.cos(cam.r), sr = Math.sin(cam.r); st.audit.mots.push({ i: w.i, ph: w.phrase, a: +(dim * f).toFixed(2), x: (OX + dx * cr - dy * sr) / W, y: (OY + dx * sr + dy * cr) / H, w: w.w * cam.z / W }); } }
       }
       c.restore();
     }
@@ -1120,6 +1125,13 @@
     const a = camAt(t), b = camAt(t - 0.22 / P.fps), dx = a.x - b.x, dy = a.y - b.y, c = Math.cos(b.r), s = Math.sin(b.r);
     return [-(dx * c - dy * s) * b.z, -(dx * s + dy * c) * b.z];
   }
+  window.audit = function (t) { // pour vérifier : mots et logos/images visibles au temps t
+    st.audit = { mots: [] }; drawScene(ctx, t); const r = st.audit; st.audit = null;
+    const iw = lastIdx(st.mots, t, 't0'); r.ph = iw >= 0 ? st.mots[iw].phrase : -1;
+    r.images = (P.images || []).filter(im => im.t0 >= 0 && t >= im.t0 && t < im.t1).map(im => ({ sur: im.sur || im.icone, ph: im._ph, x: im.x, y: im.y }));
+    r.effets = (P.effets || []).filter(e => e.sur && e.t0 >= 0 && t >= e.t0 && t < e.t1).map(e => ({ type: e.type, ph: e._ph }));
+    return r;
+  };
   window.renderFrame = function (t) {
     drawScene(ctx, t);
     let [vx, vy] = blurVector(t), L = Math.hypot(vx, vy);
