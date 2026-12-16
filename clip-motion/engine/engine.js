@@ -743,6 +743,7 @@
       c.globalAlpha = clamp((t - P.mosaique.t0) / 0.3, 0, 1) * (t > P.mosaique.dezoom[0] ? 0.85 + 0.15 * pulse : 0.85);
       c.drawImage(mo.layer, mo.ox, mo.oy, mo.WW, mo.HH); c.globalAlpha = 1;
     }
+    if (!st.phT0) { st.phT0 = {}; for (const m of st.mots) if (st.phT0[m.phrase] === undefined || m.t0 < st.phT0[m.phrase]) st.phT0[m.phrase] = m.t0; }
     const iw = lastIdx(st.mots, t, 't0'), cur = iw >= 0 ? st.mots[iw].block.idx : -1;
     for (const B of st.blocks) {
       if (B.words[0].t0 > t) continue;
@@ -751,7 +752,11 @@
       const nv = P.blocs_visibles ?? 2;
       if (B.idx <= cur - nv && cur >= 0) { const tc = st.blocks[B.idx + nv] ? st.blocks[B.idx + nv].words[0].t0 : t; dim *= clamp(1 - (t - tc) / 0.3, 0, 1); if (dim <= 0.01) continue; }
       c.save(); c.translate(B.x, B.y); c.rotate(B.rot);
-      for (const w of B.words) drawWord(c, w, t, cam.z, dim);
+      for (const w of B.words) { // norme 6 : dès que la phrase suivante commence, les mots des phrases d'avant partent (fondu 0,12 s)
+        let f = 1;
+        if (P.anciens_mots !== 'garder' && !(P.mosaique && t >= P.mosaique.t0)) { const tn = st.phT0[w.phrase + 1]; if (tn !== undefined && t >= tn) f = clamp(1 - (t - tn) / 0.12, 0, 1); }
+        if (f > 0.01) drawWord(c, w, t, cam.z, dim * f);
+      }
       c.restore();
     }
     c.restore();
