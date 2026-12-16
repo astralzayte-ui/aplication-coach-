@@ -19,6 +19,7 @@ const LISTE = {
   ondes: 'g:sound-waves', oiseau: 'p:bird-fill', certifie: 'p:seal-check-fill', trophee: 'g:trophy-cup', rose: 'g:rose',
   cartes: 'p:cards-fill', drapeau: 'g:checkered-flag', faucheuse: 'g:grim-reaper', ecart: 'g:van-damme-split',
   separe: 'g:split-body', danse: 'g:avoidance', assis: 'g:despair', crie: 'g:shouting', verre: 'g:glass-shot',
+  chauve_souris: 'g:bat', lune_chauves: 'g:moon-bats', matraque: 'g:telescopic-baton', sablier: 'g:hourglass', labyrinthe: 'g:maze', sac_dos: 'g:backpack', portefeuille: 'g:wallet', calendrier: 'g:calendar', bebe: 'g:baby-face', brouillard: 'p:cloud-fog-fill', question: 'p:question-fill', carrefour2: 'g:crossroad', boussole: 'g:compass', liasse: 'g:money-stack',
   plume: 'g:quill-ink', soleil: 'g:sun', coeur_plein: 'p:heart-fill', cash: 'g:cash', poing: 'g:fist', tv_icone: 'g:tv',
   main_couteau: 'g:knife-thrust', poing_pied: 'g:high-kick', marche: 'g:walk', medaille: 'g:laurels-trophy', billet: 'g:banknote',
   van: 'p:van-fill', avion: 'p:airplane-landing-fill', champagne: 'p:champagne-fill', cigare: 'g:cigar', robe: 'p:dress-fill',

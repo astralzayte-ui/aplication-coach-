@@ -115,6 +115,29 @@ Les trois applis utilisent 1080×1920 (9:16) : on fait UNE seule version vertica
 5. *Faire les deux formats d'un même clip* : créer `projets/<nom>_9x16/` avec des liens vers les fichiers du projet horizontal (son, timeline, rythme, photos), un projet.json avec `"format": "vertical"` et les positions converties (formule du point 4). Rendu : `node tools/render.mjs projets/<nom>_9x16 --workers 4`.
 6. *Vérification* : images de test avec la zone sûre dessinée par-dessus (`ffmpeg … -vf "drawbox=x=iw*0.06:y=ih*0.10:w=iw*0.81:h=ih*0.68:color=cyan:t=3"`). Le mot chanté et les logos/images importants doivent être dans le cadre.
 
+## Chansons en arabe / darija (ou mélange de langues) : sous-titres mixtes
+
+Méthode validée sur « Mghayer » (ElGrande Toto). L'utilisateur envoie 2 versions des paroles : (1) la partie voulue en
+lettres latines, (2) les paroles complètes telles qu'écrites dans l'écriture d'origine (arabe + mots français en latin).
+- **Ne faire QUE la partie demandée** (la version 1) : l'intro et les autres couplets restent dehors. Si les deux versions
+  diffèrent sur un mot, suivre ce qui est chanté (vérifier avec Gemini en audio).
+- **Écriture des sous-titres = la version 2, mot par mot** : darija en écriture arabe, mots français en lettres latines
+  (« Salaire », « Bye-bye », « matraque »…). Ne JAMAIS tout mettre en arabe ni tout en latin. `paroles.txt` = version
+  affichée ; `paroles_latin.txt` = version 1 (aide au calage). Les deux sont locales, jamais commitées.
+- **Police** : Noto Kufi Arabic 900 (`engine/assets/fonts/noto-kufi-arabic-900.woff2`, licence OFL), en repli de chaque
+  police latine (`Saira, Kufi`) : le moteur choisit tout seul la bonne police lettre par lettre.
+- **Sens de lecture** : une phrase qui contient de l'arabe se lit de droite à gauche (le moteur inverse la ligne, la caméra
+  va de droite à gauche) ; une suite de mots latins dedans (« 10 Juillet ») garde son ordre de gauche à droite.
+- **Calage** : Whisper en français ne comprend pas la darija. Lancer Whisper en arabe (`language="ar"`) : seuls les TEMPS
+  des attaques servent. Demander à Gemini (audio) le début et la fin de chaque ligne, croiser avec les attaques Whisper,
+  écrire `"lignes_temps": [[t0,t1], ...]` dans projet.json, puis `python3 tools/timeline_lignes.py projets/<nom>`
+  (pose les mots affichés sur les attaques de voix de chaque ligne). Refrains étirés (« mghayer… w mghayer ») :
+  `"temps_mots": {"<n° ligne>": [t0 de chaque mot]}`.
+- **Extrait** : début sur le temps juste avant le 1er mot de la partie, intro = 8 temps de la vraie prod sans voix (Demucs),
+  fin = 8 temps de prod sans voix juste après le dernier mot (Demucs aussi, fondu de sortie), raccords 40 ms.
+- Logos/images : `sur` accepte les mots arabes ; générer les liaisons par numéro de mot depuis `timeline.json`.
+- Vérifier : images de test (arabe lisible, ordre des mots, titre dans la zone sûre), `--audit` = 0, puis rendu.
+
 ## Refaire le délire sur une nouvelle musique
 
 ```bash

@@ -28,14 +28,15 @@
 
   // ---------- polices ----------
   const F = {
-    main: px => `italic 900 semi-expanded ${px}px Saira`,
-    cond: px => `italic 800 extra-condensed ${px}px Saira`,
-    droit: px => `normal 600 normal ${px}px Saira`,
-    brush: px => `normal 400 normal ${px}px Marker`,
-    bebas: px => `normal 400 normal ${px}px Bebas`,
+    main: px => `italic 900 semi-expanded ${px}px Saira, Kufi`,
+    cond: px => `italic 800 extra-condensed ${px}px Saira, Kufi`,
+    droit: px => `normal 600 normal ${px}px Saira, Kufi`,
+    brush: px => `normal 400 normal ${px}px Marker, Kufi`,
+    bebas: px => `normal 400 normal ${px}px Bebas, Kufi`,
   };
   const CAP = { main: 0.7, cond: 0.7, droit: 0.7, brush: 0.75, bebas: 0.7 };
   const ITAL = { main: 0.1, cond: 0.1, droit: 0, brush: 0.02, bebas: 0 };
+  const AR = /[\u0600-\u06FF]/;
   const PETITS = new Set(("LE LA LES L' DE DU DES D' UN UNE ET À A EN J' JE TU IL ELLE ON NOUS VOUS ILS MA MON MES TA TON TES SA SON SES " +
     "CE CES CET QUE QU' QUI DANS POUR PAS Y L' AU AUX SUR PAR SE S' ME M' TE T' ÇA CA NE N' OU OÙ MAIS DONC SI LUI LEUR NOS VOS EST C'EST " +
     "J'AI J'SUIS AVEC SANS COMME TOUT PLUS TRÈS Y'A MOI TOI").split(' '));
@@ -51,6 +52,8 @@
       new FontFace('Saira', 'url(assets/fonts/saira-normal.woff2)', { style: 'normal', weight: '100 900', stretch: '50% 125%' }),
       new FontFace('Marker', 'url(assets/fonts/permanent-marker.woff2)'),
       new FontFace('Bebas', 'url(assets/fonts/bebas-neue.woff2)'),
+      new FontFace('Kufi', 'url(assets/fonts/noto-kufi-arabic-900.woff2)', { style: 'normal', unicodeRange: 'U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF' }),
+      new FontFace('Kufi', 'url(assets/fonts/noto-kufi-arabic-900.woff2)', { style: 'italic', unicodeRange: 'U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF' }),
     ];
     for (const f of faces) document.fonts.add(await f.load());
     await document.fonts.ready;
@@ -208,7 +211,7 @@
     const n = ws.length, haut = opt.sec === 'refrainB' || opt.sec === 'mosaique';
     let iFort = 0, best = -1;
     ws.forEach((w, k) => {
-      const L = w.txt.replace(/[^A-Z0-9À-Ý]/g, '').length;
+      const L = w.txt.replace(/[^A-Z0-9À-Ý\u0621-\u064A]/g, '').length;
       w.petit = PETITS.has(w.txt.replace(/[.,!?]/g, '')) || L <= 2;
       const sc = (w.petit ? 0 : L) + (k === n - 1 ? 2.5 : 0) + rnd() * 2.5;
       if (sc > best) { best = sc; iFort = k; }
@@ -259,6 +262,18 @@
       }
       y += gapY;
     });
+    if (ws.some(w => AR.test(w.txt))) for (const R of rows) { // phrase en arabe : ordre de droite à gauche
+      const ws2 = R.items.flatMap(it => it.ws), a = Math.min(...ws2.map(w => w.lx)), b = Math.max(...ws2.map(w => w.lx + w.w));
+      for (const w of ws2) w.lx = a + b - w.lx - w.w;
+      for (let i = 0; i < ws2.length;) { // suite de mots latins (« 10 Juillet ») : ordre gauche → droite conservé
+        if (AR.test(ws2[i].txt)) { i++; continue; }
+        let j = i; while (j + 1 < ws2.length && !AR.test(ws2[j + 1].txt)) j++;
+        if (j > i) { const run = ws2.slice(i, j + 1), L0 = Math.min(...run.map(w => w.lx)); let x = L0;
+          const gap = (Math.max(...run.map(w => w.lx + w.w)) - L0 - run.reduce((s2, w) => s2 + w.w, 0)) / (run.length - 1);
+          for (const w of run) { w.lx = x; x += w.w + gap; } }
+        i = j + 1;
+      }
+    }
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const w of flow) { x0 = Math.min(x0, w.lx); x1 = Math.max(x1, w.lx + w.w); y0 = Math.min(y0, w.ly - w.h); y1 = Math.max(y1, w.ly); }
     if (vert) { // mot couché à 90° le long du bloc
@@ -397,7 +412,7 @@
 
   // ---------- images / effets calés sur un mot : "sur": "FAUCON" (option "apres": t, "decal", "duree") ----------
   function resolveCues(mots) {
-    const nm = x => String(x).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9$]/g, '');
+    const nm = x => String(x).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9$\u0621-\u064A]/g, '');
     const ph0 = {}; for (const w of mots) if (ph0[w.phrase] === undefined || w.t0 < ph0[w.phrase]) ph0[w.phrase] = w.t0;
     for (const cue of [...(P.images || []), ...(P.effets || [])]) {
       if (!cue.sur) continue;
@@ -447,7 +462,7 @@
     const rnd = mulberry32(P.graine || 7);
     const sections = P.sections || [];
     const secAt = t => sections.find(s => t >= s.t0 && t < s.t1) || { style: 'couplet' };
-    const norm = x => String(x).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9$]/g, '');
+    const norm = x => String(x).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9$\u0621-\u064A]/g, '');
     const remp = P.remplacements || {};
     const mots = P.mots.map((m, i) => { let txt = String(m.txt).toUpperCase().replace(/’/g, "'").replace(/[,.!?;:]+$/, ''); const k = norm(txt); if (remp[k]) txt = txt.replace(new RegExp(k.split('').join("[^A-Z0-9$]*")), remp[k]); return { ...m, i, txt }; });
     mots.forEach((w, i) => { const nx = mots[i + 1]; w.tEnd = nx ? Math.min(nx.t0, w.t1 + 0.8) : w.t1 + 0.8; });
@@ -507,7 +522,11 @@
     st.kicks = ((P.rythme && P.rythme.kicks) || []).filter(k => k.f > 0.3);
     st.beats = ((P.rythme && P.rythme.beats) || []).map(t => ({ t }));
     // titres usés
-    st.titreSpr = distressed(P.titre || '', 'main', Math.round(190 * U), '#c4121a', 3);
+    { // titre : taille réduite pour tenir dans la zone sûre (vertical : 90 % de la largeur utile)
+      let px = Math.round(190 * U); ctx.font = F.main(px); const tw = ctx.measureText(P.titre || '').width * 1.15;
+      if (tw > SW * 0.9) px = Math.floor(px * SW * 0.9 / tw);
+      st.titreSpr = distressed(P.titre || '', 'main', px, '#c4121a', 3);
+    }
     st.monoSpr = (() => { const px = Math.round(400 * U); ctx.font = F.brush(px); const w = ctx.measureText(P.monogramme || '').width; const c = mk(w + px * 0.6, px * 1.6), x = c.getContext('2d'); x.font = F.brush(px); x.fillStyle = '#fff'; x.fillText(P.monogramme || '', px * 0.3, px * 1.15); return c; })();
     st.monoT = { cyan: tint(st.monoSpr, '#6ff7ff'), rouge: tint(st.monoSpr, '#ff2020'), bleu: tint(st.monoSpr, '#2a4bff') };
     // recap : coupes calées sur les temps forts
