@@ -14,7 +14,11 @@ Objectif : ressemblance maximale avec le style de référence, sans jamais copie
    référence s'il en veut un autre que « Décisions » (fichier mp4 de préférence, YouTube bloque le téléchargement ici),
    le nom à mettre à la place de « TON NOM ».
 2. **Choisir la palette AVANT de commencer** (demande de l'utilisateur) : on ne reste pas toujours sur rouge/orange.
-   Par défaut, prendre les couleurs de la pochette du son (ou de l'artiste) : relever 1 couleur principale (« accent »,
+   Ordre des sources (règle de l'utilisateur) : **1) s'il existe un clip officiel, s'inspirer de ses couleurs** (demander
+   à Gemini la palette dominante du clip via le lien YouTube, avec des hex) ; **2) sinon, la miniature YouTube / la
+   pochette** (`https://img.youtube.com/vi/<id>/maxresdefault.jpg`, couleurs dominantes en k-means, on ne garde QUE les
+   couleurs, jamais l'image) ; **3) s'il n'y a rien, inventer une palette** qui colle à l'ambiance du son.
+   Relever 1 couleur principale (« accent »,
    remplace le rouge), 1 couleur secondaire (« accent2 », remplace le jaune/orange du feu) et 1 teinte de fond très sombre
    (« noir »). Dans projet.json : `"palette": {"accent":"#22c9b4","accent2":"#d4e04a","noir":"#06201b"}`.
    Le moteur (`palette()` dans engine.js) remplace les teintes de chaque image : rouge → accent, jaune → accent2, le feu
@@ -49,6 +53,14 @@ une au milieu (~50 %), une un peu avant la fin (~85 %), chacune sur un mot fort 
 - Rappeler qu'une chanson du commerce publiée sans accord peut être bloquée ou monétisée par l'ayant droit.
 
 ## Normes obligatoires (validées par l'utilisateur)
+
+**0. Hook : la première seconde doit accrocher (règle de l'utilisateur).** Sur TikTok/Reels on décide en 1 s.
+- Image 0 déjà pleine : jamais d'écran noir ni de loading au tout début (sauf demande contraire, ex. intro TikTok de 7 s).
+- Dans la 1re seconde : le mot-clé le plus fort du son (titre, gimmick du refrain) en ÉNORME (hauteur ~45 % de l'écran),
+  entrée écrasée sur le 1er temps fort, flash + punch de zoom + tremblement, 1 logo/image qui claque, glitch couleur,
+  puis enchaînement direct sur le 1er mot chanté. Démarrer l'extrait sur un temps fort (kick), idéalement sur le gimmick.
+- Dans projet.json : `"hook": {"texte":"DON'T STEP","t1":1.0,"icone":"…"}` (le moteur le dessine au-dessus de tout de 0 à t1).
+- Vérifier sur 10 images de 0 à 1 s (0,1 s d'écart) que chaque image est déjà forte.
 
 **1. Rythme variable des sous-titres — jamais un débit uniforme.** Comme dans le clip de référence, le débit suit le son :
 - passages rapides (mots espacés de < 0,19 s) : les mots tombent **par groupes de 2-3** presque en même temps,

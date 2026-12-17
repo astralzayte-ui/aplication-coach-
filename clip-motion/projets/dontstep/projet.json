@@ -1,0 +1,610 @@
+{
+ "titre": "DON'T STEP",
+ "artiste": "L2B",
+ "signature": "RIME AND CUTE",
+ "monogramme": "RC",
+ "credit": "CLIP LYRICS\nRÉALISÉ PAR",
+ "audio": "extrait.mp3",
+ "mots_audio": "mots_audio_extrait.json",
+ "paroles_debut": 0.2,
+ "duree": 60.0,
+ "fps": 30,
+ "graine": 21,
+ "format": "vertical",
+ "_info": "Extrait de « Don't step » (L2B, feat. D2) : « baby, don't step » (hook), couplet 2, couplet 3, refrain, outro, fin instrumentale avec titre et artiste. 1 min.",
+ "palette": {
+  "accent": "#d0824f",
+  "accent2": "#ecd29e",
+  "noir": "#140c08",
+  "decal_rose": -10,
+  "saturation": 0.95,
+  "_source": "miniature YouTube (pochette) : cuir cognac, crème, noir ; pas de clip officiel"
+ },
+ "phrases_par_mur": [
+  2,
+  3
+ ],
+ "zoom_mot": 0.7,
+ "hauteur_mot": 0.4,
+ "blocs_visibles": 2,
+ "images": [
+  {
+   "sur": "Didier",
+   "apres": 2.26,
+   "icone": "ballon",
+   "style": "blanc",
+   "anim": "ecrase",
+   "taille": 0.55,
+   "x": 0.66,
+   "y": 0.26,
+   "decal": -0.06,
+   "duree": 1.0,
+   "rot": 8
+  },
+  {
+   "sur": "l'antidote",
+   "apres": 3.84,
+   "icone": "fiole",
+   "style": "or",
+   "anim": "pop",
+   "taille": 0.5,
+   "x": 0.3,
+   "y": 0.68,
+   "decal": -0.06,
+   "duree": 1.0,
+   "rot": -8
+  },
+  {
+   "sur": "dose",
+   "apres": 4.55,
+   "icone": "seringue",
+   "style": "blanc",
+   "anim": "zoom",
+   "taille": 0.5,
+   "x": 0.66,
+   "y": 0.68,
+   "decal": -0.06,
+   "duree": 0.8,
+   "rot": 8
+  },
+  {
+   "sur": "loin",
+   "apres": 5.79,
+   "icone": "avion",
+   "style": "blancGris",
+   "anim": "glisse-h",
+   "taille": 1.15,
+   "x": 0.47,
+   "y": 0.44,
+   "decal": -0.06,
+   "duree": 1.2,
+   "rot": -8,
+   "couche": "fond"
+  },
+  {
+   "sur": "contact",
+   "apres": 6.29,
+   "icone": "poignee_main",
+   "style": "or",
+   "anim": "pop",
+   "taille": 0.55,
+   "x": 0.3,
+   "y": 0.24,
+   "decal": -0.06,
+   "duree": 1.0,
+   "rot": -8
+  },
+  {
+   "sur": "pause",
+   "apres": 8.33,
+   "icone": "horloge",
+   "style": "blanc",
+   "anim": "ecrase",
+   "taille": 0.5,
+   "x": 0.66,
+   "y": 0.68,
+   "decal": -0.06,
+   "duree": 0.9,
+   "rot": 8
+  },
+  {
+   "sur": "d'comptables",
+   "apres": 9.57,
+   "icone": "calculatrice",
+   "style": "or",
+   "anim": "pop",
+   "taille": 0.5,
+   "x": 0.3,
+   "y": 0.26,
+   "decal": -0.06,
+   "duree": 1.0,
+   "rot": -8
+  },
+  {
+   "sur": "job",
+   "apres": 11.61,
+   "icone": "mallette",
+   "style": "blanc",
+   "anim": "zoom",
+   "taille": 0.55,
+   "x": 0.66,
+   "y": 0.68,
+   "decal": -0.06,
+   "duree": 0.9,
+   "rot": 8
+  },
+  {
+   "sur": "Pénalty",
+   "apres": 12.3,
+   "icone": "sifflet",
+   "style": "or",
+   "anim": "ecrase",
+   "taille": 0.5,
+   "x": 0.3,
+   "y": 0.68,
+   "decal": -0.06,
+   "duree": 0.9,
+   "rot": -8
+  },
+  {
+   "sur": "pixels",
+   "apres": 13.49,
+   "icone": "pixels",
+   "style": "rouge",
+   "anim": "zoom",
+   "taille": 1.2,
+   "x": 0.47,
+   "y": 0.44,
+   "decal": -0.06,
+   "duree": 1.0,
+   "rot": -8,
+   "couche": "fond"
+  },
+  {
+   "sur": "impacts",
+   "apres": 14.67,
+   "icone": "gant_boxe",
+   "style": "rouge",
+   "anim": "ecrase",
+   "taille": 0.6,
+   "x": 0.66,
+   "y": 0.26,
+   "decal": -0.06,
+   "duree": 1.0,
+   "rot": 8
+  },
+  {
+   "sur": "jab",
+   "apres": 15.49,
+   "icone": "poing",
+   "style": "blanc",
+   "anim": "pop",
+   "taille": 0.5,
+   "x": 0.3,
+   "y": 0.68,
+   "decal": -0.06,
+   "duree": 0.6,
+   "rot": -8
+  },
+  {
+   "sur": "Don't",
+   "apres": 16.53,
+   "icone": "main_stop",
+   "style": "rouge",
+   "anim": "ecrase",
+   "taille": 1.25,
+   "x": 0.47,
+   "y": 0.44,
+   "decal": -0.06,
+   "duree": 1.3,
+   "rot": -8,
+   "couche": "fond"
+  },
+  {
+   "sur": "casse-tête",
+   "apres": 19.39,
+   "icone": "puzzle",
+   "style": "or",
+   "anim": "zoom",
+   "taille": 0.6,
+   "x": 0.66,
+   "y": 0.68,
+   "decal": -0.06,
+   "duree": 0.6,
+   "rot": 8
+  },
+  {
+   "sur": "whine",
+   "apres": 20.21,
+   "icone": "danse",
+   "style": "blanc",
+   "anim": "glisse-b",
+   "taille": 0.6,
+   "x": 0.3,
+   "y": 0.26,
+   "decal": -0.06,
+   "duree": 1.0,
+   "rot": -8
+  },
+  {
+   "sur": "s'pète",
+   "apres": 22.59,
+   "icone": "petard",
+   "style": "feu",
+   "anim": "pop",
+   "taille": 0.55,
+   "x": 0.66,
+   "y": 0.68,
+   "decal": -0.06,
+   "duree": 0.9,
+   "rot": 8
+  },
+  {
+   "sur": "pétard",
+   "apres": 23.45,
+   "icone": "feu",
+   "style": "feu",
+   "anim": "zoom",
+   "taille": 1.15,
+   "x": 0.47,
+   "y": 0.44,
+   "decal": -0.06,
+   "duree": 1.0,
+   "rot": -8,
+   "couche": "fond"
+  },
+  {
+   "sur": "tchop",
+   "apres": 24.41,
+   "icone": "telephone",
+   "style": "blanc",
+   "anim": "pop",
+   "taille": 0.55,
+   "x": 0.3,
+   "y": 0.68,
+   "decal": -0.06,
+   "duree": 1.0,
+   "rot": -8
+  },
+  {
+   "sur": "Sexxy",
+   "apres": 25.49,
+   "icone": "levres",
+   "style": "rouge",
+   "anim": "ecrase",
+   "taille": 0.55,
+   "x": 0.66,
+   "y": 0.26,
+   "decal": -0.06,
+   "duree": 1.0,
+   "rot": 8
+  },
+  {
+   "sur": "nasty",
+   "apres": 27.29,
+   "icone": "demon",
+   "style": "rouge",
+   "anim": "zoom",
+   "taille": 0.6,
+   "x": 0.3,
+   "y": 0.68,
+   "decal": -0.06,
+   "duree": 0.8,
+   "rot": -8
+  },
+  {
+   "sur": "Meetch",
+   "apres": 28.19,
+   "icone": "couronne",
+   "style": "or",
+   "anim": "pop",
+   "taille": 0.5,
+   "x": 0.66,
+   "y": 0.26,
+   "decal": -0.06,
+   "duree": 1.0,
+   "rot": 8
+  },
+  {
+   "sur": "pressing",
+   "apres": 29.03,
+   "icone": "cible2",
+   "style": "blanc",
+   "anim": "zoom",
+   "taille": 0.6,
+   "x": 0.3,
+   "y": 0.68,
+   "decal": -0.06,
+   "duree": 1.2,
+   "rot": -8
+  },
+  {
+   "sur": "imprécis",
+   "apres": 31.62,
+   "icone": "croix",
+   "style": "rouge",
+   "anim": "ecrase",
+   "taille": 0.5,
+   "x": 0.66,
+   "y": 0.68,
+   "decal": -0.06,
+   "duree": 1.0,
+   "rot": 8
+  },
+  {
+   "sur": "Don't",
+   "apres": 32.23,
+   "icone": "main_stop",
+   "style": "blanc",
+   "anim": "ecrase",
+   "taille": 1.2,
+   "x": 0.47,
+   "y": 0.44,
+   "decal": -0.06,
+   "duree": 1.0,
+   "rot": -8,
+   "couche": "fond"
+  },
+  {
+   "sur": "step",
+   "apres": 33.87,
+   "icone": "main_stop",
+   "style": "rouge",
+   "anim": "pop",
+   "taille": 0.6,
+   "x": 0.66,
+   "y": 0.26,
+   "decal": -0.06,
+   "duree": 0.8,
+   "rot": 8
+  },
+  {
+   "sur": "Tequila",
+   "apres": 35.41,
+   "icone": "tequila",
+   "style": "or",
+   "anim": "pop",
+   "taille": 0.6,
+   "x": 0.3,
+   "y": 0.26,
+   "decal": -0.06,
+   "duree": 1.0,
+   "rot": -8
+  },
+  {
+   "sur": "belve-",
+   "apres": 35.93,
+   "icone": "verre",
+   "style": "blanc",
+   "anim": "zoom",
+   "taille": 0.55,
+   "x": 0.66,
+   "y": 0.68,
+   "decal": -0.06,
+   "duree": 0.8,
+   "rot": 8
+  },
+  {
+   "sur": "l'club",
+   "apres": 38.57,
+   "icone": "confettis",
+   "style": "feu",
+   "anim": "zoom",
+   "taille": 1.1,
+   "x": 0.47,
+   "y": 0.44,
+   "decal": -0.06,
+   "duree": 1.2,
+   "rot": -8,
+   "couche": "fond"
+  },
+  {
+   "sur": "Don't",
+   "apres": 38.85,
+   "icone": "main_stop",
+   "style": "rouge",
+   "anim": "ecrase",
+   "taille": 1.25,
+   "x": 0.47,
+   "y": 0.44,
+   "decal": -0.06,
+   "duree": 1.2,
+   "rot": -8,
+   "couche": "fond"
+  },
+  {
+   "sur": "billes",
+   "apres": 43.81,
+   "icone": "billes",
+   "style": "or",
+   "anim": "pop",
+   "taille": 0.6,
+   "x": 0.3,
+   "y": 0.68,
+   "decal": -0.06,
+   "duree": 1.2,
+   "rot": -8
+  },
+  {
+   "sur": "don't",
+   "apres": 44.53,
+   "icone": "main_stop",
+   "style": "blanc",
+   "anim": "pop",
+   "taille": 0.6,
+   "x": 0.66,
+   "y": 0.26,
+   "decal": -0.06,
+   "duree": 1.2,
+   "rot": 8
+  }
+ ],
+ "effets": [
+  {
+   "type": "plein",
+   "sur": "Don't",
+   "apres": 16.53,
+   "decal": -0.05,
+   "duree": 0.3,
+   "couleur": "#b3121a",
+   "lignes": true
+  },
+  {
+   "type": "plein",
+   "sur": "Don't",
+   "apres": 32.23,
+   "decal": -0.05,
+   "duree": 0.3,
+   "couleur": "#0d0d0d",
+   "lignes": true
+  },
+  {
+   "type": "plein",
+   "sur": "Don't",
+   "apres": 38.85,
+   "decal": -0.05,
+   "duree": 0.3,
+   "couleur": "#b3121a",
+   "lignes": true
+  },
+  {
+   "type": "glitchrgb",
+   "sur": "Non",
+   "apres": 0.95,
+   "decal": 0,
+   "duree": 0.22
+  },
+  {
+   "type": "glitchrgb",
+   "sur": "Pénalty",
+   "apres": 12.3,
+   "decal": 0,
+   "duree": 0.22
+  },
+  {
+   "type": "tache",
+   "sur": "impacts",
+   "apres": 14.67,
+   "decal": 0.05,
+   "duree": 0.9,
+   "x": 0.35,
+   "y": 0.3,
+   "taille": 0.8,
+   "rot": -8
+  },
+  {
+   "type": "cercle",
+   "sur": "Drogba",
+   "apres": 2.37,
+   "decal": -0.1,
+   "duree": 0.9,
+   "x": 0.62,
+   "y": 0.5,
+   "r": 0.18,
+   "couleur": "#a50f16",
+   "plein": true
+  },
+  {
+   "type": "etincelles",
+   "sur": "pétard",
+   "apres": 23.45,
+   "decal": 0,
+   "duree": 1.0
+  },
+  {
+   "type": "fumee",
+   "sur": "tchop",
+   "apres": 24.41,
+   "decal": 0,
+   "duree": 1.5,
+   "couleur": "rouge"
+  },
+  {
+   "type": "bulles",
+   "sur": "Tequila",
+   "apres": 35.41,
+   "decal": 0,
+   "duree": 1.4
+  },
+  {
+   "type": "braises",
+   "t0": 46.5,
+   "t1": 60.0
+  },
+  {
+   "type": "fumee",
+   "t0": 46.5,
+   "t1": 60.0,
+   "couleur": "rouge"
+  }
+ ],
+ "hook": {
+  "t1": 1.0,
+  "phrase": 0,
+  "icone": "main_stop",
+  "icone_t": 0,
+  "lignes": [
+   [
+    "baby,"
+   ],
+   [
+    "don't",
+    "step"
+   ]
+  ]
+ },
+ "calage": {
+  "23": [
+   50.5,
+   55.3
+  ]
+ },
+ "sections": [
+  {
+   "t0": 0,
+   "t1": 16.5,
+   "style": "couplet"
+  },
+  {
+   "t0": 16.5,
+   "t1": 32.2,
+   "style": "couplet"
+  },
+  {
+   "t0": 32.2,
+   "t1": 38.85,
+   "style": "refrain"
+  },
+  {
+   "t0": 38.85,
+   "t1": 46.4,
+   "style": "refrainB"
+  },
+  {
+   "t0": 46.4,
+   "t1": 56.0,
+   "style": "mosaique"
+  }
+ ],
+ "mosaique": {
+  "lettres": "L2B",
+  "t0": 46.4,
+  "dezoom": [
+   55.3,
+   56.3
+  ],
+  "fin": 56.4
+ },
+ "fin": [
+  56.4,
+  60.0
+ ],
+ "fin_artiste": true,
+ "feu": [
+  "STEP"
+ ],
+ "piles": {
+  "6": "bas",
+  "14": "haut"
+ }
+}

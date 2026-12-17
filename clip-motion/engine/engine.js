@@ -1090,6 +1090,12 @@
     c.globalAlpha = clamp(p / 0.1, 0, 1) * clamp((1 - p) / 0.45, 0, 1) * (0.7 + 0.3 * noise1(t * 10));
     c.filter = `blur(${(3 + 4 * Math.abs(Math.sin(t * 3))) * U}px)`; c.drawImage(spr, -spr.width / 2, -spr.height / 2); c.filter = 'none';
     c.globalAlpha *= 0.6; c.drawImage(spr, -spr.width / 2 + 6 * U, -spr.height / 2); c.restore();
+    if (P.fin_artiste && P.artiste) { // nom de l'artiste au-dessus du titre, sur la fin instrumentale
+      const al = clamp(p / 0.08, 0, 1) * clamp((1 - p) / 0.3, 0, 1); let px = Math.round(230 * U); c.font = F.cond(px);
+      const tw = c.measureText(P.artiste).width; if (tw > SW * 0.85) { px = Math.floor(px * SW * 0.85 / tw); c.font = F.cond(px); }
+      c.save(); c.globalAlpha = al; c.textAlign = 'center'; c.shadowColor = 'rgba(255,200,60,0.9)'; c.shadowBlur = 30 * U;
+      c.fillStyle = '#ff1a22'; c.fillText(P.artiste, OX + Math.sin(t * 2) * 8 * U, OY - spr.height * 0.75); c.restore();
+    }
     drawEffects(c, t, 'avant');
   }
   function glitch(c, t, amp) { // tranches horizontales décalées
@@ -1163,8 +1169,53 @@
       ctx.globalAlpha = 1;
     }
     post(ctx, t);
+    if (P.hook && t < P.hook.t1) drawHook(ctx, t);
     if (P.palette) palette(ctx);
   };
+  // ---------- hook : la première seconde doit accrocher (norme 0) ----------
+  // Plein écran au-dessus de tout de 0 à hook.t1 : les mots de la 1re phrase claquent en géant au moment où ils sont
+  // chantés (écrasés 1,7 -> 1 en 0,08 s), flash + tremblement + séparation RGB à chaque mot, logo/image qui claque,
+  // fond qui pulse ; à t1 coupe nette sur le clip.
+  function drawHook(c, t) {
+    const hk = P.hook, ws = st.mots.filter(w => w.phrase === (hk.phrase || 0)), U2 = Math.min(W, H) / 1080;
+    const actifs = ws.filter(w => t >= w.t0 - 0.03), last = actifs[actifs.length - 1], since = last ? t - last.t0 + 0.03 : 9;
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+    const g = c.createRadialGradient(OX, OY, 0, OX, OY, Math.max(W, H) * 0.7), pulse = Math.exp(-since * 9);
+    g.addColorStop(0, `rgb(${120 + 100 * pulse},${12 + 20 * pulse},${8})`); g.addColorStop(0.55, '#2a0503'); g.addColorStop(1, '#090101');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 9; i++) { // stries de vitesse
+      const y = ((i * 0.137 + t * 2.3) % 1) * H; c.fillStyle = `rgba(255,${60 + i * 15},40,${0.06 + 0.05 * pulse})`; c.fillRect(0, y, W, 6 * U2 + 20 * pulse * U2);
+    }
+    const sh = 26 * U2 * pulse; c.translate(OX + (Math.sin(t * 91) * sh), OY + (Math.cos(t * 77) * sh));
+    if (hk.icone && (window.ICONS || {})[hk.icone] && t >= (hk.icone_t || 0)) { // logo/image qui claque derrière le texte
+      const k = Math.min(1, (t - (hk.icone_t || 0)) / 0.09), sc = 1.5 - 0.5 * k, sp = sprite(hk.icone, 'rouge', Math.round(SW * 0.95));
+      c.globalAlpha = 0.4; c.save(); c.rotate(-0.12); c.scale(sc, sc); c.drawImage(sp.cv, -sp.cx, -sp.cy); c.restore(); c.globalAlpha = 1;
+    }
+    const lignes = hk.lignes || [ws.map(w => w.txt)], tot = lignes.length;
+    let k = 0;
+    lignes.forEach((L, li) => {
+      const txt = L.join(' ').toUpperCase(), ww = ws.slice(k, k + L.length); k += L.length;
+      const ok = ww.filter(w => t >= w.t0 - 0.03), tous = ww.map(w => w.txt.toUpperCase().replace(/[,.]+$/, '')).join(' ');
+      const vis = ok.map(w => w.txt.toUpperCase().replace(/[,.]+$/, '')).join(' ');
+      let px = Math.round((li === tot - 1 ? 330 : 150) * U2); c.font = F.main(px);
+      const full = c.measureText(txt.replace(/[,.]/g, '')).width * 1.1; if (full > SW * 0.94) px = Math.floor(px * SW * 0.94 / full); c.font = F.main(px);
+      const d = ok.length ? t - ok[ok.length - 1].t0 + 0.03 : 9, sc = d < 0.08 ? 1.7 - 0.7 * (d / 0.08) : 1 + 0.04 * Math.sin(t * 40);
+      const y = (li - (tot - 1) / 2) * px * 1.05 + (li === tot - 1 ? px * 0.35 : 0);
+      c.save(); c.translate(0, y); c.scale(sc, sc); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+      const fill = li === tot - 1 ? '#ff1a22' : '#ffffff';
+      { const wt = c.measureText(tous).width; c.save(); c.textAlign = 'left'; c.lineWidth = 4 * U2; c.strokeStyle = 'rgba(255,255,255,0.55)'; // contour des mots à venir
+        c.strokeText(tous, -wt / 2, 0); c.restore(); }
+      if (!ok.length) { c.restore(); return; }
+      { const wt = c.measureText(tous).width; c.textAlign = 'left'; c.translate(-wt / 2, 0); c.scale(1, 1); }
+      if (d < 0.12) { c.globalAlpha = 0.7; c.fillStyle = '#00e5ff'; c.fillText(vis, -10 * U2, 0); c.fillStyle = '#ff004c'; c.fillText(vis, 10 * U2, 0); c.globalAlpha = 1; }
+      c.shadowColor = 'rgba(255,200,60,0.9)'; c.shadowBlur = 50 * U2; c.fillStyle = fill; c.fillText(vis, 0, 0);
+      c.shadowBlur = 0; c.lineWidth = 3 * U2; c.strokeStyle = '#ffd200'; c.strokeText(vis, 0, 0); c.restore();
+    });
+    c.restore();
+    if (t < 0.07) { c.fillStyle = `rgba(255,240,220,${0.6 * (1 - t / 0.07)})`; c.fillRect(0, 0, W, H); } // flash d'ouverture
+    if (since < 0.06) { c.fillStyle = `rgba(255,240,220,${0.55 * (1 - since / 0.06)})`; c.fillRect(0, 0, W, H); }
+    if (t > hk.t1 - 0.05) { c.fillStyle = `rgba(255,255,255,${(t - hk.t1 + 0.05) / 0.05 * 0.8})`; c.fillRect(0, 0, W, H); }
+  }
   // ---------- palette du clip (choisie avant chaque clip, ex. couleurs de la pochette) ----------
   // Le moteur dessine en rouge/orange ; ici on remplace les teintes : rouge -> "accent", jaune -> "accent2",
   // les teintes entre les deux sont interpolées (le dégradé feu devient un dégradé accent2 -> accent).
@@ -1189,7 +1240,7 @@
       const r = d[i], g = d[i + 1], b = d[i + 2], M = r > g ? (r > b ? r : b) : (g > b ? g : b), m = r < g ? (r < b ? r : b) : (g < b ? g : b), D = M - m;
       if (D > 18) {
         let h = M === r ? (g - b) / D : M === g ? (b - r) / D + 2 : (r - g) / D + 4; h *= 60; if (h < 0) h += 360;
-        const H2 = lut[h | 0], S = Math.min(1, D / M * sat), V = M;
+        const hors = h > 60 && h < 290, H2 = hors ? h : lut[h | 0], S = Math.min(1, D / M * (hors ? sat * (P.palette.hors ?? 0.22) : sat)), V = M;
         const k = H2 / 60, f = k - Math.floor(k), p2 = V * (1 - S), q = V * (1 - S * f), u = V * (1 - S * (1 - f));
         switch (Math.floor(k) % 6) { case 0: d[i] = V; d[i + 1] = u; d[i + 2] = p2; break; case 1: d[i] = q; d[i + 1] = V; d[i + 2] = p2; break;
           case 2: d[i] = p2; d[i + 1] = V; d[i + 2] = u; break; case 3: d[i] = p2; d[i + 1] = q; d[i + 2] = V; break;
