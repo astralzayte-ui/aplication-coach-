@@ -28,9 +28,16 @@ const LISTE = {
   palmier: 'g:palm-tree', cadeau: 'p:gift-fill', voiture: 'p:car-profile-fill', oeufs: 'g:fried-eggs', couverts: 'p:fork-knife-fill',
   sac: 'g:hand-bag', sable: 'g:quicksand', danger: 'p:warning-fill', confettis: 'p:confetti-fill', lunettes: 'g:sunglasses',
   groupe: 'p:users-three-fill', bague: 'g:big-diamond-ring', coeur_brise: 'p:heart-break-fill', lotus: 'g:lotus', elephant: 'g:elephant-head',
+  impact: 'g:impact-point', lauriers: 'g:laurel-crown', notes_musique: 'p:music-notes-fill', rouge_levres: 'g:lipstick', diablotin: 'g:imp-laugh',
+  pause_rond: 'p:pause-circle-fill', bloc_notes: 'p:clipboard-text-fill', bouchon_champ: 'g:champagne-cork', quille: 'g:bowling-strike',
   telephone: 'g:smartphone', verre_vin: 'p:wine-fill', couronne_reine: 'g:queen-crown', cible: 'g:bullseye', drapeau_vol: 'g:flying-flag',
 };
 const out = {};
+// logos/images dessinés à la main (originaux, pas de licence à créditer)
+const PERSO = {
+  langue_tiree: { w: 512, h: 512, body: '<path fill="currentColor" fill-rule="evenodd" d="M56 230a200 200 0 1 0 400 0a200 200 0 1 0 -400 0Z M156 180a30 30 0 1 0 60 0a30 30 0 1 0 -60 0Z M298 156L368 182L298 208L312 182Z M134 292Q256 352 378 292Q370 356 330 372Q336 512 256 512Q176 512 182 372Q142 356 134 292Z"/><path fill="currentColor" fill-rule="evenodd" d="M198 336L314 336L314 420Q316 494 256 494Q196 494 198 420Z M250 366Q256 362 262 366L260 440Q256 446 252 440Z"/>' },
+};
+for (const [nom, ic] of Object.entries(PERSO)) out[nom] = { ...ic, source: 'dessin original' };
 for (const [nom, src] of Object.entries(LISTE)) {
   const [lib, id] = src.split(':');
   const set = lib === 'g' ? g : ph;

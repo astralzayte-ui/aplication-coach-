@@ -100,7 +100,16 @@ def main():
     paroles = dossier / "paroles.txt"
     if paroles.exists():
         lignes = [l.strip() for l in paroles.read_text().splitlines() if l.strip()]
-        lyr = [(k, w) for k, l in enumerate(lignes) for w in l.split()]
+        # marqueurs dans paroles.txt : @mot = 2e voix (l'autre rappeur), ~mot = cri / voix de fond (adlib, 2e voix)
+        lyr, marques = [], []
+        for k, l in enumerate(lignes):
+            for w in l.split():
+                m = {}
+                while w[:1] in "@~":
+                    m["voix"] = "B"
+                    if w[0] == "~": m["adlib"] = True
+                    w = w[1:]
+                lyr.append((k, w)); marques.append(m)
         corresp = aligner([norm(w) for _, w in lyr], [norm(w["w"]) for w in mots])
         temps = [None] * len(lyr)
         for i, j in corresp.items():
@@ -126,8 +135,21 @@ def main():
                 d = (c1 - c0) * p / sum(poids)
                 temps[i] = (t, t + d * 0.9)
                 t += d
-        for (k, w), (t0, t1) in zip(lyr, temps):
-            sortie.append({"t0": round(t0, 3), "t1": round(t1, 3), "txt": w, "phrase": k})
+        # début exact de chaque mot d'une ligne : "temps_mots": {"17": [t0, t0, ...]} (mesuré sur la voix isolée)
+        for ligne, t0s in cfg.get("temps_mots", {}).items():
+            idx = [i for i, (k, _) in enumerate(lyr) if k == int(ligne)]
+            if isinstance(t0s, dict):  # seulement certains mots : {"position dans la ligne (négatif = depuis la fin)": t0}
+                for pos, t in t0s.items():
+                    i = idx[int(pos)]; temps[i] = (t, max(t + 0.05, temps[i][1]))
+                for a_, b_ in zip(idx, idx[1:]):
+                    temps[a_] = (temps[a_][0], max(temps[a_][0] + 0.05, min(temps[a_][1], temps[b_][0] - 0.02)))
+                continue
+            assert len(idx) == len(t0s), f"ligne {ligne} : {len(idx)} mots, {len(t0s)} temps"
+            for j, i in enumerate(idx):
+                fin = t0s[j + 1] if j + 1 < len(t0s) else t0s[j] + 0.3
+                temps[i] = (t0s[j], max(t0s[j] + 0.05, fin - 0.02))
+        for (k, w), (t0, t1), m in zip(lyr, temps, marques):
+            sortie.append({"t0": round(t0, 3), "t1": round(t1, 3), "txt": w, "phrase": k, **m})
         print(f"mode PAROLES : {len(lyr)} mots, {len(corresp)} calés sur la voix, {len(lignes)} phrases")
     else:
         pool = (ICI / "texte_modele.txt").read_text().split()

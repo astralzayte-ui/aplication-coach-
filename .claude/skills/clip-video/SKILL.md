@@ -135,6 +135,22 @@ Les trois applis utilisent 1080×1920 (9:16) : on fait UNE seule version vertica
 5. *Faire les deux formats d'un même clip* : créer `projets/<nom>_9x16/` avec des liens vers les fichiers du projet horizontal (son, timeline, rythme, photos), un projet.json avec `"format": "vertical"` et les positions converties (formule du point 4). Rendu : `node tools/render.mjs projets/<nom>_9x16 --workers 4`.
 6. *Vérification* : images de test avec la zone sûre dessinée par-dessus (`ffmpeg … -vf "drawbox=x=iw*0.06:y=ih*0.10:w=iw*0.81:h=ih*0.68:color=cyan:t=3"`). Le mot chanté et les logos/images importants doivent être dans le cadre.
 
+## Erreurs à ne plus refaire (relevées par l'utilisateur)
+
+Chaque erreur est écrite telle que je l'ai faite, puis la correction qui devient la règle. À relire avant chaque clip.
+
+1. **J'ai oublié d'animer les cris et voix de fond (adlibs).** Sur « Don't step », le « Bleh » moqueur et les « Ah » n'avaient aucune animation.
+   → Règle : chaque cri / voix de fond entre parenthèses dans les paroles est **montré** et **calé exactement** sur le moment où il est dit, en mesurant sur la voix isolée (demucs). Dans `paroles.txt`, écrire `~Ah` (mot de fond, affiché dans la couleur de la 2e voix). Un cri qui chevauche la phrase suivante (ex. « Bleh ») devient un logo/image qui illustre le cri, calé avec `"temps": [t0, t1]` dans `images` (juste le temps où il est dit, rien de plus). Pas d'icône libre qui colle ? On la dessine (ex. `langue_tiree` dans `tools/icones.cjs`, bloc `PERSO`).
+2. **J'ai supprimé des mots chantés à l'écran.** « j'suis en » n'apparaissait pas avant « pétard », et « cup » disparaissait presque tout de suite.
+   → Règle : **tout mot chanté doit être lisible au moins 0,25 s.** Après le calage, vérifier les mots qui se chevauchent (deux débuts à moins de 0,1 s) ou qui durent moins de 0,15 s avant la phrase suivante, et les recaler sur la voix isolée avec `"temps_mots"` (`{"ligne": {"position": t0}}`, ou la liste complète des débuts de la ligne).
+3. **J'ai mis une icône qui ne correspond pas au sens du mot.** Pour « pixels », j'ai mis un carré coupé en 4 (une grille), alors que des pixels, c'est éparpillé.
+   → Règle : le logo/image doit montrer **ce que le mot évoque vraiment**. Si aucune icône ne le montre bien, utiliser ou créer un effet (ex. effet `pixels` : petits carrés éparpillés qui clignotent) au lieu d'une icône approximative.
+4. **J'ai mélangé les deux rappeurs dans le jeu de question / réponse.** Sur le refrain, un rappeur dit « don't step » et l'autre le répète, mais les sous-titres n'étaient ni séparés ni calés sur chaque voix (j'avais enlevé les répétitions entre parenthèses).
+   → Règle : **ne jamais supprimer les répétitions / réponses entre parenthèses.** Quand deux voix se répondent : une **couleur par rappeur** (voix A = couleur d'accent de la palette, voix B = blanc), et chaque réplique calée sur SA voix. Dans `paroles.txt`, préfixer les mots de la 2e voix par `@`. Mesurer les débuts sur la voix isolée (creux d'énergie entre les répliques + Gemini sur le morceau entier), puis `"temps_mots"`.
+5. **Mesurer sur la voix isolée, pas sur le mix.** Whisper sur le mix se trompe sur les adlibs et les répétitions ; Gemini sur un extrait coupé donne des temps faux (il recommence à 0). Méthode fiable : demucs (voix seule) → niveau toutes les 0,04 s (les creux = séparations) + Whisper sur la voix seule + Gemini sur le morceau entier, et on garde ce qui concorde.
+6. **J'ai réutilisé des logos/images déjà vus dans les clips d'avant** (le poing de « Dedans » revenu presque pareil dans « Don't step »).
+   → Règle : **varier les logos/images d'un clip à l'autre.** Avant le rendu, lancer `python3 tools/icones_deja_vues.py projets/<nom>` : toute icône déjà utilisée dans un autre clip est remplacée par une autre (nouvelle icône, autre angle, ou effet). Ajouter des icônes neuves à `tools/icones.cjs` si besoin.
+
 ## Chansons en arabe / darija (ou mélange de langues) : sous-titres mixtes
 
 Méthode validée sur « Mghayer » (ElGrande Toto). L'utilisateur envoie 2 versions des paroles : (1) la partie voulue en

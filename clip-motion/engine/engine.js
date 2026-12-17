@@ -415,6 +415,7 @@
     const nm = x => String(x).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9$\u0621-\u064A]/g, '');
     const ph0 = {}; for (const w of mots) if (ph0[w.phrase] === undefined || w.t0 < ph0[w.phrase]) ph0[w.phrase] = w.t0;
     for (const cue of [...(P.images || []), ...(P.effets || [])]) {
+      if (cue.temps) { cue.t0 = cue.temps[0]; cue.t1 = cue.temps[1]; continue; } // cri / adlib : juste le temps où il est dit
       if (!cue.sur) continue;
       const k = nm(cue.sur), after = cue.apres || 0;
       const m = mots.find(w => w.t0 >= after && nm(w.txt) === k) || mots.find(w => w.t0 >= after && nm(w.txt).includes(k));
@@ -502,6 +503,9 @@
         else if (s === 'refrainB' || s === 'mosaique') { w.act = feu.has(n) ? 'feu' : 'neonVif'; w.arch = pick(rnd, [['neon', 0.85], ['contourBlanc', 0.15]]); }
         else if (B.pile) { w.act = w.fort && rnd() < 0.35 ? 'rouge' : 'blanc'; w.arch = pick(rnd, [['gris', 0.6], ['grisFonce', 0.15], ['rougeSombre', 0.25]]); }
         else { w.act = feu.has(n) ? 'feu' : w.fort ? pick(rnd, [['blanc', 0.7], ['rouge', 0.3]]) : 'blanc'; w.arch = pick(rnd, [['gris', 0.34], ['rougeSombre', 0.3], ['contourRouge', 0.18], ['contourBlanc', 0.1], ['grisFonce', 0.08]]); }
+        if (ph.some(x => x.voix)) { // dialogue entre deux rappeurs : une couleur par voix, partout dans la phrase
+          if (w.voix === 'B') { w.act = 'voixB'; w.arch = 'gris'; } else { w.act = 'rouge'; w.arch = 'rougeSombre'; }
+        }
         w.camTurn = w.lrot && rnd() < 0.5;
         // lettre remplacée par une icône (FAUC◉N) ou lettre d'accent d'une autre couleur
         ctx.font = F[w.font](w.px);
@@ -690,7 +694,8 @@
       g.addColorStop(0, '#fff45c'); g.addColorStop(0.45, '#ffb000'); g.addColorStop(0.8, '#ff3a00'); g.addColorStop(1, '#c80010');
       glowText(c, w, g, 'rgba(255,110,0,0.9)', 24, a);
       c.lineWidth = 2 * lw; c.strokeStyle = 'rgba(70,0,0,0.9)'; T(c, w, 's');
-    } else if (w.act === 'rouge') { glowText(c, w, '#ff1a22', 'rgba(255,20,30,0.9)', 26, a); accent(c, w, '#ffffff'); }
+    } else if (w.act === 'voixB') { glowText(c, w, '#ffffff', 'rgba(255,255,255,0.95)', 30, a); c.lineWidth = 2.2 * lw; c.strokeStyle = 'rgba(20,20,20,0.9)'; T(c, w, 's'); }
+    else if (w.act === 'rouge') { glowText(c, w, '#ff1a22', 'rgba(255,20,30,0.9)', 26, a); accent(c, w, '#ffffff'); }
     else if (w.act === 'blancRouge') { glowText(c, w, '#ffffff', 'rgba(255,0,20,0.95)', 30, a); c.lineWidth = 1.6 * lw; c.strokeStyle = 'rgba(120,0,10,0.6)'; T(c, w, 's'); }
     else if (w.act === 'neonVif') {
       c.globalAlpha = a; c.fillStyle = 'rgba(70,0,6,0.9)'; T(c, w, 'f');
@@ -815,7 +820,7 @@
       c.save(); c.globalAlpha = a * (im.alpha ?? 1); c.translate(x, y); c.rotate(rot); c.scale(s * (im.miroir ? -1 : 1), s * sy); c.drawImage(spr.cv, -spr.cx, -spr.cy); c.restore();
     }
   }
-  const COUCHE = { plein: 'fond', damier: 'fond', pluie: 'avant', ligne: 'avant', titre: 'avant', glitchrgb: 'avant', aplat: 'fond', tache: 'fond', cercle: 'fond', tv: 'fond', tapis: 'fond', flammes: 'fond', fumee: 'fond', stries: 'fond', bulles: 'fond', neige: 'avant', etincelles: 'avant', braises: 'avant', herbe: 'avant', cible: 'avant' };
+  const COUCHE = { pixels: 'avant', plein: 'fond', damier: 'fond', pluie: 'avant', ligne: 'avant', titre: 'avant', glitchrgb: 'avant', aplat: 'fond', tache: 'fond', cercle: 'fond', tv: 'fond', tapis: 'fond', flammes: 'fond', fumee: 'fond', stries: 'fond', bulles: 'fond', neige: 'avant', etincelles: 'avant', braises: 'avant', herbe: 'avant', cible: 'avant' };
   function drawEffects(c, t, couche) {
     for (const e of P.effets || []) {
       if ((e.couche || COUCHE[e.type]) !== couche || e.t0 < 0 || t < e.t0 || t >= e.t1) continue;
@@ -860,6 +865,17 @@
           c.fillStyle = (i + j + off) % 2 ? (e.c1 || '#e9d63a') : (e.c2 || '#b3121a');
           c.beginPath(); c.moveTo(W / 2 + i * cw * k0, y0); c.lineTo(W / 2 + (i + 1) * cw * k0, y0); c.lineTo(W / 2 + (i + 1) * cw * k1, y1); c.lineTo(W / 2 + i * cw * k1, y1); c.fill();
         }
+      }
+    },
+    pixels(c, e, t, dt, rest) { // vrais pixels : petits carrés éparpillés qui apparaissent en rafale et clignotent
+      const n = e.n || 140, cols = e.couleurs || ['#ffffff', '#ecd29e', '#d0824f', '#8a4a26'], seed = e.seed || 7;
+      for (let i = 0; i < n; i++) {
+        const t0 = h1(seed + i * 3) * 0.25; if (dt < t0) continue;
+        const life = clamp((dt - t0) / 0.06, 0, 1) * clamp(rest / 0.15, 0, 1);
+        const blink = h1(seed + i + Math.floor(t * 18) * 13) < 0.18 ? 0.25 : 1;
+        const sz = (e.min || 10) * U + Math.pow(h1(seed + i * 5), 2.2) * (e.max || 60) * U;
+        const x = Math.round((0.04 + h1(seed + i * 7) * 0.92) * W / sz) * sz, y = Math.round((0.08 + h1(seed + i * 11) * 0.7) * H / sz) * sz;
+        c.globalAlpha = life * blink; c.fillStyle = cols[Math.floor(h1(seed + i * 13) * cols.length)]; c.fillRect(x, y, sz, sz);
       }
     },
     glitchrgb(c, e, t, dt) { // bandes magenta / vert / bleu (transition de l'intro)
