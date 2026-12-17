@@ -542,6 +542,45 @@
    "apres": 13.4,
    "decal": -0.04,
    "duree": 1.0
+  },
+  {
+   "type": "montage",
+   "t0": 47.62,
+   "t1": 50.45,
+   "images": [
+    {
+     "icone": "ballon",
+     "style": "blanc"
+    },
+    {
+     "icone": "seringue",
+     "style": "blanc"
+    },
+    {
+     "icone": "gant_boxe",
+     "style": "rouge"
+    },
+    {
+     "icone": "tequila",
+     "style": "or"
+    },
+    {
+     "icone": "billes",
+     "style": "or"
+    },
+    {
+     "icone": "main_stop",
+     "style": "rouge"
+    }
+   ],
+   "coups": [
+    47.74,
+    48.2,
+    48.67,
+    49.13,
+    49.6,
+    50.09
+   ]
   }
  ],
  "hook": {

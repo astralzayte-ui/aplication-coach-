@@ -820,7 +820,7 @@
       c.save(); c.globalAlpha = a * (im.alpha ?? 1); c.translate(x, y); c.rotate(rot); c.scale(s * (im.miroir ? -1 : 1), s * sy); c.drawImage(spr.cv, -spr.cx, -spr.cy); c.restore();
     }
   }
-  const COUCHE = { pixels: 'avant', plein: 'fond', damier: 'fond', pluie: 'avant', ligne: 'avant', titre: 'avant', glitchrgb: 'avant', aplat: 'fond', tache: 'fond', cercle: 'fond', tv: 'fond', tapis: 'fond', flammes: 'fond', fumee: 'fond', stries: 'fond', bulles: 'fond', neige: 'avant', etincelles: 'avant', braises: 'avant', herbe: 'avant', cible: 'avant' };
+  const COUCHE = { montage: 'avant', pixels: 'avant', plein: 'fond', damier: 'fond', pluie: 'avant', ligne: 'avant', titre: 'avant', glitchrgb: 'avant', aplat: 'fond', tache: 'fond', cercle: 'fond', tv: 'fond', tapis: 'fond', flammes: 'fond', fumee: 'fond', stries: 'fond', bulles: 'fond', neige: 'avant', etincelles: 'avant', braises: 'avant', herbe: 'avant', cible: 'avant' };
   function drawEffects(c, t, couche) {
     for (const e of P.effets || []) {
       if ((e.couche || COUCHE[e.type]) !== couche || e.t0 < 0 || t < e.t0 || t >= e.t1) continue;
@@ -866,6 +866,18 @@
           c.beginPath(); c.moveTo(W / 2 + i * cw * k0, y0); c.lineTo(W / 2 + (i + 1) * cw * k0, y0); c.lineTo(W / 2 + (i + 1) * cw * k1, y1); c.lineTo(W / 2 + i * cw * k1, y1); c.fill();
         }
       }
+    },
+    montage(c, e, t, dt, rest) { // montage rapide : un logo/image plein écran qui claque à chaque temps (trou instrumental)
+      const T = e.coups; let k = -1; for (let i = 0; i < T.length; i++) if (t >= T[i]) k = i; if (k < 0) return;
+      const d = t - T[k], it = e.images[k % e.images.length], cx = W / 2, cy = (typeof OY !== 'undefined' ? OY : H / 2);
+      c.globalAlpha = clamp(dt / 0.05, 0, 1) * clamp(rest / 0.08, 0, 1); c.fillStyle = e.fond || '#120a06'; c.fillRect(0, 0, W, H);
+      const g = c.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.6); g.addColorStop(0, 'rgba(208,130,79,' + (0.55 * Math.exp(-d * 4)) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      const spr = sprite(it.icone, it.style || 'blanc', 512);
+      if (spr) {
+        const p = eOutExpo(clamp(d / 0.12, 0, 1)), sc = Math.min(W, H) * (e.taille || 0.62) / 512 * lerp(1.45, 1, p) * (1 + 0.04 * Math.sin(d * 20));
+        c.save(); c.translate(cx + Math.sin(k * 2.3) * 12 * U * (1 - p), cy); c.rotate(((k % 2) ? 1 : -1) * (8 + 10 * (1 - p)) * DEG); c.scale(sc, sc); c.drawImage(spr.cv, -spr.cx, -spr.cy); c.restore();
+      }
+      if (d < 0.06) { c.globalAlpha = (1 - d / 0.06) * 0.85; c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); }
     },
     pixels(c, e, t, dt, rest) { // vrais pixels : petits carrés éparpillés qui apparaissent en rafale et clignotent
       const n = e.n || 140, cols = e.couleurs || ['#ffffff', '#ecd29e', '#d0824f', '#8a4a26'], seed = e.seed || 7;

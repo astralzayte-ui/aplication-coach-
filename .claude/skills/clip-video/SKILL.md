@@ -151,6 +151,9 @@ Chaque erreur est écrite telle que je l'ai faite, puis la correction qui devien
 6. **J'ai réutilisé des logos/images déjà vus dans les clips d'avant** (le poing de « Dedans » revenu presque pareil dans « Don't step »).
    → Règle : **varier les logos/images d'un clip à l'autre.** Avant le rendu, lancer `python3 tools/icones_deja_vues.py projets/<nom>` : toute icône déjà utilisée dans un autre clip est remplacée par une autre (nouvelle icône, autre angle, ou effet). Ajouter des icônes neuves à `tools/icones.cjs` si besoin.
 
+7. **J'ai laissé un trou sans mouvement.** Sur « Don't step », de 47,5 s à 50,5 s la voix s'arrête (prod seule) et l'image restait figée sur la dernière phrase.
+   → Règle : **chaque passage sans voix de plus de 1 s doit bouger.** Repérer les trous sur la voix isolée (niveau sous −40 dB), puis par défaut y mettre un **montage rapide** : effet `{"type": "montage", "t0", "t1", "coups": [temps du beat…], "images": [{"icone", "style"}…]}`, un logo/image plein écran qui claque à chaque temps avec un flash (reprendre les logos/images du clip). Attention : dans `images` et `effets`, la clé `temps` est réservée à `[début, fin]`.
+
 ## Chansons en arabe / darija (ou mélange de langues) : sous-titres mixtes
 
 Méthode validée sur « Mghayer » (ElGrande Toto). L'utilisateur envoie 2 versions des paroles : (1) la partie voulue en
