@@ -55,19 +55,6 @@
    "rot": -8
   },
   {
-   "temps": [
-    4.98,
-    5.42
-   ],
-   "icone": "langue_tiree",
-   "style": "blanc",
-   "anim": "ecrase",
-   "taille": 0.6,
-   "x": 0.32,
-   "y": 0.28,
-   "rot": -10
-  },
-  {
    "sur": "dose",
    "apres": 4.55,
    "icone": "seringue",
@@ -544,43 +531,12 @@
    "duree": 1.0
   },
   {
-   "type": "montage",
-   "t0": 47.62,
-   "t1": 50.45,
-   "images": [
-    {
-     "icone": "ballon",
-     "style": "blanc"
-    },
-    {
-     "icone": "seringue",
-     "style": "blanc"
-    },
-    {
-     "icone": "gant_boxe",
-     "style": "rouge"
-    },
-    {
-     "icone": "tequila",
-     "style": "or"
-    },
-    {
-     "icone": "billes",
-     "style": "or"
-    },
-    {
-     "icone": "main_stop",
-     "style": "rouge"
-    }
-   ],
-   "coups": [
-    47.74,
-    48.2,
-    48.67,
-    49.13,
-    49.6,
-    50.09
-   ]
+   "type": "cri",
+   "t0": 4.98,
+   "t1": 5.56,
+   "texte": "BEH",
+   "icone": "langue_tiree",
+   "style": "blanc"
   }
  ],
  "hook": {
@@ -596,12 +552,6 @@
     "don't",
     "step"
    ]
-  ]
- },
- "calage": {
-  "23": [
-   50.5,
-   55.3
   ]
  },
  "sections": [
@@ -698,6 +648,26 @@
    41.74,
    42.0,
    42.18
+  ],
+  "3": {
+   "0": 5.38
+  },
+  "23": [
+   50.62,
+   53.35,
+   54.25
+  ]
+ },
+ "survol": {
+  "t0": 47.55,
+  "t1": 50.55,
+  "coups": [
+   47.74,
+   48.2,
+   48.67,
+   49.13,
+   49.6,
+   50.09
   ]
  }
 }

@@ -470,7 +470,7 @@
     st.mots = mots; st.blocks = [];
     resolveCues(mots);
     const phrases = []; mots.forEach(w => { const last = phrases[phrases.length - 1]; if (!last || last[0].phrase !== w.phrase) phrases.push([w]); else last.push(w); });
-    const pool = mots.map(w => w.txt);
+    const pool = mots.filter(w => !P.mosaique || w.t0 < P.mosaique.t0).map(w => w.txt); // jamais un mot pas encore chanté dans la mosaïque
     const feu = new Set((P.feu || []).map(norm)), icoL = P.lettres_icones || {};
     let cl = null, clCount = 0, cap = 0, lastSec = null;
     const newCluster = (mos) => { clCount++; cl = { ox: clCount * 40000, oy: (clCount % 2) * 9000, blocks: [], id: clCount, chain: rnd() < (P.part_chaines ?? 0.3) }; const pm = P.phrases_par_mur || [2, 3]; cap = pm[0] + Math.floor(rnd() * (pm[1] - pm[0] + 1)); if (mos) buildMosaic(cl, rnd); return cl; };
@@ -605,7 +605,26 @@
       const mo = st.mosCluster.mos;
       K.push({ t: dz[0], d: dz[1] - dz[0], to: { x: mo.cx, y: mo.cy, z: Math.min(1.0 * W / mo.WW, 1.0 * H / mo.HH), r: 0 }, cut: false, ease: eInOutCubic, hold: true });
     }
-    K.forEach((k, i) => { k.from = i === 0 ? k.to : evalK(K[i - 1], k.t); });
+    const SV = P.survol; // survol : la caméra recule et file au-dessus des mots déjà chantés, puis plonge dans la mosaïque
+    if (SV && st.mosCluster) {
+      const clusters = []; for (const B of st.blocks) if (B.words[0].t0 < SV.t0 && !B.cluster.mos && !clusters.includes(B.cluster)) clusters.push(B.cluster);
+      const coups = SV.coups || [], n = Math.max(1, coups.length - 1), pris = clusters.slice(-n).reverse();
+      const vue = cl => { let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+        for (const B of st.blocks) if (B.cluster === cl && B.words[0].t0 < SV.t0) { x0 = Math.min(x0, B.x - B.ew / 2); x1 = Math.max(x1, B.x + B.ew / 2); y0 = Math.min(y0, B.y - B.eh / 2); y1 = Math.max(y1, B.y + B.eh / 2); }
+        return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: Math.min(0.95 * SW / (x1 - x0), 0.95 * SH / (y1 - y0)), r: 0 }; };
+      K.push({ t: SV.t0, d: 0.42, recul: 0.32, ease: eInOutCubic });
+      pris.forEach((cl, i) => K.push({ t: (coups[i] ?? SV.t0 + 0.45 * (i + 1)) - 0.09, d: 0.18, to: vue(cl), whip: true })); // saut rapide (flou) puis on plane au-dessus des mots
+      const mo = st.mosCluster.mos;
+      const tl = (coups[coups.length - 1] ?? SV.t1 - 0.45) - 0.09, zf = Math.min(0.9 * SW / mo.WW, 0.9 * SH / mo.HH);
+      K.push({ t: tl, d: 0.1, to: { x: mo.cx, y: mo.cy, z: zf, r: 0 }, whip: true, plonge: true }); // saut sur le « L2B » géant vu de loin
+      K.push({ t: tl + 0.1, d: SV.t1 - tl - 0.1, to: { x: mo.cx, y: mo.cy, z: zf * 2.4, r: 0 }, ease: t => t * t * t, plonge: true }); // puis on plonge dedans
+      K.sort((a, b) => a.t - b.t);
+      const apres = K.find(k => k.t >= SV.t1 - 0.1 && !k.plonge); if (apres) { apres.cut = false; apres.d = 0.3; apres.ease = eInOutCubic; }
+    }
+    K.forEach((k, i) => {
+      k.from = i === 0 ? (k.to || { x: 0, y: 0, z: 1, r: 0 }) : evalK(K[i - 1], k.t);
+      if (k.recul) k.to = { x: k.from.x, y: k.from.y, z: k.from.z * k.recul, r: 0 };
+    });
     st.cams = K;
   }
   function evalK(k, t) {
@@ -778,12 +797,13 @@
       if (B.words[0].t0 > t) continue;
       if (Math.hypot(B.x - cam.x, B.y - cam.y) > view + B.r) continue;
       let dim = B.idx >= cur - 1 ? 1 : 0.72;
-      const nv = P.blocs_visibles ?? 2;
-      if (B.idx <= cur - nv && cur >= 0) { const tc = st.blocks[B.idx + nv] ? st.blocks[B.idx + nv].words[0].t0 : t; dim *= clamp(1 - (t - tc) / 0.3, 0, 1); if (dim <= 0.01) continue; }
+      const nv = P.blocs_visibles ?? 2, SV = P.survol, enSurvol = SV && t >= SV.t0 && t < SV.t1 + 0.15 && B.words[0].t0 < SV.t0;
+      if (enSurvol) dim = 0.8 * clamp((t - SV.t0) / 0.2, 0, 1) * clamp((SV.t1 + 0.15 - t) / 0.25, 0, 1);
+      else if (B.idx <= cur - nv && cur >= 0) { const tc = st.blocks[B.idx + nv] ? st.blocks[B.idx + nv].words[0].t0 : t; dim *= clamp(1 - (t - tc) / 0.3, 0, 1); if (dim <= 0.01) continue; }
       c.save(); c.translate(B.x, B.y); c.rotate(B.rot);
       for (const w of B.words) { // norme 6 : dès que la phrase suivante commence, les mots des phrases d'avant partent (fondu de 0,08 s qui finit pile au début de la phrase suivante)
         let f = 1;
-        if (P.anciens_mots !== 'garder' && !(P.mosaique && w.t0 >= P.mosaique.t0)) { const tn = st.phT0[w.phrase + 1]; if (tn !== undefined && t >= tn - 0.08) f = clamp((tn - t) / 0.08, 0, 1); }
+        if (!enSurvol && P.anciens_mots !== 'garder' && !(P.mosaique && w.t0 >= P.mosaique.t0)) { const tn = st.phT0[w.phrase + 1]; if (tn !== undefined && t >= tn - 0.08) f = clamp((tn - t) / 0.08, 0, 1); }
         if (f > 0.01) { drawWord(c, w, t, cam.z, dim * f); if (st.audit && t >= w.t0 && dim * f > 0.05) { const [wx, wy] = wordCenter(w), dx = (wx - cam.x) * cam.z, dy = (wy - cam.y) * cam.z, cr = Math.cos(cam.r), sr = Math.sin(cam.r); st.audit.mots.push({ i: w.i, ph: w.phrase, a: +(dim * f).toFixed(2), x: (OX + dx * cr - dy * sr) / W, y: (OY + dx * sr + dy * cr) / H, w: w.w * cam.z / W }); } }
       }
       c.restore();
@@ -820,7 +840,7 @@
       c.save(); c.globalAlpha = a * (im.alpha ?? 1); c.translate(x, y); c.rotate(rot); c.scale(s * (im.miroir ? -1 : 1), s * sy); c.drawImage(spr.cv, -spr.cx, -spr.cy); c.restore();
     }
   }
-  const COUCHE = { montage: 'avant', pixels: 'avant', plein: 'fond', damier: 'fond', pluie: 'avant', ligne: 'avant', titre: 'avant', glitchrgb: 'avant', aplat: 'fond', tache: 'fond', cercle: 'fond', tv: 'fond', tapis: 'fond', flammes: 'fond', fumee: 'fond', stries: 'fond', bulles: 'fond', neige: 'avant', etincelles: 'avant', braises: 'avant', herbe: 'avant', cible: 'avant' };
+  const COUCHE = { cri: 'avant', montage: 'avant', pixels: 'avant', plein: 'fond', damier: 'fond', pluie: 'avant', ligne: 'avant', titre: 'avant', glitchrgb: 'avant', aplat: 'fond', tache: 'fond', cercle: 'fond', tv: 'fond', tapis: 'fond', flammes: 'fond', fumee: 'fond', stries: 'fond', bulles: 'fond', neige: 'avant', etincelles: 'avant', braises: 'avant', herbe: 'avant', cible: 'avant' };
   function drawEffects(c, t, couche) {
     for (const e of P.effets || []) {
       if ((e.couche || COUCHE[e.type]) !== couche || e.t0 < 0 || t < e.t0 || t >= e.t1) continue;
@@ -866,6 +886,22 @@
           c.beginPath(); c.moveTo(W / 2 + i * cw * k0, y0); c.lineTo(W / 2 + (i + 1) * cw * k0, y0); c.lineTo(W / 2 + (i + 1) * cw * k1, y1); c.lineTo(W / 2 + i * cw * k1, y1); c.fill();
         }
       }
+    },
+    cri(c, e, t, dt, rest) { // cri / adlib seul à l'écran : logo/image + le cri en énorme, entrée sèche, sortie douce
+      const cx = W / 2, cy = (typeof OY !== 'undefined' ? OY : H / 2), inn = eOutExpo(clamp(dt / 0.09, 0, 1)), out = smooth(clamp(rest / 0.18, 0, 1)); // sortie en fondu pendant que la phrase suivante arrive (jamais d'écran vide)
+      c.globalAlpha = 0.82 * clamp(dt / 0.05, 0, 1) * out; c.fillStyle = e.fond || '#120a06'; c.fillRect(0, 0, W, H);
+      const sh = (1 - clamp(dt / 0.25, 0, 1)) * 10 * U, jx = noise1(t * 40) * sh, jy = noise1(t * 37 + 5) * sh;
+      const base = Math.min(W, H);
+      if (e.icone) { const spr = sprite(e.icone, e.style || 'blanc', 512); if (spr) {
+        const sc = base * (e.taille_icone || 0.42) / 512 * lerp(0.5, 1, inn);
+        c.save(); c.globalAlpha = out; c.translate(cx + jx, cy - base * 0.26 + jy); c.rotate((-12 + 8 * Math.sin(dt * 9)) * DEG); c.scale(sc, sc); c.drawImage(spr.cv, -spr.cx, -spr.cy); c.restore();
+      } }
+      const px = Math.round(base * (e.taille || 0.34)); c.font = F[e.police || 'main'](px);
+      const tw = c.measureText(e.texte).width, k = Math.min(1, W * 0.86 / tw) * lerp(1.7, 1, inn) * (1 + 0.03 * Math.sin(dt * 25));
+      c.save(); c.globalAlpha = out; c.translate(cx + jx, cy + base * 0.2 + jy); c.rotate(-6 * DEG); c.scale(k, k);
+      c.fillStyle = '#ffffff'; c.shadowColor = e.lueur || 'rgba(208,130,79,0.95)'; c.shadowBlur = 40 * U; c.fillText(e.texte, -tw / 2, px * 0.35);
+      c.shadowBlur = 0; c.lineWidth = 3 * U; c.strokeStyle = 'rgba(20,10,5,0.9)'; c.strokeText(e.texte, -tw / 2, px * 0.35); c.restore();
+      if (dt < 0.05) { c.globalAlpha = (1 - dt / 0.05) * 0.7; c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); }
     },
     montage(c, e, t, dt, rest) { // montage rapide : un logo/image plein écran qui claque à chaque temps (trou instrumental)
       const T = e.coups; let k = -1; for (let i = 0; i < T.length; i++) if (t >= T[i]) k = i; if (k < 0) return;
@@ -1179,6 +1215,7 @@
     const a = camAt(t), b = camAt(t - 0.22 / P.fps), dx = a.x - b.x, dy = a.y - b.y, c = Math.cos(b.r), s = Math.sin(b.r);
     return [-(dx * c - dy * s) * b.z, -(dx * s + dy * c) * b.z];
   }
+  window.cameras = (a, b) => st.cams.filter(k => k.t >= a && k.t <= b).map(k => ({ t: k.t, d: k.d, cut: !!k.cut, to: k.to && { x: Math.round(k.to.x), y: Math.round(k.to.y), z: +k.to.z.toFixed(4) } })); // pour vérifier le trajet caméra
   window.audit = function (t) { // pour vérifier : mots et logos/images visibles au temps t
     st.audit = { mots: [] }; drawScene(ctx, t); const r = st.audit; st.audit = null;
     const iw = lastIdx(st.mots, t, 't0'); r.ph = iw >= 0 ? st.mots[iw].phrase : -1;

@@ -58,12 +58,14 @@ const image = (page, t, q) => page.evaluate(([t, q]) => { window.renderFrame(t);
 fs.mkdirSync(path.join(RACINE, 'out'), { recursive: true });
 const t0 = Date.now();
 
+if (args.includes('--cameras')) { const [a, b] = args[args.indexOf('--cameras') + 1].split(',').map(Number); const { navigateur, page } = await ouvrir(); console.log(JSON.stringify(await page.evaluate(([a, b]) => window.cameras(a, b), [a, b]), null, 0)); await navigateur.close(); serveur.close(); process.exit(0); }
 if (args.includes('--audit')) { // vérification : rien ne doit rester à l'écran quand la phrase suivante commence
   const { navigateur, page } = await ouvrir();
   const pas = 0.1, mosT0 = projet.mosaique ? projet.mosaique.t0 : Infinity, pb = [];
   for (let t = 0; t <= projet.duree; t = Math.round((t + pas) * 1000) / 1000) {
     const r = await page.evaluate(t => window.audit(t), t);
     if (r.ph < 0 || t >= mosT0) continue;
+    if (projet.survol && t >= projet.survol.t0 && t < projet.survol.t1 + 0.15) continue; // survol voulu des mots déjà chantés
     const vus = r.mots.filter(m => m.x > -0.02 && m.x < 1.02 && m.y > -0.02 && m.y < 1.02);
     const vieux = vus.filter(m => m.ph < r.ph), futurs = vus.filter(m => m.ph > r.ph);
     if (vieux.length) pb.push(`${t.toFixed(1)} s : ${vieux.length} mot(s) de la phrase ${vieux[0].ph} encore visibles (phrase en cours ${r.ph})`);

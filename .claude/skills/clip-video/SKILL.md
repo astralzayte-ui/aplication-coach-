@@ -154,6 +154,12 @@ Chaque erreur est écrite telle que je l'ai faite, puis la correction qui devien
 7. **J'ai laissé un trou sans mouvement.** Sur « Don't step », de 47,5 s à 50,5 s la voix s'arrête (prod seule) et l'image restait figée sur la dernière phrase.
    → Règle : **chaque passage sans voix de plus de 1 s doit bouger.** Repérer les trous sur la voix isolée (niveau sous −40 dB), puis par défaut y mettre un **montage rapide** : effet `{"type": "montage", "t0", "t1", "coups": [temps du beat…], "images": [{"icone", "style"}…]}`, un logo/image plein écran qui claque à chaque temps avec un flash (reprendre les logos/images du clip). Attention : dans `images` et `effets`, la clé `temps` est réservée à `[début, fin]`.
 
+   Autre choix (préféré par l'utilisateur sur « Don't step ») : le **survol** `"survol": {"t0", "t1", "coups": [temps du beat…]}` : la caméra recule, saute de groupe de mots en groupe de mots déjà chantés (sauts rapides de 0,18 s avec flou, puis elle plane au-dessus), et finit par plonger dans les initiales géantes juste avant la reprise de la voix. Les mots déjà chantés réapparaissent seulement pendant le survol.
+8. **J'ai posé le mot suivant sur le cri, puis laissé un écran vide.** Au « Bleh », le mot de la phrase suivante arrivait sur la tête qui tire la langue ; ensuite il y avait une image vide entre le cri et la phrase suivante.
+   → Règle : un cri qui se détache (Bleh, Beh, Skrrt…) est **seul à l'écran** : effet `{"type": "cri", "t0", "t1", "texte": "BEH", "icone": …}` (le cri en énorme + son logo/image, entrée sèche). La phrase suivante démarre juste après (`temps_mots`), et la sortie du cri se fait en fondu **pendant** que la phrase suivante arrive. **Jamais d'image vide entre deux phrases.**
+9. **On voyait les « Han » avant de les entendre.** Ils étaient répartis à intervalles réguliers sur toute la fin au lieu d'être calés sur leur vrai début, et la mosaïque des initiales était remplie avec tous les mots, y compris ceux pas encore chantés.
+   → Règle : chaque mot répété (Han, Yeah, Skrrt…) est calé sur **son** début mesuré sur la voix isolée, jamais réparti au hasard (pas de `calage` sur une longue fenêtre). La mosaïque ne se remplit qu'avec les mots déjà chantés (corrigé dans le moteur).
+
 ## Chansons en arabe / darija (ou mélange de langues) : sous-titres mixtes
 
 Méthode validée sur « Mghayer » (ElGrande Toto). L'utilisateur envoie 2 versions des paroles : (1) la partie voulue en
