@@ -506,6 +506,7 @@
         if (ph.some(x => x.voix)) { // dialogue entre deux rappeurs : une couleur par voix, partout dans la phrase
           if (w.voix === 'B') { w.act = 'voixB'; w.arch = 'gris'; } else { w.act = 'rouge'; w.arch = 'rougeSombre'; }
         }
+        if (P.survol && w.t0 >= P.survol.t1) w.anim = 'ecrase'; // après le survol : le mot claque pile quand on l'entend
         w.camTurn = w.lrot && rnd() < 0.5;
         // lettre remplacée par une icône (FAUC◉N) ou lettre d'accent d'une autre couleur
         ctx.font = F[w.font](w.px);
@@ -520,6 +521,8 @@
     }
     for (const c of new Set(st.blocks.map(b => b.cluster))) if (c.mos) fillMosaic(c, rnd, pool);
     st.mosCluster = st.blocks.map(b => b.cluster).find(c => c.mos) || null;
+    const nmD = x => String(x).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, '');
+    for (const d of P.danseurs || []) { const m = mots.find(w => w.t0 >= (d.apres || 0) && nmD(w.txt) === nmD(d.sur)); if (m) m.danse = d; }
     rythmeVariable();
     buildCamera();
     if (P.placement_auto !== false) placeImages();
@@ -619,7 +622,7 @@
       K.push({ t: tl, d: 0.1, to: { x: mo.cx, y: mo.cy, z: zf, r: 0 }, whip: true, plonge: true }); // saut sur le « L2B » géant vu de loin
       K.push({ t: tl + 0.1, d: SV.t1 - tl - 0.1, to: { x: mo.cx, y: mo.cy, z: zf * 2.4, r: 0 }, ease: t => t * t * t, plonge: true }); // puis on plonge dedans
       K.sort((a, b) => a.t - b.t);
-      const apres = K.find(k => k.t >= SV.t1 - 0.1 && !k.plonge); if (apres) { apres.cut = false; apres.d = 0.3; apres.ease = eInOutCubic; }
+      const apres = K.find(k => k.t >= SV.t1 - 0.1 && !k.plonge); if (apres) { apres.cut = false; apres.d = 0.14; apres.ease = eInOutCubic; }
     }
     K.forEach((k, i) => {
       k.from = i === 0 ? (k.to || { x: 0, y: 0, z: 1, r: 0 }) : evalK(K[i - 1], k.t);
@@ -741,6 +744,25 @@
         c.shadowBlur = 0; c.lineWidth = 1.1 * lw; c.strokeStyle = '#ffb3b3'; T(c, w, 's'); break;
     }
   }
+  function danseur(c, w, t, a) { // petit bonhomme qui danse (pas afro : genoux pliés, rebond, bras qui alternent) debout sur le mot
+    const H0 = w.h * 1.25, u = t - w.t0, ph = u / (P.temps_beat || 0.47) * Math.PI, st = w.danse.style || 0;
+    const pop = eOutExpo(clamp(u / 0.15, 0, 1)), b = -Math.abs(Math.sin(ph)) * 0.07 * H0, lean = 0.07 * H0 * Math.sin(ph * 0.5 + st);
+    c.save(); c.translate(w.w * (w.danse.x ?? 0.5), -w.h * 1.0); c.scale(pop, pop);
+    c.globalAlpha = a; c.strokeStyle = w.danse.couleur || '#f4ead8'; c.fillStyle = c.strokeStyle; c.lineWidth = 0.075 * H0; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = 6 * U;
+    const hip = [lean * 0.3, -0.48 * H0 + b], neck = [lean, -0.8 * H0 + b];
+    const liftL = Math.max(0, Math.sin(ph)) * 0.13 * H0, liftR = Math.max(0, -Math.sin(ph)) * 0.13 * H0;
+    const seg = (...p) => { c.beginPath(); c.moveTo(...p[0]); for (const q of p.slice(1)) c.lineTo(...q); c.stroke(); };
+    seg(hip, [-0.13 * H0, -0.25 * H0 - liftL + b * 0.5], [-0.17 * H0, -liftL * 0.6]); // jambe gauche
+    seg(hip, [0.13 * H0, -0.25 * H0 - liftR + b * 0.5], [0.17 * H0, -liftR * 0.6]); // jambe droite
+    seg(hip, neck);
+    const s1 = Math.sin(ph + st), s2 = Math.sin(ph + st + Math.PI);
+    const arm = (sg, s) => st % 2 ? seg(neck, [neck[0] + sg * 0.17 * H0, neck[1] + 0.12 * H0 - s * 0.1 * H0], [neck[0] + sg * 0.25 * H0, neck[1] - 0.05 * H0 - s * 0.22 * H0])
+      : seg(neck, [neck[0] + sg * 0.2 * H0, neck[1] + 0.05 * H0], [neck[0] + sg * (0.2 + 0.08 * s) * H0, neck[1] - 0.18 * H0 * (0.5 + 0.5 * s)]);
+    arm(-1, s1); arm(1, s2);
+    c.beginPath(); c.arc(neck[0] + lean * 0.3, neck[1] - 0.12 * H0, 0.1 * H0, 0, TAU); c.fill();
+    c.restore();
+  }
   const AD = { pop: 0.13, ecrase: 0.13, glisse: 0.13, vol: 0.22, chute: 0.16, grandit: 0.12 };
   function drawWord(c, w, t, z, dim) {
     const dt = t - w.t0; if (dt < 0) return;
@@ -773,6 +795,7 @@
       if (q < 1) drawActive(c, w, a * (1 - q), lw);
       drawArch(c, w, a * q * dim, lw);
     }
+    if (w.danse && a > 0.05) danseur(c, w, t, a);
     if (w.ico) { // icône à la place d'une lettre
       const spr = sprite(w.ico.name, q < 0.5 ? 'blanc' : 'gris', 256); if (spr) {
         const k = w.h * 1.25 / 256, cx = (w.ico.x0 + w.ico.x1) / 2 + w.px * 0.03;
@@ -840,7 +863,7 @@
       c.save(); c.globalAlpha = a * (im.alpha ?? 1); c.translate(x, y); c.rotate(rot); c.scale(s * (im.miroir ? -1 : 1), s * sy); c.drawImage(spr.cv, -spr.cx, -spr.cy); c.restore();
     }
   }
-  const COUCHE = { cri: 'avant', montage: 'avant', pixels: 'avant', plein: 'fond', damier: 'fond', pluie: 'avant', ligne: 'avant', titre: 'avant', glitchrgb: 'avant', aplat: 'fond', tache: 'fond', cercle: 'fond', tv: 'fond', tapis: 'fond', flammes: 'fond', fumee: 'fond', stries: 'fond', bulles: 'fond', neige: 'avant', etincelles: 'avant', braises: 'avant', herbe: 'avant', cible: 'avant' };
+  const COUCHE = { trinque: 'fond', cibleMouv: 'fond', cri: 'avant', montage: 'avant', pixels: 'avant', plein: 'fond', damier: 'fond', pluie: 'avant', ligne: 'avant', titre: 'avant', glitchrgb: 'avant', aplat: 'fond', tache: 'fond', cercle: 'fond', tv: 'fond', tapis: 'fond', flammes: 'fond', fumee: 'fond', stries: 'fond', bulles: 'fond', neige: 'avant', etincelles: 'avant', braises: 'avant', herbe: 'avant', cible: 'avant' };
   function drawEffects(c, t, couche) {
     for (const e of P.effets || []) {
       if ((e.couche || COUCHE[e.type]) !== couche || e.t0 < 0 || t < e.t0 || t >= e.t1) continue;
@@ -886,6 +909,52 @@
           c.beginPath(); c.moveTo(W / 2 + i * cw * k0, y0); c.lineTo(W / 2 + (i + 1) * cw * k0, y0); c.lineTo(W / 2 + (i + 1) * cw * k1, y1); c.lineTo(W / 2 + i * cw * k1, y1); c.fill();
         }
       }
+    },
+    trinque(c, e, t, dt, rest) { // deux flûtes de champagne qui se tapent, le champagne gicle au choc
+      const a = clamp(dt / 0.12, 0, 1) * clamp(rest / 0.15, 0, 1), h = Math.min(W, H) * (e.taille || 0.42), cx = W * (e.x ?? 0.5), by = H * (e.y ?? 0.78);
+      const th = 18 * DEG, rim = 0.13 * h * Math.cos(th) + h * Math.sin(th) * 0.92, tc = e.choc, d0 = W * 0.42;
+      let gap; if (t < tc) gap = lerp(d0, 0, Math.pow(clamp((t - e.t0) / (tc - e.t0), 0, 1), 2.2)); else { const u = t - tc; gap = 0.06 * h * Math.sin(Math.min(u * 9, Math.PI)) * Math.exp(-u * 2.5); }
+      const choc = t >= tc ? t - tc : -1, slosh = choc >= 0 ? Math.sin(choc * 22) * Math.exp(-choc * 5) * 0.05 * h : 0, shake = choc >= 0 ? Math.exp(-choc * 14) * 7 * U : 0;
+      c.globalAlpha = a;
+      const flute = (sgn) => {
+        c.save(); c.translate(cx + sgn * (rim + gap) + noise1(t * 50 + sgn) * shake, by); c.rotate(-sgn * th);
+        const bowl = () => { c.beginPath(); c.moveTo(0, -0.42 * h); c.quadraticCurveTo(-0.16 * h, -0.56 * h, -0.13 * h, -h); c.lineTo(0.13 * h, -h); c.quadraticCurveTo(0.16 * h, -0.56 * h, 0, -0.42 * h); c.closePath(); };
+        bowl(); c.fillStyle = 'rgba(255,255,255,0.07)'; c.fill();
+        c.save(); bowl(); c.clip(); const lv = -0.82 * h + sgn * slosh;
+        const g = c.createLinearGradient(0, lv, 0, -0.42 * h); g.addColorStop(0, '#fff1c4'); g.addColorStop(1, '#ecc06a');
+        c.fillStyle = g; c.beginPath(); c.moveTo(-0.3 * h, lv - sgn * slosh); c.lineTo(0.3 * h, lv + sgn * slosh); c.lineTo(0.3 * h, -0.4 * h); c.lineTo(-0.3 * h, -0.4 * h); c.fill();
+        c.fillStyle = 'rgba(255,255,255,0.85)'; for (let i = 0; i < 7; i++) { const yy = -0.45 * h - ((dt * 0.5 * h + h1(i + sgn * 9) * h) % (0.33 * h)); c.beginPath(); c.arc((h1(i * 3 + sgn) - 0.5) * 0.12 * h, yy, (1.5 + h1(i) * 2) * U, 0, TAU); c.fill(); }
+        c.restore();
+        c.lineWidth = 0.018 * h; c.strokeStyle = '#f4ead8'; c.shadowColor = 'rgba(255,240,210,0.7)'; c.shadowBlur = 14 * U; bowl(); c.stroke();
+        c.beginPath(); c.moveTo(0, -0.42 * h); c.lineTo(0, 0); c.stroke(); c.beginPath(); c.ellipse(0, 0, 0.17 * h, 0.03 * h, 0, 0, TAU); c.stroke();
+        c.restore();
+      };
+      flute(-1); flute(1);
+      if (choc >= 0) {
+        const py = by - h * Math.cos(th) * 0.98;
+        if (choc < 0.14) { c.save(); c.globalAlpha = a * (1 - choc / 0.14); c.strokeStyle = '#fff'; c.lineWidth = 4 * U; c.translate(cx, py); for (let k = 0; k < 10; k++) { c.rotate(TAU / 10); c.beginPath(); c.moveTo(0.05 * h, 0); c.lineTo(0.05 * h + 0.16 * h * (0.6 + h1(k) * 0.4), 0); c.stroke(); } c.restore(); }
+        for (let i = 0; i < 56; i++) { // gouttes de champagne qui sortent des verres
+          const ang = -Math.PI / 2 + (h1(i * 7) - 0.5) * 2.2, v = h * (1.2 + h1(i * 5) * 1.6), g = h * 5.5;
+          const x = cx + Math.cos(ang) * v * choc, y = py + Math.sin(ang) * v * choc + 0.5 * g * choc * choc;
+          c.globalAlpha = a * clamp(1.15 - choc / 1.0, 0, 1); c.fillStyle = i % 3 ? '#f2c46a' : '#fff6d8'; c.shadowColor = 'rgba(255,220,140,0.8)'; c.shadowBlur = 8 * U;
+          c.beginPath(); c.arc(x, y, (5 + h1(i * 11) * 10) * U, 0, TAU); c.fill();
+        }
+      }
+    },
+    cibleMouv(c, e, t, dt, rest) { // cible qui bouge, viseur qui tremble à côté (imprécis), impact raté
+      const a = clamp(dt / 0.12, 0, 1) * clamp(rest / 0.15, 0, 1), r = Math.min(W, H) * (e.r || 0.2);
+      const cx = W * (e.x ?? 0.5) + Math.sin(dt * 2.6) * W * 0.16, cy = H * (e.y ?? 0.72) + Math.sin(dt * 4.1 + 1) * H * 0.025;
+      c.globalAlpha = a; c.save(); c.translate(cx, cy); c.rotate(Math.sin(dt * 1.7) * 0.25);
+      const cols = ['#d0824f', '#f4ead8', '#d0824f', '#f4ead8', '#d0824f'];
+      for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(0, 0, r * (1 - k * 0.19), 0, TAU); c.fillStyle = cols[k]; c.fill(); }
+      c.restore();
+      const mx = cx + noise1(t * 3) * r * 1.1 + r * 0.55, my = cy + noise1(t * 3 + 7) * r * 0.9 - r * 0.35; // viseur à côté de la plaque
+      c.strokeStyle = '#ffffff'; c.lineWidth = 4 * U; c.shadowColor = 'rgba(255,255,255,0.8)'; c.shadowBlur = 10 * U;
+      c.beginPath(); c.arc(mx, my, r * 0.28, 0, TAU); c.stroke();
+      for (let k = 0; k < 4; k++) { const an = k * Math.PI / 2; c.beginPath(); c.moveTo(mx + Math.cos(an) * r * 0.16, my + Math.sin(an) * r * 0.16); c.lineTo(mx + Math.cos(an) * r * 0.42, my + Math.sin(an) * r * 0.42); c.stroke(); }
+      if (e.impact && t >= e.impact) { const u = t - e.impact, ix = cx + r * 1.15, iy = cy - r * 0.55; // tir raté, à côté
+        c.globalAlpha = a * clamp(1 - u / 0.5, 0, 1); c.fillStyle = '#fff'; c.beginPath(); c.arc(ix, iy, r * 0.12 * (1 + u * 3), 0, TAU); c.fill();
+        c.globalAlpha = a; c.fillStyle = '#140c08'; c.beginPath(); c.arc(ix, iy, r * 0.05, 0, TAU); c.fill(); }
     },
     cri(c, e, t, dt, rest) { // cri / adlib seul à l'écran : logo/image + le cri en énorme, entrée sèche, sortie douce
       const cx = W / 2, cy = (typeof OY !== 'undefined' ? OY : H / 2), inn = eOutExpo(clamp(dt / 0.09, 0, 1)), out = smooth(clamp(rest / 0.18, 0, 1)); // sortie en fondu pendant que la phrase suivante arrive (jamais d'écran vide)

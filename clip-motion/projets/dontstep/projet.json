@@ -200,19 +200,6 @@
    "rot": 8
   },
   {
-   "sur": "whine",
-   "apres": 20.21,
-   "icone": "danse",
-   "style": "blanc",
-   "anim": "glisse-b",
-   "taille": 0.6,
-   "x": 0.3,
-   "y": 0.26,
-   "decal": -0.06,
-   "duree": 1.0,
-   "rot": -8
-  },
-  {
    "sur": "s'pète",
    "apres": 22.59,
    "icone": "petard",
@@ -303,19 +290,6 @@
    "decal": -0.06,
    "duree": 1.2,
    "rot": -8
-  },
-  {
-   "sur": "imprécis",
-   "apres": 31.62,
-   "icone": "croix",
-   "style": "rouge",
-   "anim": "ecrase",
-   "taille": 0.5,
-   "x": 0.66,
-   "y": 0.68,
-   "decal": -0.06,
-   "duree": 1.0,
-   "rot": 8
   },
   {
    "sur": "Don't",
@@ -537,6 +511,28 @@
    "texte": "BEH",
    "icone": "langue_tiree",
    "style": "blanc"
+  },
+  {
+   "type": "trinque",
+   "sur": "whine",
+   "apres": 20.0,
+   "decal": -0.1,
+   "duree": 2.3,
+   "choc": 21.62,
+   "x": 0.5,
+   "y": 0.8,
+   "taille": 0.44
+  },
+  {
+   "type": "cibleMouv",
+   "sur": "never",
+   "apres": 29.5,
+   "decal": -0.05,
+   "duree": 1.9,
+   "impact": 31.2,
+   "x": 0.5,
+   "y": 0.7,
+   "r": 0.17
   }
  ],
  "hook": {
@@ -653,21 +649,39 @@
    "0": 5.38
   },
   "23": [
-   50.62,
-   53.35,
-   54.25
+   53.36,
+   53.78,
+   54.26
   ]
  },
  "survol": {
   "t0": 47.55,
-  "t1": 50.55,
+  "t1": 53.3,
   "coups": [
    47.74,
-   48.2,
    48.67,
-   49.13,
    49.6,
-   50.09
+   50.55,
+   51.52,
+   52.45
   ]
- }
+ },
+ "danseurs": [
+  {
+   "sur": "don't",
+   "apres": 39.2,
+   "style": 0
+  },
+  {
+   "sur": "don't",
+   "apres": 41.05,
+   "style": 1
+  },
+  {
+   "sur": "step",
+   "apres": 45.95,
+   "style": 0
+  }
+ ],
+ "temps_beat": 0.47
 }

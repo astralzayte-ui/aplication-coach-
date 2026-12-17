@@ -160,6 +160,9 @@ Chaque erreur est écrite telle que je l'ai faite, puis la correction qui devien
 9. **On voyait les « Han » avant de les entendre.** Ils étaient répartis à intervalles réguliers sur toute la fin au lieu d'être calés sur leur vrai début, et la mosaïque des initiales était remplie avec tous les mots, y compris ceux pas encore chantés.
    → Règle : chaque mot répété (Han, Yeah, Skrrt…) est calé sur **son** début mesuré sur la voix isolée, jamais réparti au hasard (pas de `calage` sur une longue fenêtre). La mosaïque ne se remplit qu'avec les mots déjà chantés (corrigé dans le moteur).
 
+   Suite (même erreur refaite une 2e fois) : j'avais calé le 1er « Han » sur un bloc de voix qui n'était pas un « Han ». → **Compter les attaques** sur la voix isolée : il faut autant d'attaques nettes que de mots ; un bloc de voix qui ne correspond à aucun mot des paroles reste sans sous-titre (on le couvre avec le survol). Après le survol, les mots claquent (`ecrase`) pile sur leur début.
+10. **Effets « illustration » disponibles** (demandés par l'utilisateur, à réutiliser quand le sens s'y prête, sans les répéter d'un clip à l'autre) : `trinque` (deux flûtes de champagne qui se tapent au temps `choc`, le champagne gicle), `cibleMouv` (cible qui bouge, viseur à côté, tir raté au temps `impact`), `danseurs` (petit bonhomme qui danse, debout sur un mot : `[{"sur", "apres", "style"}]`, 2-3 par clip, pas plus), `cri`, `pixels`, `montage`, `survol`.
+
 ## Chansons en arabe / darija (ou mélange de langues) : sous-titres mixtes
 
 Méthode validée sur « Mghayer » (ElGrande Toto). L'utilisateur envoie 2 versions des paroles : (1) la partie voulue en
