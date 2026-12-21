@@ -606,3 +606,5 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
   8. 18 photos < 500×500 px à refaire avant le 31/01/2027.
   9. Médiateur de la consommation.
   10. Couper la promo Google BIENVENUE10 vers 25 utilisations.
+- **21/12 : fiche « Ensemble polaire capuche » améliorée et en ligne** (inspirée de Domelyah, le concurrent qui a le plus de pubs actives, sans copier ses fausses urgences ni son faux prix barré) : 4 bénéfices sous le titre (champ custom.benefices), pastille « Livraison offerte dès 2 articles » sur toutes les fiches, ligne « Paiement sécurisé », tiroir « Questions fréquentes » (champ custom.faq). Titre et description inchangés (Google les lit). Reste : guide des tailles avec les vraies mesures TeemDrop (champ custom.guide_tailles, tableau HTML).
+- **21/12 : 15 ensembles TeemDrop trouvés** (scratchpad catalogue/ensembles). 4 variantes proposées : n°3 SU00082554, n°5 SUWOCSA00478, n°2 SUWOCSA00127, n°8 SUWOCSA00415.
