@@ -13,7 +13,7 @@ for l in open(src):
     for i,v in enumerate(p['variants']):
         o={x['optionName']:x['name'] for x in v['optionValues']}
         r=dict.fromkeys(H,'')
-        r.update({'Handle':h,'Option1 Value':o['Couleur'],'Option2 Value':o['Taille'],'Variant SKU':v['sku'],'Variant Grams':'800','Variant Inventory Policy':'continue','Variant Fulfillment Service':'manual','Variant Price':v['price'],'Variant Requires Shipping':'TRUE','Variant Taxable':'TRUE'})
+        r.update({'Handle':h,'Option1 Value':o['Couleur'],'Option2 Value':o['Taille'],'Variant SKU':v['sku'],'Variant Grams':str(p.get('grams',800)),'Variant Inventory Policy':'continue','Variant Fulfillment Service':'manual','Variant Price':v['price'],'Variant Requires Shipping':'TRUE','Variant Taxable':'TRUE'})
         if i==0:
             r.update({'Title':p['title'],'Body (HTML)':p['descriptionHtml'],'Vendor':p['vendor'],'Type':p['productType'],'Tags':', '.join(p['tags']),'Published':'FALSE','Option1 Name':'Couleur','Option2 Name':'Taille','Gift Card':'FALSE','Google Shopping / Gender':'Female','Google Shopping / Age Group':'Adult','Google Shopping / Condition':'New','Status':'draft'})
         rows.append(r)
