@@ -47,6 +47,7 @@
    Do instead: le mettre via Metricool (isAiGenerated / isAigc) à chaque post.
 
 ## User Directives
+- **[2026-12-21] On refait TOUTES les pubs (11 : pubs 1-7 et 9-12), une par une, quand Julien dit « envoie-moi une vidéo ».** Do instead : ordre pub 1, 2, 3… ; voix + sous-titres, JAMAIS de prix (ni voix, ni texte), PAS de musique ; phrase de fin validée par Julien ; consulter Julien AVANT de mettre en place ; livrer : vidéo + bio Insta/TikTok avec hashtags + titre et artiste d'une musique officielle TikTok tendance.
 - **[2026-12-18] Pubs : plus de musique dans la vidéo.** Julien met la musique à la main dans TikTok/Insta (son tendance). Do instead : livrer la vidéo avec voix + sous-titres SANS musique, et donner (1) le TITRE de la musique tendance conseillée (+ artiste), (2) la description + hashtags. NE PLUS donner de texte alternatif.
 0. **[2026-12-08] Il sort d'un bac commerce, zéro informatique.** Do instead : aucun mot technique (cloud, serveur, fichier .wav, installer, connecter, moteur, Remote Control…). Dire « chez moi / sur ton PC », « un audio de ta voix ». Phrases de 5-10 mots, 3 lignes max.
 1. **[2026-12-06] Réponses courtes, français simple ; « oui ou non » = un mot — mais un « non » qui bloque un projet prend sa raison.**
