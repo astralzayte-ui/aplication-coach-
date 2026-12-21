@@ -595,3 +595,14 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
 - **17/12 : pub Google.** Relancée à 11h (send_later). Pull duveteux (« limité » : taille manquante, et la fiche n'est pas modifiable par l'API car les variantes n'ont pas de SKU) remplacé par le pull rayé col châle (5 couleurs, taille M, ELIGIBLE). 53 marques bloquées en mots-clés négatifs (Mango, Zara, Lisa Angel, H&M, Shein déjà, etc.). Remarque : beaucoup de produits n'ont pas de SKU → Shopify refuse productUpdate ; demander à TeemDrop avant d'en ajouter.
 - **18/12 : 🎉 1re vraie commande #1002** — ensemble polaire capuche gris clair S, 47,89 € payés (dont 8,99 € livraison), Morangis (91). Source : Google Shopping **gratuit** (sag_organic), pas la pub payante. Payée chez TeemDrop : 22,53 $ (32,53 $ − bon de bienvenue 10 $), livraison YUN-Fast-EconoLink. Adresse de facturation TeemDrop = Onyx Street Wear LLC (Sheridan WY).
 - **18/12 : budget pub passé de 10 € à 5 €/jour.** Google peut dépenser jusqu'à 2× le budget journalier un jour donné (17/12 : 20 € pour 49 clics avec 10 €/jour). À 5 €/jour, jamais plus de 10 € par jour. Déjà dépensé 31,32 € sur 70 € (reste 38,68 €).
+- **21/12 : Julien a dit STOP à toutes les tâches en cours.** Quand il dit « fini », lui ressortir cette liste (court) :
+  1. Audit « 1000 clientes » : arrêté (limite Claude atteinte), à relancer.
+  2. Photos des produits TeemDrop : arrêté en cours, à relancer.
+  3. Sécurité (fait, 🟢) — reste à faire : fermer/rediriger l'ancienne boutique onyx-boutique.pages.dev (paiement Stripe encore actif) + couper sa clé Stripe ; double connexion Shopify/Cloudflare/Gmail ; DNSSEC Cloudflare ; « Authentifier le domaine » e-mail Shopify. Outil Cloudflare = github.com/cloudflare/security-audit-skill (audit de code, payant en IA, pas pour un site Shopify) ; gratuit pour un site : radar.cloudflare.com/scan.
+  4. Bilan hebdo des pubs du lundi 21/12 : pas lancé (Apify ≤ 0,50 $).
+  5. Choisir 10 vidéos dans les 50 pour « la machine » + finir le skill (brouillon : marque/brouillons/skill-pub-machine.md).
+  6. Demander à TeemDrop si on peut ajouter des SKU (pour compléter catégorie/taille Google).
+  7. Suivre l'envoi de la commande #1002.
+  8. 18 photos < 500×500 px à refaire avant le 31/01/2027.
+  9. Médiateur de la consommation.
+  10. Couper la promo Google BIENVENUE10 vers 25 utilisations.
