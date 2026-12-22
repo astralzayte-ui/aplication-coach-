@@ -131,3 +131,14 @@
 - Pub 1 v2 : ensemble sweat capuche + pantalon. Voix de la sœur, pas de prix, pas de musique, fin « Fonce sur le site, lien en bio ». Musique à mettre dans TikTok : Housewife – Tate McRae.
 - Pub 2 v2 : grand cabas suédine. Idem. « pour toute ta journée » → « pour ta journée entière » (la voix bégayait). Musique : Rockin' Around The Christmas Tree – Brenda Lee.
 - Jour 2 (22/12) : Pub 3 v2 robe satinée jaune · Pub 4 v2 pull long grosse maille. Voix d'avant gardée, fin remplacée par « Fonce sur le site, lien en bio » (même voix de la sœur, raccord). Musique Epidemic GARDÉE dans la vidéo (compte TikTok pro = pas de musiques à droits). 0 crédit.
+
+## Copies de vidéos virales (22/12) — format copié, voix/musique/produit/mannequin changés
+Trouvées par Apify (TikTok, tri « plus aimées »), 8 vidéos les plus vues adaptées à nos produits. 168 crédits Higgs.
+- Copie 1 · ensemble pull torsadé + jupe courte · format « je m'habille » (charlize_perezz, 28,3 M vues) · musique Epidemic « Beat, Funky, Intro, Logo 01 »
+- Copie 2 · robe longue velours épaules dénudées · déballage + voix (ixlucyxii, 18 M) · voix de la sœur + piano doux
+- Copie 3 · écharpe effet mohair · superposition hôtel « PARIS OOTD » (iwantcandy77, 15,4 M) · musique orchestrale harpe (l'original : Valse des fleurs)
+- Copie 4 · ensemble maille pull + pantalon large · « OOTD » devant l'armoire (lisa.rdna, 12,4 M) · piano + cordes
+- Copie 5 · mini-robe résille · transition main sur l'objectif (oaklee.vansweden, 10,6 M) · beat sombre 90 BPM
+- Copie 6 · ensemble polaire col zippé · « inspo tenue d'hiver » pile de vêtements (luvvblancaa, 9,9 M) · grelots de Noël · coupée à 6,6 s (le visage changeait)
+- Copie 7 · robe longue dos nu · transition pyjama → robe (lele.favi, 9,4 M) · percussions 148 BPM
+- Copie 8 · ensemble pull à volants + jupe longue · « je veux un essayage » (hyn_x, 5,7 M) · synthé doux
