@@ -130,3 +130,4 @@
 ## Refaites sans prix (22/12) — jour 1
 - Pub 1 v2 : ensemble sweat capuche + pantalon. Voix de la sœur, pas de prix, pas de musique, fin « Fonce sur le site, lien en bio ». Musique à mettre dans TikTok : Housewife – Tate McRae.
 - Pub 2 v2 : grand cabas suédine. Idem. « pour toute ta journée » → « pour ta journée entière » (la voix bégayait). Musique : Rockin' Around The Christmas Tree – Brenda Lee.
+- Jour 2 (22/12) : Pub 3 v2 robe satinée jaune · Pub 4 v2 pull long grosse maille. Voix d'avant gardée, fin remplacée par « Fonce sur le site, lien en bio » (même voix de la sœur, raccord). Musique Epidemic GARDÉE dans la vidéo (compte TikTok pro = pas de musiques à droits). 0 crédit.
