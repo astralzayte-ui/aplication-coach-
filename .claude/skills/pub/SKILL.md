@@ -15,6 +15,14 @@ description: Rappelle le coût (1 144 MAD pour 40 jours) et exige le tableau de 
 mots, mais **aucune vidéo gagnante regardée**. La forme était devinée.
 C'est le trou que ce skill bouche.
 
+## 🔴 DÉCIDÉ LE 22/12 (Ambre Noire) — remplace tout ce qui dit autre chose plus bas
+
+**100 % des vidéos = copies du FORMAT d'une vidéo qui a déjà marché (+1 million de vues).**
+On garde le même format : cadrage, rythme, ordre des plans, durée, place du texte.
+On change : la voix (celle de sa sœur), la musique, le produit (le nôtre), la mannequin (la nôtre).
+❌ Plus de « nos idées », plus de 80/20 copiées/idées, plus de style inventé.
+Pas de vidéo 1M+ choisie par Julien = pas de génération.
+
 ## Comment tu te comportes
 
 - Court, couleurs (🟢 🟠 🔴 ✅ ❌), zéro jargon — comme partout
