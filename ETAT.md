@@ -659,3 +659,4 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
 - **24/12 : paiement** : téléphone de livraison **Obligatoire** (Claude Chrome). Case e-mail déjà sur « Aucune sélection ».
 - **24/12 : EN LIGNE : nom du produit dans la barre d'achat du bas (téléphone)**, au-dessus du prix. Vérifié sur le vrai site.
 - **24/12 : copies 4 et 5 envoyées à Julien.** Prochaine fois : 6 + 7.
+- **24/12 : ancien site onyx-boutique.pages.dev : paiement COUPÉ.** Les 2 clés restreintes Stripe (« boutique. » et « claude-webhooks ») ont expiré (Claude Chrome). Test : l'ancien site répond « api_key_expired », il ne peut plus encaisser. Projet Cloudflare gardé (ses domaines ambrenoireparis.com y sont « Inactif » = ils pointent vers Shopify : ne pas les retirer, ça touche aux DNS de la vraie boutique).
