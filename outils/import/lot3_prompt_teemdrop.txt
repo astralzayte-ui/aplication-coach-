@@ -1,0 +1,23 @@
+Mission : relier 8 produits de ma boutique Shopify à TeemDrop. Ne paie rien, ne supprime rien, ne change aucun prix, ne tape aucun mot de passe.
+
+1. Ouvre https://seller.teemdrop.com/my-products/store-products (onglet « Non connecté », boutique eu5ths-zu).
+2. Pour chaque produit ci-dessous : filtre la liste par son nom, clique « Correspondance », cherche la référence TeemDrop à droite (attends jusqu'à 60 s, relance une fois si rien), lance la correspondance automatique.
+3. Vérifie chaque paire avec la table de couleurs (tailles : 2XL = XXL, 3XL = XXXL, 4XL = XXXXL ; XL peut s'écrire 1XL). Corrige à la main ce qui est faux ou manquant, puis clique « Confirmer ».
+4. Enchaîne les 8 sans t'arrêter. À la fin, donne-moi : reliés / sautés (avec la raison).
+
+n°1 — Ensemble sweat à capuche court + pantalon large doublé polaire femme — référence TeemDrop : SUWOCSA00389
+   Couleurs : Noir = Black ; Gris clair = Light gray ; Rose = Pink ; Blanc = White ; Bleu clair = light blue ; Abricot = Apricot color ; Bordeaux = Wine red ; Bleu marine = Navy blue ; Marron = Brown
+n°2 — Ensemble veste zippée col montant + pantalon large polaire femme — référence TeemDrop : SUWOCSA00132
+   Couleurs : Noir = Black ; Marron = Brown ; Blanc = White ; Bleu foncé = Dark blue ; Gris foncé = Dark gray ; Gris clair = Light gray ; Bordeaux = Wine red
+n°3 — Ensemble sweat à capuche + jogging doublé polaire femme — référence TeemDrop : SU00085267
+   Couleurs : Kaki = Khaki ; Graphite = Graphite color ; Noir = Black ; Abricot = Apricot ; Gris foncé = Dark gray ; Rose = Pink ; Blanc = White ; Bleu clair = Light blue ; Gris clair = Light gray ; Vert = Green ; Bordeaux = Wine red
+n°4 — Ensemble hoodie molletonné + jogging chevilles resserrées femme — référence TeemDrop : SU00126786
+   Couleurs : Blanc = White ; Vert paon = Peacock green ; Jaune clair = Light yellow ; Violet foncé = Dark purple ; Rouge orangé = Orange red ; Bleu ciel = Sky blue
+n°5 — Ensemble sweat à capuche oversize + jogging femme — référence TeemDrop : SU00100125
+   Couleurs : Gris foncé = Dark gray ; Rose = Pink ; Violet clair = Light purple ; Noir = Black ; Bleu clair = Light blue ; Blanc = White ; Marron = Brown ; Gris clair = Light gray ; Kaki = Khaki ; Vert foncé = Dark green ; Bleu roi = Royal blue
+n°6 — Ensemble sweat demi-zip + pantalon doublé polaire femme — référence TeemDrop : SU00153757
+   Couleurs : Rose = Pink ; Vert = Green ; Bleu = Blue ; Kaki = Khaki ; Noir = Black ; Blanc = White ; Violet = Purple ; Bleu marine = Navy blue ; Vert olive = Olive green ; Gris clair = Light gray
+n°7 — Ensemble sweat à capuche + jogging molletonné coupe unisexe — référence TeemDrop : SU00054740
+   Couleurs : Blanc = White ; Jaune = Yellow ; Rouge = Red ; Violet = Purple ; Vert = Green ; Noir = Black ; Rose = Pink ; Gris clair = Light gray ; Bleu marine = Navy blue ; Gris foncé = Dark gray ; Orange = Orange ; Bordeaux = Wine Red ; Kaki = Khaki ; Bleu = Blue ; Camel = Camel ; Bleu clair = Light blue
+n°8 — Ensemble sweat à capuche + pantalon droit polaire femme — référence TeemDrop : SUWOCSA00170
+   Couleurs : Blanc = White ; Noir = Black ; Gris clair = Light gray ; Gris foncé = Dark gray ; Rouge = Red ; Bordeaux = Burgundy ; Rose = Pink ; Kaki = Khaki ; Marron = Brown ; Vert foncé = Dark green ; Bleu clair = Light blue ; Bleu marine = Navy blue
