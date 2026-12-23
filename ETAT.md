@@ -658,3 +658,4 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
 - **24/12 : photo mannequin** (même mannequin Higgs) en 1re image sur les **7 ensembles lot3 en ligne** (7 crédits, il en reste ~10). Le doublon en brouillon n'en a pas.
 - **24/12 : paiement** : téléphone de livraison **Obligatoire** (Claude Chrome). Case e-mail déjà sur « Aucune sélection ».
 - **24/12 : EN LIGNE : nom du produit dans la barre d'achat du bas (téléphone)**, au-dessus du prix. Vérifié sur le vrai site.
+- **24/12 : copies 4 et 5 envoyées à Julien.** Prochaine fois : 6 + 7.
