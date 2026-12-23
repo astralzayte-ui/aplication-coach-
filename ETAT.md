@@ -628,3 +628,4 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
 - **23/12 : 7 marques bloquées en plus sur la pub Google** (hm, gemo, under armour, chabrand, cache cache, camaïeu, amazone). Audit : 6 produits = max pour 10 €/jour (77 % des affichages perdus faute de budget) ; vrai frein = site (1 vente / 198 clics = 0,5 % contre 2,7 % moyenne vêtements).
 - **23/12 : « refait » = grand audit site + concurrent + campagne, MIS DE CÔTÉ** (détail dans le carnet). À lancer quand Julien dit « refait ».
 - **23/12 : lot 3 = 8 ensembles chauds importés** (tag lot3, ACTIF mais pas sur la boutique en ligne). Reste : relier à TeemDrop (Claude Chrome, prompt outils/import/lot3_prompt_teemdrop.txt), puis mettre en ligne + photos mannequin. N°1 (SUWOCSA00272) et n°10 (SU00132764) écartés : haut et bas vendus séparément.
+- **23/12 : copies 2 et 3 envoyées à Julien.** Prochaine fois : 4 + 5.
