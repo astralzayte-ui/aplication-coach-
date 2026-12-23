@@ -657,3 +657,4 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
 - **24/12 : bonnet seul** (Ensemble bonnet, écharpe et gants en maille, 7 variantes « … bonnet seul ») : 28,90 € → **16,90 €** (coût 2,43 $, ~11,4 € de bénéfice/commande estimé). Angle : « pour 12 € de plus, les 3 pièces » ajouté en haut de la description → pousse vers le lot (28,90 €, ~13,4 €).
 - **24/12 : photo mannequin** (même mannequin Higgs) en 1re image sur les **7 ensembles lot3 en ligne** (7 crédits, il en reste ~10). Le doublon en brouillon n'en a pas.
 - **24/12 : paiement** : téléphone de livraison **Obligatoire** (Claude Chrome). Case e-mail déjà sur « Aucune sélection ».
+- **24/12 : EN LIGNE : nom du produit dans la barre d'achat du bas (téléphone)**, au-dessus du prix. Vérifié sur le vrai site.
