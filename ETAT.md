@@ -646,6 +646,6 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
   - Cache-oreilles : « garder les mains au chaud » → « les oreilles ».
   - **16 redirections** d'anciennes adresses (produits renommés « laine » → « effet laine »).
   - **21 mots étrangers bloqués** sur Google Ads (mujer, feminino, chandal, conjunto, bolso, vestido, para…).
-  - Thème (enregistré, PAS encore en ligne) : page d'erreur en français + renvoi automatique vers une recherche du produit, fiche « carte bancaire, Apple Pay, Google Pay, PayPal ».
+  - Thème EN LIGNE (testé iPhone) : page d'erreur en français + renvoi automatique vers une recherche du produit, fiche « carte bancaire, Apple Pay, Google Pay, PayPal ».
   - Case newsletter pré-cochée : prompt Claude Chrome donné (Paramètres > Paiement).
   - À signaler : « Ensemble bonnet, écharpe et gants » — les variantes « bonnet seul » sont au même prix (28,90 €) que le lot de 3.
