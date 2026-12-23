@@ -101,3 +101,4 @@
 - **[2026-12-23] Couper une voix : vérifier mot par mot (whisper medium + niveau sonore), pas seulement les blancs.** Le fichier voix peut avoir un blanc AU MILIEU d'une phrase (« elle … est trop belle »). Do instead : couper aux mots, et recoller les morceaux d'une même phrase.
 - **[2026-12-23] PayPal est déjà actif au paiement (vérifié).** Do instead : regarder la vraie page de paiement avant de dire qu'il faut ajouter un moyen de paiement.
 - **[2026-12-23] Avant d'importer un produit fournisseur, vérifier que sa référence (SKU, ex. SUWOCSA00389) n'existe pas déjà dans la boutique.** Le lot3 n°1 était le best-seller en double, moins cher. Do instead : `productVariants(query:"sku:REF*")` avant chaque import.
+- **[2026-12-23] Julien ne paie QUE Google Ads. Tout le reste (TikTok, Instagram) est organique.** Do instead : ne jamais proposer de pub payante Meta/TikTok ; les pubs concurrentes servent seulement à trouver des angles pour ses vidéos organiques.
