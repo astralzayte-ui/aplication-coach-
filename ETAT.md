@@ -640,3 +640,12 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
 - **23/12 soir : 8 ensembles lot3 reliés à TeemDrop (déjà faits) et MIS EN LIGNE** (boutique en ligne). Mannequin Higgs pas encore faite (8 crédits, attendre son oui). Bonne page TeemDrop : https://seller.teemdrop.com/products/store-products . « Méthode logistique » vide sur les produits : on ne la règle pas, elle se choisit au paiement de chaque commande.
 - **23/12 audit 2000 clientes + Google (résultats, rien modifié)** : FR 146 visites → 6 paniers → 2 ventes (1,4 %, moyenne mode 1,2 %). Google 30 j : 198 clics, 48 €, 1 vente → coût/vente 48 € vs marge ~13 €. Part d'impressions 15 % (77 % perdue faute de budget). 63 % des clics = ensemble polaire. Concurrents Google Shopping même requête : clones Amazon 13–28 €, nous 38,90 + 8,99. 🔴 case newsletter PRÉ-COCHÉE au paiement (CNIL) ; 🔴 page 404 en anglais ; 🔴 77 fiches sans composition (dont 30 vêtements). 🟠 bouton DÉCOUVRIR → /collections/all ; PayPal actif au paiement mais pas cité sur la fiche ; 157 couleurs « Modèle 1 / Noir 2 » ; e-mail Gmail ; bulle affiche « Chat ». Mots étrangers à bloquer : mujer, feminino, moletom, chandal, conjunto, bolso.
 - **PayPal : DÉJÀ ACTIF au paiement** (vu le 23/12). Rappel fermé.
+- **23/12 nuit — corrections demandées par Julien :**
+  - **164 couleurs bizarres renommées** sur 33 produits (« Modèle 1 », « Noir 2 »… → noms réels d'après les photos et les noms fournisseur). Lignes « Coloris » des descriptions mises à jour.
+  - **Matière ajoutée sur 77 fiches** (données TeemDrop, mention « selon le fournisseur » pour les fibres nobles). Seul « Sac baguette rétro » reste « à confirmer » (pas de fiche fournisseur).
+  - Cache-oreilles : « garder les mains au chaud » → « les oreilles ».
+  - **16 redirections** d'anciennes adresses (produits renommés « laine » → « effet laine »).
+  - **21 mots étrangers bloqués** sur Google Ads (mujer, feminino, chandal, conjunto, bolso, vestido, para…).
+  - Thème (enregistré, PAS encore en ligne) : page d'erreur en français + renvoi automatique vers une recherche du produit, fiche « carte bancaire, Apple Pay, Google Pay, PayPal ».
+  - Case newsletter pré-cochée : prompt Claude Chrome donné (Paramètres > Paiement).
+  - À signaler : « Ensemble bonnet, écharpe et gants » — les variantes « bonnet seul » sont au même prix (28,90 €) que le lot de 3.
