@@ -100,3 +100,4 @@
 - **[2026-12-23] Montage voix + musique : mettre le volume de la voix (loudnorm) sur le fichier voix AVANT de couper/placer les phrases.** Sinon la dernière phrase disparaît au mixage. Do instead : voix normalisée → atrim/adelay → amix avec la musique.
 - **[2026-12-23] Couper une voix : vérifier mot par mot (whisper medium + niveau sonore), pas seulement les blancs.** Le fichier voix peut avoir un blanc AU MILIEU d'une phrase (« elle … est trop belle »). Do instead : couper aux mots, et recoller les morceaux d'une même phrase.
 - **[2026-12-23] PayPal est déjà actif au paiement (vérifié).** Do instead : regarder la vraie page de paiement avant de dire qu'il faut ajouter un moyen de paiement.
+- **[2026-12-23] Avant d'importer un produit fournisseur, vérifier que sa référence (SKU, ex. SUWOCSA00389) n'existe pas déjà dans la boutique.** Le lot3 n°1 était le best-seller en double, moins cher. Do instead : `productVariants(query:"sku:REF*")` avant chaque import.
