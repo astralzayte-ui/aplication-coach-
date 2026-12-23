@@ -654,3 +654,6 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
 - **23/12 : doublon retiré.** Fiche « Ensemble sweat à capuche court + pantalon large doublé polaire » (15590909772078, 35,90 €, même réf SUWOCSA00389 que le best-seller) passée en **brouillon** + son ancien lien redirige vers /products/ensemble-capuche-pantalon-polaire.
 - **23/12 : les 5 produits REMIS dans la pub Google** (demande de Julien) : veste effet cuir, robe dos nu, manteau fausse fourrure (10 couleurs), ensemble sweat court zippé (7), robe satinée (2) = 21 lignes recréées avec les MÊMES numéros qu'avant (historique gardé). Pub = 6 produits comme avant. Campagne active, diffuse.
 - **24/12 : médiateur → Julien dit « oublie ».** Ne plus le lui rappeler.
+- **24/12 : bonnet seul** (Ensemble bonnet, écharpe et gants en maille, 7 variantes « … bonnet seul ») : 28,90 € → **16,90 €** (coût 2,43 $, ~11,4 € de bénéfice/commande estimé). Angle : « pour 12 € de plus, les 3 pièces » ajouté en haut de la description → pousse vers le lot (28,90 €, ~13,4 €).
+- **24/12 : photo mannequin** (même mannequin Higgs) en 1re image sur les **7 ensembles lot3 en ligne** (7 crédits, il en reste ~10). Le doublon en brouillon n'en a pas.
+- **24/12 : paiement** : téléphone de livraison **Obligatoire** (Claude Chrome). Case e-mail déjà sur « Aucune sélection ».
