@@ -104,3 +104,4 @@
 - **[2026-12-23] Julien ne paie QUE Google Ads. Tout le reste (TikTok, Instagram) est organique.** Do instead : ne jamais proposer de pub payante Meta/TikTok ; les pubs concurrentes servent seulement à trouver des angles pour ses vidéos organiques.
 - **[2026-12-24] Claude Chrome qui pose une question sans importance.** Do instead : si rien d'autre n'est à faire dans cet onglet, dire juste « Ferme la page Claude Chrome » (pas de message de réponse à lui recoller).
 - **[2026-12-24] Rythme des vidéos : 1 par jour, le soir.** Do instead : quand il demande « la pub / la vidéo », n'envoyer QU'UNE vidéo (la suivante de la liste) + sa description, pas 2.
+- **[2026-12-24] Refashion et la demande d'accès EAS : Julien a dit « oublie ».** Do instead : ne plus les proposer ni les rappeler (comme le médiateur). Ne jamais accepter la demande EAS de moi-même.
