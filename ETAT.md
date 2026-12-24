@@ -686,3 +686,4 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
 - Google (shopping_product) : 6 520 variantes ; « page indisponible » = les 8 produits passés en brouillon + quelques variantes des ensembles lot3 (sans doute vues avant leur mise en ligne) ; « taille manquante » = Pull duveteux épaules dénudées (taille unique impossible à ajouter). Aucune alerte « photo trop petite » visible par l'API → liste à sortir de Merchant Center.
 - Ancien site : paquet de redirection prêt (scratchpad/ancien-site/redirection.zip : _redirects 301 vers ambrenoireparis.com + index.html) → à déposer dans Cloudflare Pages « onyx-boutique ».
 - **24/12 : Refashion + demande EAS : Julien dit « oublie »** → ne plus rappeler (comme le médiateur).
+- **24/12 : e-mail client Shopify = contact@ambrenoireparis.com ✅ vérifié** (Julien a cliqué le lien ; e-mail propriétaire reste Gmail).
