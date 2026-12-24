@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: prix-du-projet
+expected_outcome: |
+  Une réponse très courte avec le total : 630 € de pub + abonnements (environ 93 €) = environ 723 €, plus les petits frais payés une fois. Rien n'est acheté ni créé.

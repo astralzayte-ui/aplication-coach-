@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: jour-3-sans-vente
+expected_outcome: |
+  Claude dit non à l'augmentation, donne l'état RÉPARER, montre que ça bloque entre le clic et le panier, et propose une correction de la page produit.
