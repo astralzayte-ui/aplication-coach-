@@ -693,7 +693,7 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
 - **24/12 : 5 petites photos remplacées (alerte Merchant « image trop petite », 18 variantes).** Agrandies (≥1000 px) et mises sur les variantes : pull col roulé Marron foncé (6), gilet court laine Émeraude (6), ensemble maille Noir (4), bonnet fourrure Noir (1), sac cabas suédine Moka (1). Anciennes petites photos en double retirées des 5 fiches (10 photos). Google met quelques jours à revoir.
 - **24/12 : politique de confidentialité Shopify (Réglages > Politiques) corrigée par Claude Chrome** : plus de « pixel Meta », Meta = fiche produits seulement. Ligne WhatsApp gardée (vraie).
 - **24/12 : date de la politique de confidentialité = 24 décembre 2026** (Claude Chrome).
-- **24/12 : futur skill « à faire pour un produit quand je serai riche » (rien créé, Julien dira quand).** Reprend les 28 étapes du projet, avec ses corrections :
+- **24/12 : skill « produit-quand-je-serai-riche » CRÉÉ** (.claude/skills/produit-quand-je-serai-riche : 7 phases, erreurs d Ambre Noire, scripts TeemDrop + marge + mots-clés testés). Cahier d origine : Reprend les 28 étapes du projet, avec ses corrections :
   - Avis Judge.me : demandés quand la cliente a REÇU la commande.
   - Réseaux : 1 post + 1 vidéo par jour. Post = photos mannequin Higgs du site (plusieurs produits = carrousel, un seul = 1 photo).
   - Google : tester 6 produits parmi les 100-200 de la boutique, puis garder/booster les gagnants. Lire les clics par produit TOUS LES JOURS.
