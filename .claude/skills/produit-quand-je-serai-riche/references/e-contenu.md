@@ -37,8 +37,8 @@ décortiquer une vidéo).
 5. **Musique** libre de droits **dans** le montage (Epidemic Sound via
    Higgs), différente à chaque vidéo.
 6. **Jamais de prix.** Fin : « Fonce sur le site, lien en bio ».
-7. Plein écran 9:16, pas de bandes floues. Moule de montage :
-   `outils/pubs/build.sh` (dépôt).
+7. Plein écran 9:16, pas de bandes floues. Moule de montage fourni :
+   `scripts/montage/` (build.sh, timings.py, voixsure.py ; voir README).
 8. Coût Higgs d'une vidéo générée ≈ 18 crédits : plan + coût avant.
 
 ## Ce que tu lui envoies, à chaque vidéo

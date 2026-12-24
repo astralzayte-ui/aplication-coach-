@@ -37,8 +37,8 @@ Pour chaque produit :
 - Titre français = ce que les gens tapent + le détail qui distingue
   (« Machine à espresso portable sans fil 20 bars », « Ensemble sweat à
   capuche doublé polaire femme »).
-- Options nommées **Couleur** et **Taille** ; couleurs traduites (table dans
-  `outils.md`) ; « Taille unique » si une seule taille.
+- Options nommées **Couleur** et **Taille** ; couleurs traduites avec
+  `scripts/couleurs.py` ; « Taille unique » si une seule taille.
 - Description en 4 blocs : la promesse en 1 ligne · 3 à 5 bénéfices ·
   Matière / dimensions / entretien (vrais, lus chez TeemDrop) · Livraison et
   retours en 2 lignes.

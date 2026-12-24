@@ -11,8 +11,8 @@ Sommaire : 1. Comptes actuels · 2. Google Ads · 3. Tendances et concurrents ·
   par défaut). Un nouveau projet peut avoir son propre compte : le noter
   dans son ETAT.md.
 - Merchant Center Ambre Noire : `5929351209`.
-- Le dépôt garde les montages vidéo dans `outils/pubs/` et les scripts
-  d'import d'Ambre Noire dans `outils/import/`.
+- Le moule de montage vidéo est fourni avec ce skill : `scripts/montage/`
+  (voir son README). La traduction des couleurs : `scripts/couleurs.py`.
 
 ## 2. Google Ads (Zapier)
 
@@ -71,8 +71,9 @@ Appel générique : `execute_zapier_write_action`, `selected_api`
   `theme_publish` seulement avec son oui.
 - Politiques Shopify, réglages du paiement, Inbox, Judge.me : Claude Chrome.
 
-**Traduire les couleurs** : table complète dans `outils/import/build3.py`
-(`BASE`, `PHR`, `MOD`, `PAT`) : la réutiliser telle quelle.
+**Traduire les couleurs, tailles, matières** : `scripts/couleurs.py`
+(`fr_color`, `fr_size`, `matiere`). `fr_color` renvoie `None` quand un mot
+est inconnu : le traduire à la main et l'ajouter à la table.
 
 ## 6. Photos
 

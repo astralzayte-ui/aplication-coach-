@@ -37,6 +37,12 @@ Il a un TDAH et il n'aime pas lire. Ça décide de tout :
 - **Le site n'est mis en ligne qu'avec son oui** (`theme_publish`). Enregistrer
   un thème n'est pas le publier.
 
+### Si un autre skill cité n'existe pas ici
+
+Ce skill cite parfois `site-legal`, `site-qui-vend`, `pub`, `parle-simple`,
+`montre-moi`, `google-ads`. Dans une session où ils ne sont pas installés,
+suis seulement ce skill et ses fichiers : tout l'essentiel y est.
+
 ### Le carnet du projet
 
 Au lancement, crée `projets/<nom-du-projet>/ETAT.md` (dis-le en une ligne).
@@ -247,3 +253,5 @@ texte prêt pour Claude Chrome, en une fois. Liste et prompts types :
 | `scripts/teemdrop.py` | Chercher un produit, lire son prix et son poids |
 | `scripts/marge.py` | Prix pour X € de bénéfice net, ou bénéfice d'un prix |
 | `scripts/mots_cles.py` | Trier la réponse du Planificateur de mots-clés |
+| `scripts/couleurs.py` | Couleurs, tailles et matières TeemDrop en français |
+| `scripts/montage/` | Moule de montage des vidéos (voix, sous-titres, musique) |
