@@ -687,3 +687,4 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
 - Ancien site : paquet de redirection prêt (scratchpad/ancien-site/redirection.zip : _redirects 301 vers ambrenoireparis.com + index.html) → à déposer dans Cloudflare Pages « onyx-boutique ».
 - **24/12 : Refashion + demande EAS : Julien dit « oublie »** → ne plus rappeler (comme le médiateur).
 - **24/12 : e-mail client Shopify = contact@ambrenoireparis.com ✅ vérifié** (Julien a cliqué le lien ; e-mail propriétaire reste Gmail).
+- **24/12 : ancien site onyx-boutique.pages.dev → redirigé en 301 vers ambrenoireparis.com ✅** (déploiement redirection.zip). Les anciennes adresses à code (xxxx.onyx-boutique.pages.dev) montrent encore l'ancien site : cachées de Google (noindex) et paiement coupé.
