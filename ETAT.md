@@ -688,3 +688,5 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
 - **24/12 : Refashion + demande EAS : Julien dit « oublie »** → ne plus rappeler (comme le médiateur).
 - **24/12 : e-mail client Shopify = contact@ambrenoireparis.com ✅ vérifié** (Julien a cliqué le lien ; e-mail propriétaire reste Gmail).
 - **24/12 : ancien site onyx-boutique.pages.dev → redirigé en 301 vers ambrenoireparis.com ✅** (déploiement redirection.zip). Les anciennes adresses à code (xxxx.onyx-boutique.pages.dev) montrent encore l'ancien site : cachées de Google (noindex) et paiement coupé.
+- **24/12 : page Confidentialité corrigée** : plus de « pixel Meta » (aucun pixel Meta sur le site : seulement Google + Judge.me). Meta reste cité pour le catalogue produits envoyé à Facebook/Instagram (canal Shopify installé). Politique de confidentialité Shopify (Réglages > Politiques) à aligner par Claude Chrome.
+- **24/12 : tâche programmée « Réponse de Tanya »** toutes les 3 h (Gmail astralzayte) : résume dès qu'elle répond, puis s'arrête ; s'arrête seule après le 31/12.
