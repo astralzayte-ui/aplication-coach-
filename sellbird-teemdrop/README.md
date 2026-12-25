@@ -2,6 +2,19 @@
 
 Pour les restaurants et hôtels : lire un site, voir un besoin, trouver le produit TeemDrop, et n'écrire que si le produit est vraiment vendable.
 
+## À qui on écrit
+
+Quatre types d'entreprises, 100 chacun. Ils avancent ensemble, et une entreprise ne reçoit qu'une seule offre.
+
+| Type | Produit proposé |
+|---|---|
+| Restaurants et hôtels qui reçoivent des groupes | Housses de table, porte-numéros |
+| Hôtels | Chaussons jetables |
+| Hôtels avec spa ou piscine | Peignoirs gaufrés |
+| Restaurants avec carte des vins | Seaux à champagne et à vin |
+
+Un type ne démarre que lorsque son produit est validé. Terrasses, supports de carte et distributeurs de savon attendent (`TYPES` dans `besoins.py`).
+
 ## Ce qui est automatique
 
 1. Sellbird trouve les restaurants et hôtels (carte gratuite OpenStreetMap).
@@ -9,6 +22,7 @@ Pour les restaurants et hôtels : lire un site, voir un besoin, trouver le produ
 3. Il associe ce besoin à un produit TeemDrop **validé**.
 4. Sellbird écrit le mail avec ce seul produit, son prix et son délai.
 5. Tout mail de prospection sans produit validé et à jour est retenu.
+6. Si un prix change, les mails déjà écrits avec l'ancien prix sont annulés et réécrits.
 
 ## Installer
 
@@ -42,7 +56,7 @@ La chauffe continue chez Outreach2day : ses messages arrivent dans les mêmes bo
 |---|---|
 | `sellbird teemdrop analyser <site>` | Les besoins vus sur un site et les produits qui correspondent |
 | `sellbird teemdrop chercher` | Ce que TeemDrop propose pour les 10 besoins |
-| `sellbird teemdrop etat` | Le nombre d'entreprises par besoin et les produits prêts |
+| `sellbird teemdrop etat` | L'avancement des 4 types et les produits prêts |
 | `sellbird teemdrop valider <besoin> …` | Autorise un produit dans les mails |
 | `sellbird teemdrop adresses [fichier.csv]` | Branche les adresses achetées, ou change le rythme |
 

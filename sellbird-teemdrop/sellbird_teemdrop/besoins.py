@@ -113,6 +113,18 @@ BESOINS: tuple[Besoin, ...] = (
 
 PAR_CODE = {b.code: b for b in BESOINS}
 
+# Les types d'entreprises visés en ce moment, et ce qu'on propose à chacun.
+# Un besoin absent d'ici est noté mais attend : les terrasses, par exemple,
+# n'ont de sens qu'au printemps.
+TYPES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("Restaurants et hôtels qui reçoivent des groupes", ("banquets-housses", "banquets-numeros")),
+    ("Hôtels", ("chambres-chaussons",)),
+    ("Hôtels avec spa ou piscine", ("spa-peignoirs",)),
+    ("Restaurants avec carte des vins", ("vin-seaux",)),
+)
+TYPE_DE = {code: nom for nom, codes in TYPES for code in codes}
+PAR_TYPE = 100            # entreprises contactées par type
+
 # « pas de terrasse », « without a pool » : l'indice dit le contraire.
 _NEGATION = re.compile(
     r"\b(pas de|pas d'|sans|aucune?|ni|plus de|no|not|without)\s+(?:\w+\s+)?$")

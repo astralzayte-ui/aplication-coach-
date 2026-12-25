@@ -4,7 +4,7 @@
 
 1. ``analyser_sites`` lit les nouvelles entreprises et note chaque indice trouvé ;
 2. ``publier_offres`` donne au rédacteur UNE offre par entreprise, seulement si
-   le produit est validé et toujours à jour ;
+   le produit est validé et toujours à jour, et au plus 100 entreprises par type ;
 3. ``regle_envoi`` retient tout mail de prospection vers une entreprise sans offre.
 
 Un site illisible n'est pas un site sans besoin : il est noté à part et relu plus tard.
@@ -15,11 +15,12 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+from collections import Counter
 from datetime import date, datetime, timezone
 
 import aiosqlite
 
-from sellbird_teemdrop.besoins import BESOINS, PAR_CODE
+from sellbird_teemdrop.besoins import PAR_CODE, PAR_TYPE, TYPE_DE, TYPES
 from sellbird_teemdrop.produits import Produits, ProduitValide
 from sellbird_teemdrop.site import SiteIllisible, lire_indices
 
@@ -113,9 +114,36 @@ async def besoins_vus(state, company_id: str = "") -> dict[str, dict[str, dict]]
     return vus
 
 
-def choisir(vus: dict[str, dict], proposables: dict[str, ProduitValide]) -> str | None:
-    """Une seule offre par mail : le premier besoin vu dont le produit est validé."""
-    return next((b.code for b in BESOINS if b.code in vus and b.code in proposables), None)
+def choisir(vus: dict[str, dict], proposables: dict[str, ProduitValide], servies: Counter) -> str | None:
+    """Une seule offre par entreprise : celle du type le moins servi, pour que
+    les types avancent ensemble, tant qu'il lui reste de la place."""
+    candidats = []
+    for rang, (nom, codes) in enumerate(TYPES):
+        code = next((c for c in codes if c in vus and c in proposables), None)
+        if code and servies[nom] < PAR_TYPE:
+            candidats.append((servies[nom], rang, code))
+    return min(candidats)[2] if candidats else None
+
+
+async def joignables(state) -> dict[str, bool]:
+    """{entreprise qui a une adresse email utilisable: a-t-elle déjà reçu un mail ?}"""
+    lignes = await _lignes(state, """
+        SELECT p.company_id, MAX(EXISTS (SELECT 1 FROM outbox x WHERE x.prospect_id = p.id
+               AND x.status IN ('sent', 'sending'))) AS ecrit
+        FROM prospects p
+        WHERE p.company_id != '' AND p.email != '' AND COALESCE(p.email_status, '') != 'invalid'
+        GROUP BY p.company_id""")
+    return {ligne["company_id"]: bool(ligne["ecrit"]) for ligne in lignes}
+
+
+async def offres_par_type(state) -> Counter:
+    """Les places prises dans chaque type. Une adresse morte rend la sienne."""
+    lignes = await _lignes(state, """
+        SELECT company_id, value_text FROM observations WHERE signal_code = ?
+        ORDER BY observed_at, rowid""", (OFFRE,))
+    derniere = {ligne["company_id"]: json.loads(ligne["value_text"])["besoin"] for ligne in lignes}
+    vivantes = await joignables(state)
+    return Counter(TYPE_DE.get(code, "") for cid, code in derniere.items() if cid in vivantes)
 
 
 def phrase(code: str, preuve: dict, produit: ProduitValide) -> str:
@@ -146,24 +174,44 @@ async def _poser_signal(state, company_id: str, detail: str) -> None:
                    "found_at": datetime.now(timezone.utc).date().isoformat()}
         await db.execute("UPDATE companies SET signals_json = ? WHERE id = ?",
                          (json.dumps([nouveau, *autres], ensure_ascii=False), company_id))
-        # Écartés faute de sujet (writer.require_tip) : ils en ont un maintenant.
-        await db.execute("UPDATE prospects SET status = 'new' WHERE company_id = ? AND status = 'no_tip'",
-                         (company_id,))
+        # Un mail écrit avant cette offre donne un autre prix ou un autre produit :
+        # il est annulé, et réécrit si rien n'est encore parti.
+        await db.execute("""
+            UPDATE outbox SET status = 'cancelled', error = 'offre TeemDrop changée'
+            WHERE kind = 'sequence' AND status IN ('pending_review', 'approved')
+              AND prospect_id IN (SELECT id FROM prospects WHERE company_id = ?)""", (company_id,))
+        # no_tip : écartés faute de sujet (writer.require_tip), ils en ont un maintenant.
+        await db.execute("""
+            UPDATE prospects SET status = 'new' WHERE company_id = ? AND status IN ('no_tip', 'queued')
+              AND NOT EXISTS (SELECT 1 FROM outbox x WHERE x.prospect_id = prospects.id
+                              AND x.status IN ('sent', 'sending'))""", (company_id,))
         await db.commit()
 
 
 async def publier_offres(state, produits: Produits, aujourdhui: date | None = None) -> int:
     proposables = produits.proposables(aujourdhui)
+    contacts, servies = await joignables(state), await offres_par_type(state)
     publiees = 0
     for company_id, vus in (await besoins_vus(state)).items():
-        code = choisir(vus, proposables)
-        if code is None:
+        if company_id not in contacts:
             continue
-        offre = {"besoin": code, "offre": proposables[code].offre()}
-        en_cours = await offre_en_cours(state, company_id)
         # Une offre déjà donnée ne change que si elle n'est plus vraie.
+        en_cours = await offre_en_cours(state, company_id)
         if en_cours and _tenue(en_cours, proposables):
             continue
+        ancien = en_cours["besoin"] if en_cours else ""
+        if ancien in vus and ancien in proposables:
+            code = ancien                      # même produit, nouveau prix : la place est déjà prise
+        elif contacts[company_id]:
+            continue                           # déjà contactée : on ne change pas de sujet
+        else:
+            code = choisir(vus, proposables, servies)
+        if code is None:
+            continue
+        if code != ancien:
+            servies[TYPE_DE.get(ancien, "")] -= 1
+            servies[TYPE_DE[code]] += 1
+        offre = {"besoin": code, "offre": proposables[code].offre()}
         await _poser_signal(state, company_id, phrase(code, vus[code], proposables[code]))
         await state.add_observation(OFFRE, company_id=company_id, collector="teemdrop",
                                     value_text=json.dumps(offre, ensure_ascii=False),
@@ -193,10 +241,10 @@ def regle_envoi(produits: Produits):
     return regle
 
 
-async def demande(state) -> list[tuple[str, int]]:
-    """Combien d'entreprises montrent chaque besoin, du plus fréquent au plus rare."""
-    compte = {b.code: 0 for b in BESOINS}
+async def demande(state) -> Counter:
+    """Combien d'entreprises montrent chaque besoin."""
+    compte = Counter()
     for vus in (await besoins_vus(state)).values():
         for code in vus:
             compte[code] += 1
-    return sorted(compte.items(), key=lambda x: -x[1])
+    return compte

@@ -9,7 +9,7 @@ from datetime import date
 from pathlib import Path
 
 from sellbird_teemdrop import adresses, moteur
-from sellbird_teemdrop.besoins import BESOINS, PAR_CODE
+from sellbird_teemdrop.besoins import BESOINS, PAR_CODE, PAR_TYPE, TYPE_DE, TYPES
 from sellbird_teemdrop.catalogue import Catalogue, CatalogueIndisponible
 from sellbird_teemdrop.produits import Produits, ProduitValide, ValidationRefusee
 from sellbird_teemdrop.site import AGENT, SiteIllisible, lire_indices
@@ -88,10 +88,20 @@ async def _etat(args) -> int:
     await state.init_db()
     produits = Produits(_dossier())
     valides, proposables = produits.tous(), produits.proposables()
-    for code, nombre in await moteur.demande(state):
+    vus, servies = await moteur.demande(state), await moteur.offres_par_type(state)
+
+    def ligne(code):
         statut = ("prêt" if code in proposables else
                   "stock à revérifier" if code in valides else "à valider")
-        print(f"{nombre:>5}  {statut:<20} {PAR_CODE[code].nom}  [{code}]")
+        print(f"  {vus[code]:>5} vu(s)  {statut:<20} {PAR_CODE[code].nom}  [{code}]")
+    for nom, codes in TYPES:
+        print(f"{nom} : {servies[nom]}/{PAR_TYPE} entreprises")
+        for code in codes:
+            ligne(code)
+    print("Plus tard")
+    for besoin in BESOINS:
+        if besoin.code not in TYPE_DE:
+            ligne(besoin.code)
     return 0
 
 

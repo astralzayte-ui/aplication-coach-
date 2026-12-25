@@ -13,7 +13,7 @@ from sellbird.send_hooks import Hold, SendCheck
 from sellbird.state import StateManager
 
 from sellbird_teemdrop import moteur, plugin
-from sellbird_teemdrop.besoins import BESOINS, PAR_CODE, trouver_indices
+from sellbird_teemdrop.besoins import BESOINS, PAR_CODE, TYPE_DE, TYPES, trouver_indices
 from sellbird_teemdrop.catalogue import (
     VALIDITE_SECONDES, Catalogue, CatalogueIndisponible, Produit, garder, lire_prix)
 from sellbird_teemdrop.produits import Produits, ProduitValide, ValidationRefusee
@@ -36,7 +36,7 @@ def client(pages, robots=""):
 
 
 def produit(**k):
-    base = dict(besoin="terrasse-pinces", nom="Pinces de nappe inox, lot de 4", achat=1.25,
+    base = dict(besoin="banquets-housses", nom="Housse de table extensible", achat=1.25,
                 livraison=2.0, taxes=1.0, prix=9.9, monnaie="€", delai_jours=15,
                 stock_verifie_le=date.today().isoformat(), echantillon=True)
     return ProduitValide(**{**base, **k})
@@ -148,7 +148,7 @@ def test_validation_refusee(tmp_path, faute, mot):
 def test_le_stock_expire(tmp_path):
     p = Produits(tmp_path)
     p.ajouter(produit())
-    assert "terrasse-pinces" in p.proposables()
+    assert "banquets-housses" in p.proposables()
     assert p.proposables(date.today() + timedelta(days=31)) == {}
 
 
@@ -183,8 +183,8 @@ async def verdict(state, pid, dossier, kind="sequence"):
 
 async def test_rien_ne_part_sans_produit_valide_puis_tout_se_debloque(state, tmp_path):
     cid, pid = await restaurant(state, statut="no_tip")
-    async with client({"/": f"<p>Déjeunez sur notre terrasse face à la mer.{LONG}</p>"}) as c:
-        assert await moteur.analyser_sites(state, c) == 3
+    async with client({"/": f"<p>Nos salons face à la mer accueillent séminaires et mariages.{LONG}</p>"}) as c:
+        assert await moteur.analyser_sites(state, c) == 2
         assert await moteur.a_lire(state) == []
     assert await moteur.publier_offres(state, Produits(tmp_path)) == 0
     assert isinstance(await verdict(state, pid, tmp_path), Hold)
@@ -196,12 +196,12 @@ async def test_rien_ne_part_sans_produit_valide_puis_tout_se_debloque(state, tmp
     assert await verdict(state, pid, tmp_path) is None
     assert (await state.get_prospect(pid)).status == "new"
     detail = (await state.get_company(cid)).signals[0]["detail"]
-    assert "terrasse face à la mer" in detail and "9.90 € pièce livrée" in detail
+    assert "face à la mer" in detail and "9.90 € pièce livrée" in detail
 
 
 async def test_un_prix_change_retient_le_mail_deja_ecrit(state, tmp_path):
     cid, pid = await restaurant(state)
-    async with client({"/": f"<p>Déjeunez sur notre terrasse.{LONG}</p>"}) as c:
+    async with client({"/": f"<p>Nos salons accueillent séminaires et mariages.{LONG}</p>"}) as c:
         await moteur.analyser_sites(state, c)
     Produits(tmp_path).ajouter(produit())
     await moteur.publier_offres(state, Produits(tmp_path))
@@ -210,10 +210,65 @@ async def test_un_prix_change_retient_le_mail_deja_ecrit(state, tmp_path):
     assert await verdict(state, pid, tmp_path, kind="reply") is None
 
 
+async def test_un_mail_a_l_ancien_prix_est_annule_puis_reecrit(state, tmp_path):
+    cid, pid = await restaurant(state)
+    async with client({"/": f"<p>Nos salons accueillent séminaires et mariages.{LONG}</p>"}) as c:
+        await moteur.analyser_sites(state, c)
+    Produits(tmp_path).ajouter(produit())
+    await moteur.publier_offres(state, Produits(tmp_path))
+    ancien = await state.add_outbox_item(prospect_id=pid, campaign_id="c1", step=1, to_email="contact@chezanna.example",
+                                         subject="s", body="9.90 €", status="approved", send_at="2026-01-01T00:00:00")
+    await state.queue_prospect_if_unsent(pid)
+    Produits(tmp_path).ajouter(produit(prix=14.9))
+    assert await moteur.publier_offres(state, Produits(tmp_path)) == 1
+    [ligne] = await moteur._lignes(state, "SELECT status FROM outbox WHERE id = ?", (ancien,))
+    assert ligne["status"] == "cancelled" and (await state.get_prospect(pid)).status == "new"
+    assert "14.90 €" in (await moteur.offre_en_cours(state, cid))["offre"]
+
+
+async def test_un_client_deja_contacte_n_est_pas_recontacte_pour_autre_chose(state, tmp_path):
+    cid, pid = await restaurant(state)
+    async with client({"/": f"<p>Séminaires et mariages. Nos chambres doubles donnent sur le lac.{LONG}</p>"}) as c:
+        await moteur.analyser_sites(state, c)
+    Produits(tmp_path).ajouter(produit())
+    await moteur.publier_offres(state, Produits(tmp_path))
+    envoye = await state.add_outbox_item(prospect_id=pid, campaign_id="c1", step=1, to_email="contact@chezanna.example",
+                                         subject="s", body="b", status="approved", send_at="2026-01-01T00:00:00")
+    await state.update_outbox_item(envoye, status="sent")
+    (tmp_path / "produits.json").unlink()
+    Produits(tmp_path).ajouter(produit(besoin="chambres-chaussons"))
+    assert await moteur.publier_offres(state, Produits(tmp_path)) == 0
+
+
+async def test_cent_entreprises_par_type_une_seule_offre_chacune(state, tmp_path, monkeypatch):
+    monkeypatch.setattr(moteur, "PAR_TYPE", 2)
+    page = {"/": f"<p>Séminaires et mariages. Nos chambres doubles donnent sur le lac.{LONG}</p>"}
+    ids = [await restaurant(state, domaine=f"hotel{n}.example") for n in range(5)]
+    async with client(page) as c:
+        await moteur.analyser_sites(state, c)
+    Produits(tmp_path).ajouter(produit())
+    Produits(tmp_path).ajouter(produit(besoin="chambres-chaussons"))
+    assert await moteur.publier_offres(state, Produits(tmp_path)) == 4
+    assert sorted((await moteur.offres_par_type(state)).values()) == [2, 2]
+    offres = {cid: await moteur.offre_en_cours(state, cid) for cid, _ in ids}
+    mort = next(pid for cid, pid in ids if offres[cid])
+    prospect = await state.get_prospect(mort)
+    await state.update_prospect_email(mort, prospect.email, "invalid")     # adresse morte : la place se libère
+    assert await moteur.publier_offres(state, Produits(tmp_path)) == 1
+
+
+async def test_les_terrasses_attendent(state, tmp_path):
+    await restaurant(state)
+    async with client({"/": f"<p>Déjeunez sur notre terrasse.{LONG}</p>"}) as c:
+        assert await moteur.analyser_sites(state, c) == 3
+    Produits(tmp_path).ajouter(produit(besoin="terrasse-pinces"))
+    assert await moteur.publier_offres(state, Produits(tmp_path)) == 0
+
+
 async def test_un_fichier_produits_casse_retient_les_mails(state, tmp_path):
     from sellbird.send_hooks import first_verdict
     cid, pid = await restaurant(state)
-    await state.add_observation(moteur.OFFRE, company_id=cid, value_text='{"besoin": "terrasse-pinces", "offre": "x"}')
+    await state.add_observation(moteur.OFFRE, company_id=cid, value_text='{"besoin": "banquets-housses", "offre": "x"}')
     (tmp_path / "produits.json").write_text("{cassé")
     check = SendCheck({"kind": "sequence"}, await state.get_prospect(pid), None, state)
     assert (await first_verdict({"teemdrop.produit": moteur.regle_envoi(Produits(tmp_path))}, check))[0] == "approved"
@@ -222,7 +277,7 @@ async def test_un_fichier_produits_casse_retient_les_mails(state, tmp_path):
 async def test_le_signal_passe_devant_les_autres(state, tmp_path):
     cid, _ = await restaurant(state)
     await state.update_company_signals(cid, new_signals=[{"type": f"s{n}", "detail": "d"} for n in range(4)])
-    async with client({"/": f"<p>Déjeunez sur notre terrasse.{LONG}</p>"}) as c:
+    async with client({"/": f"<p>Nos salons accueillent séminaires et mariages.{LONG}</p>"}) as c:
         await moteur.analyser_sites(state, c)
     Produits(tmp_path).ajouter(produit())
     await moteur.publier_offres(state, Produits(tmp_path))
@@ -255,3 +310,4 @@ def test_installation():
 
 def test_codes_uniques():
     assert len(PAR_CODE) == len(BESOINS)
+    assert set(TYPE_DE) <= set(PAR_CODE) and len(TYPE_DE) == sum(len(c) for _, c in TYPES)
