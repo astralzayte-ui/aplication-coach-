@@ -712,3 +712,4 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
   8. SU00053736 · id 1995744432795815936 · 9 couleurs · 11.86 $ · Women Casual Solid Color Tracksuit Set
   9. SU00363515 · id 2077241524684460032 · 7 couleurs · 10.89 $ · Casual Stand Collar Sweatshirt Wide Leg Pants Set
   10. SU00364663 · id 2077997837404213248 · 4 couleurs · 7.72 $ · Womens High-Waisted Wide-Leg Sweatpants Set
+- **25/12 : Julien garde 4 joggings sur 10 : n°1 SUWOCSA00230, n°4 SUWOCSA00480, n°7 SU00067561, n°8 SU00053736** (+ le polaire actuel = 5 joggings). **Sur le site seulement, PAS dans la pub pour l'instant.** Prompt Claude Chrome envoyé : les pousser depuis TeemDrop vers la boutique (déjà reliés). Quand il dit « c'est fait » : franciser titres/couleurs/descriptions, prix (marge vérifiée), photos ≥ 1000 px (+ mannequin si oui), option Taille, puis publier sur la boutique en ligne.
