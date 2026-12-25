@@ -231,6 +231,9 @@ def regle_envoi(produits: Produits):
         from sellbird.send_hooks import Hold
         if not check.cold:
             return None
+        # Une adresse de personne devinée relève d'autres règles : jamais ici.
+        if not getattr(check.prospect, "is_company_inbox", False):
+            return Hold("ce n'est pas l'adresse générale de l'entreprise")
         company_id = getattr(check.prospect, "company_id", "") or ""
         offre = await offre_en_cours(check.state, company_id) if company_id else None
         if offre is None:

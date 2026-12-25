@@ -17,7 +17,7 @@ Un type ne démarre que lorsque son produit est validé. Terrasses, supports de 
 
 ## Ce qui est automatique
 
-1. Sellbird trouve les restaurants et hôtels (carte gratuite OpenStreetMap).
+1. Le lien ajoute les hôtels et restaurants de France, région par région, depuis la [liste officielle DATAtourisme](https://www.data.gouv.fr/datasets/datatourisme-la-plateforme-nationale-des-donnees-touristiques) (gratuite, Licence Ouverte). Les chaînes et les pages Facebook ou Booking sont écartées.
 2. Le lien lit jusqu'à 5 pages publiques de chaque site et garde la phrase qui montre un besoin.
 3. Il associe ce besoin à un produit TeemDrop **validé**.
 4. Sellbird écrit le mail avec ce seul produit, son prix et son délai.
@@ -31,6 +31,12 @@ Un type ne démarre que lorsque son produit est validé. Terrasses, supports de 
 ```
 
 Rien n'est envoyé. Il faut ensuite remplir les « À REMPLIR » de `sellbird.local.yaml` (l'adresse email se remplit toute seule, voir plus bas). L'ordinateur doit rester allumé et avoir un trousseau de mots de passe : Mac, Windows ou Linux avec bureau.
+
+## Vérifier les adresses des entreprises
+
+Sellbird n'écrit qu'à une adresse vérifiée. Sans clé, presque aucune ne l'est et rien ne part. Créer un compte sur [Reoon](https://www.reoon.com/email-verifier/) : 100 vérifications offertes, puis 20 par jour à condition de s'y reconnecter chaque jour, ou 12 $ une seule fois pour 10 000. L'accès pour les logiciels (« Live API ») est ouvert après examen du compte, donc s'y prendre avant le lancement. Ensuite, mettre la clé dans `.env` à la ligne `REOON_API_KEY`. `sellbird teemdrop etat` prévient tant qu'elle manque.
+
+Seules les adresses générales affichées sur le site (contact@, info@, accueil@…) sont utilisées. Une adresse de personne est toujours retenue.
 
 ## Brancher les 10 adresses
 
@@ -57,6 +63,7 @@ La chauffe continue chez Outreach2day : ses messages arrivent dans les mêmes bo
 | `sellbird teemdrop analyser <site>` | Les besoins vus sur un site et les produits qui correspondent |
 | `sellbird teemdrop chercher` | Ce que TeemDrop propose pour les 10 besoins |
 | `sellbird teemdrop etat` | L'avancement des 4 types et les produits prêts |
+| `sellbird teemdrop entreprises` | Ajoute tout de suite 400 hôtels et restaurants (sinon c'est automatique) |
 | `sellbird teemdrop valider <besoin> …` | Autorise un produit dans les mails |
 | `sellbird teemdrop adresses [fichier.csv]` | Branche les adresses achetées, ou change le rythme |
 

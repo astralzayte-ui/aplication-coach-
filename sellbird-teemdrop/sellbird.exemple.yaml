@@ -27,8 +27,8 @@ product:
 icp:
   industries: ["restaurant", "hôtel"]
   company_size: "1-200 employees"
-  titles: ["Gérant", "Directeur", "Propriétaire", "Responsable des achats"]
-  geography: ["Lyon, France"]     # une ville à la fois
+  titles: ["Adresse générale"]    # aucune personne visée : seulement contact@, info@, accueil@...
+  geography: ["France"]          # la liste officielle des hôtels et restaurants, région par région
 
 channels:
   email:

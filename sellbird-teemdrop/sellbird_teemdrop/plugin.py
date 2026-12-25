@@ -8,7 +8,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from sellbird_teemdrop import adresses, moteur
+from sellbird_teemdrop import adresses, entreprises, moteur
 from sellbird_teemdrop.besoins import BESOINS, PAR_CODE, PAR_TYPE, TYPE_DE, TYPES
 from sellbird_teemdrop.catalogue import Catalogue, CatalogueIndisponible
 from sellbird_teemdrop.produits import Produits, ProduitValide, ValidationRefusee
@@ -31,9 +31,22 @@ def _client():
 
 async def cycle(ctx) -> None:
     await moteur.declarer_signaux(ctx.state)
+    produits = Produits(_dossier())
+    try:
+        prets = {TYPE_DE[c] for c in produits.proposables() if c in TYPE_DE}
+        servies = await moteur.offres_par_type(ctx.state)
+        types = prets or {nom for nom, _ in TYPES}
+        ajoutees, region = await entreprises.recharger(
+            ctx.state, _dossier(), produits_prets=bool(prets),
+            a_lire=len(await moteur.a_lire(ctx.state, entreprises.RESTE_MINIMUM)),
+            places=sum(PAR_TYPE - servies[nom] for nom in types))
+        if ajoutees:
+            logger.info(f"TeemDrop : {ajoutees} entreprise(s) ajoutée(s), région {region}.")
+    except entreprises.ListeIndisponible as e:
+        logger.warning(f"TeemDrop : {e}. Nouvel essai au prochain cycle.")
     async with _client() as client:
         indices = await moteur.analyser_sites(ctx.state, client)
-    offres = await moteur.publier_offres(ctx.state, Produits(_dossier()))
+    offres = await moteur.publier_offres(ctx.state, produits)
     if indices or offres:
         logger.info(f"TeemDrop : {indices} indice(s) trouvé(s), {offres} offre(s) prête(s).")
 
@@ -102,6 +115,24 @@ async def _etat(args) -> int:
     for besoin in BESOINS:
         if besoin.code not in TYPE_DE:
             ligne(besoin.code)
+    if not _verification_prete():
+        print("\nBloquant : aucune clé de vérification d'adresses. Sans elle, aucun mail ne part."
+              "\nMettre REOON_API_KEY dans .env (voir le README).")
+    return 0
+
+
+def _verification_prete() -> bool:
+    from sellbird.config import load_env
+    env = load_env()
+    return bool(env.reoon_api_key or env.zerobounce_api_key or env.hunter_api_key)
+
+
+async def _entreprises(args) -> int:
+    from sellbird.state import StateManager
+    state = StateManager()
+    await state.init_db()
+    nombre, region = await entreprises.ajouter_lot(state, _dossier(), args.nombre)
+    print(f"{nombre} entreprise(s) ajoutée(s), région {region}." if nombre else "Plus aucune entreprise nouvelle en France.")
     return 0
 
 
@@ -171,6 +202,9 @@ def commande(parser):
     a.add_argument("--certificat-ce", action="store_true")
     a.add_argument("--sans-echantillon", action="store_true")
     a.set_defaults(suite=_valider)
+    a = actions.add_parser("entreprises", help="Ajouter tout de suite des hôtels et restaurants de France")
+    a.add_argument("--nombre", type=int, default=entreprises.LOT)
+    a.set_defaults(suite=_entreprises)
     a = actions.add_parser("adresses", help="Brancher les adresses achetées, ou changer le rythme d'envoi")
     a.add_argument("fichier", nargs="?", type=Path, help="le CSV du vendeur ; sans fichier, change seulement le rythme")
     a.add_argument("--par-adresse", type=int, default=adresses.PAR_ADRESSE,
@@ -180,7 +214,8 @@ def commande(parser):
     def lancer(args):
         try:
             code = asyncio.run(args.suite(args))
-        except (SiteIllisible, CatalogueIndisponible, ValidationRefusee, adresses.FichierRefuse) as e:
+        except (SiteIllisible, CatalogueIndisponible, ValidationRefusee,
+                adresses.FichierRefuse, entreprises.ListeIndisponible) as e:
             print(f"Impossible : {e}", file=sys.stderr)
             code = 1
         if code:
@@ -188,15 +223,24 @@ def commande(parser):
     return lancer
 
 
-def _ajouter_hotels() -> None:
-    """La carte gratuite (OpenStreetMap) connaît les hôtels, Sellbird ne les demande pas."""
+# Sellbird ne connaît que les boîtes générales anglaises (info@, office@...).
+_BOITES = ("direction", "contact", "info", "infos", "accueil", "reception", "hotel", "restaurant", "bonjour",
+           "commercial", "evenements", "seminaires", "groupes", "reservation", "reservations", "resa")
+_PAGES_CONTACT = ("/fr/contact", "/contactez-nous", "/nous-contacter")
+
+
+def _parler_francais() -> None:
+    """Les hôtels sur la carte gratuite, et les adresses générales à la française."""
+    from sellbird.agents import scout
     from sellbird.collectors.discover import OpenStreetMap
     for mot in ("hotel", "hôtel"):
         OpenStreetMap.TAG_MAP.setdefault(mot, ["tourism=hotel"])
+    scout.INBOX_PREFERRED = tuple(dict.fromkeys(_BOITES + tuple(scout.INBOX_PREFERRED)))
+    scout.INBOX_PAGES = tuple(dict.fromkeys(tuple(scout.INBOX_PAGES) + _PAGES_CONTACT))
 
 
 def install(registry) -> None:
-    _ajouter_hotels()
+    _parler_francais()
     registry.add_tick_step("teemdrop.lien", cycle)
     registry.add_cli_command("teemdrop", commande, help="Relier un besoin au catalogue TeemDrop")
 
