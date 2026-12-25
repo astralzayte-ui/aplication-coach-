@@ -1,0 +1,22 @@
+{
+  "rayons": [
+    {"code": "tables", "nom": "Tables et groupes", "accroche": "Mariages, séminaires, grandes tablées : la salle est prête plus vite."},
+    {"code": "chambres", "nom": "Chambres", "accroche": "Les petites choses que le client touche en premier."},
+    {"code": "spa", "nom": "Spa et piscine", "accroche": "De quoi sortir de l'eau au chaud."},
+    {"code": "vins", "nom": "Service du vin", "accroche": "La bouteille reste fraîche, à table, jusqu'au dernier verre."}
+  ],
+  "produits": [
+    {"code": "housse-table", "rayon": "tables", "besoin": "banquets-housses", "nom": "Housse de table extensible", "phrase": "Elle s'enfile sur une table pliante rectangulaire et reste tendue. Ni pli, ni pince.", "fournisseur": "Stretch Spandex Fitted Table Cover Rectangle Elastic Tablecloth for Banquet Wedding Parties"},
+    {"code": "numero-table", "rayon": "tables", "besoin": "banquets-numeros", "nom": "Porte-numéro de table", "phrase": "Chaque invité trouve sa table sans demander.", "fournisseur": "Table number holder"},
+    {"code": "nappe-ronde", "rayon": "tables", "nom": "Nappe ronde à volant", "phrase": "Pour les tables rondes qu'on veut habiller, pas seulement couvrir.", "fournisseur": "Round Cotton Tablecloth with Ruffled Edge French Style Dining Table Protector"},
+    {"code": "chaussons", "rayon": "chambres", "besoin": "chambres-chaussons", "nom": "Chaussons jetables", "phrase": "Une paire neuve pour chaque client, posée au pied du lit.", "fournisseur": "Disposable slippers"},
+    {"code": "protege-matelas", "rayon": "chambres", "nom": "Protège-matelas imperméable", "phrase": "Un verre renversé ne coûte plus un matelas.", "fournisseur": "Solid Color TPU Waterproof Mattress Protector Breathable Urine Proof Machine Washable"},
+    {"code": "surmatelas", "rayon": "chambres", "nom": "Protège-matelas matelassé", "phrase": "Une couche épaisse et moelleuse entre le matelas et le drap.", "fournisseur": "Quilted Bamboo Fiber Mattress Protector Non-Slip Soft Bed Pad Thick"},
+    {"code": "peignoir-gaufre", "rayon": "spa", "besoin": "spa-peignoirs", "nom": "Peignoir gaufré", "phrase": "Léger, il prend peu de place en machine et sur l'étagère.", "fournisseur": "Pure Cotton Waffle Bathrobe Lightweight Absorbent Unisex Spa Robe for Home Hotel Use"},
+    {"code": "peignoir-eponge", "rayon": "spa", "nom": "Peignoir éponge", "phrase": "Plus épais, pour les sorties de bain d'hiver.", "fournisseur": "100% Pure Cotton Terry Bathrobe for Men and Women High Absorbent Hotel Style Long Robe Plus Size Loungewear"},
+    {"code": "drap-bain", "rayon": "spa", "nom": "Serviette de bain gaufrée", "phrase": "La même maille que le peignoir, pour un ensemble assorti.", "fournisseur": "Pure cotton waffle bath towel"},
+    {"code": "seau-champagne", "rayon": "vins", "besoin": "vin-seaux", "nom": "Seau à champagne en inox", "phrase": "Double paroi, couvercle et anse. Il se pose sur la table ou à côté.", "fournisseur": "304 Stainless Steel Double Layer Insulated Ice Bucket with Lid and Handle for Wine Champagne Beer"},
+    {"code": "tire-bouchon", "rayon": "vins", "nom": "Tire-bouchon de sommelier", "phrase": "Un par serveur, dans la poche du tablier.", "fournisseur": "Wine Opener Corkscrew"},
+    {"code": "bouchon-vin", "rayon": "vins", "nom": "Bouchon à vin en inox", "phrase": "Pour servir au verre et refermer la bouteille entre deux.", "fournisseur": "Creative Rotating Press Type Wine Stopper One Piece Stainless Steel Bottle Sealer for Red Wine Champagne"}
+  ]
+}
