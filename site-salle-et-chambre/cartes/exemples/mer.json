@@ -1,0 +1,35 @@
+{
+  "nom": "Le Quai 17",
+  "sous_titre": "Poissons, coquillages et vue sur le port",
+  "style": "mer",
+  "faces": [
+    {
+      "rubriques": [
+        {"nom": "Au banc", "plats": [
+          {"nom": "Six huîtres creuses n° 3", "detail": "pain de seigle, beurre demi-sel", "prix": "14"},
+          {"nom": "Bulots mayonnaise", "detail": "la portion de 300 g", "prix": "11"},
+          {"nom": "Crevettes grises", "detail": "la portion de 100 g", "prix": "9"},
+          {"nom": "Le plateau du quai", "detail": "pour deux personnes", "prix": "58"}
+        ]},
+        {"nom": "Entrées", "plats": [
+          {"nom": "Sardines marinées", "detail": "citron, fenouil", "prix": "10"},
+          {"nom": "Soupe de poissons", "detail": "rouille, croûtons, fromage", "prix": "11"},
+          {"nom": "Ceviche de lieu", "detail": "agrumes, oignon rouge", "prix": "13"}
+        ]},
+        {"nom": "Plats", "plats": [
+          {"nom": "Moules marinières", "detail": "frites fraîches", "prix": "16"},
+          {"nom": "Fish and chips", "detail": "lieu jaune, sauce tartare", "prix": "18"},
+          {"nom": "Sole meunière", "detail": "pommes vapeur", "prix": "34"},
+          {"nom": "Raie aux câpres", "detail": "beurre noisette", "prix": "23"},
+          {"nom": "Risotto aux algues", "detail": "citron confit", "prix": "17", "signe": "végétarien"}
+        ]},
+        {"nom": "Desserts", "plats": [
+          {"nom": "Kouign-amann tiède", "detail": "glace vanille", "prix": "9"},
+          {"nom": "Tarte au citron", "prix": "8"},
+          {"nom": "Far aux pruneaux", "prix": "7"}
+        ]}
+      ]
+    }
+  ],
+  "mentions": ["Prix nets en euros, service compris.", "Selon la pêche, un plat peut manquer.", "Allergènes : la liste écrite est à votre disposition."]
+}

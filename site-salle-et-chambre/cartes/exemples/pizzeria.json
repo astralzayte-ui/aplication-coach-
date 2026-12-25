@@ -1,0 +1,39 @@
+{
+  "nom": "Da Nino",
+  "sous_titre": "Pizzas au feu de bois",
+  "style": "pizzeria",
+  "faces": [
+    {
+      "rubriques": [
+        {"nom": "Antipasti", "plats": [
+          {"nom": "Burrata", "detail": "tomates confites, basilic", "prix": "12"},
+          {"nom": "Arancini", "detail": "trois pièces, ragù", "prix": "9"},
+          {"nom": "Planche de jambons", "detail": "coppa, speck, mortadelle", "prix": "16"}
+        ]},
+        {"nom": "Pizze rosse", "note": "base tomate", "plats": [
+          {"nom": "Marinara", "detail": "ail, origan, huile d'olive", "prix": "9,50", "signe": "végétarien"},
+          {"nom": "Margherita", "detail": "mozzarella, basilic", "prix": "11", "signe": "végétarien"},
+          {"nom": "Regina", "detail": "jambon blanc, champignons", "prix": "13,50"},
+          {"nom": "Diavola", "detail": "spianata piquante, olives", "prix": "14"},
+          {"nom": "Napoletana", "detail": "anchois, câpres, olives", "prix": "13,50"}
+        ]},
+        {"nom": "Pizze bianche", "note": "base crème", "plats": [
+          {"nom": "Quattro formaggi", "detail": "mozzarella, gorgonzola, taleggio, parmesan", "prix": "15"},
+          {"nom": "Tartufo", "detail": "crème de truffe, champignons", "prix": "18"},
+          {"nom": "Zucca", "detail": "courge rôtie, speck, noisettes", "prix": "15,50"}
+        ]},
+        {"nom": "Pasta", "plats": [
+          {"nom": "Linguine alle vongole", "detail": "palourdes, persil", "prix": "18"},
+          {"nom": "Rigatoni al ragù", "detail": "bœuf mijoté six heures", "prix": "15"},
+          {"nom": "Lasagne de Nino", "detail": "servies au plat", "prix": "15"}
+        ]},
+        {"nom": "Dolci", "plats": [
+          {"nom": "Tiramisù", "detail": "café, mascarpone", "prix": "7,50"},
+          {"nom": "Panna cotta", "detail": "fruits rouges", "prix": "6,50"},
+          {"nom": "Affogato", "detail": "glace vanille, café", "prix": "6"}
+        ]}
+      ]
+    }
+  ],
+  "mentions": ["Prix nets en euros, service compris.", "Allergènes : la liste écrite est à votre disposition."]
+}

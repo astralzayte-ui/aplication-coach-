@@ -1,0 +1,73 @@
+{
+  "nom": "Chez Lucette",
+  "sous_titre": "Bistrot de quartier, cuisine du marché",
+  "style": "bistrot",
+  "faces": [
+    {
+      "encadre": {"titre": "Le plat du jour", "texte": "À l'ardoise, midi et soir. Entrée et plat, ou plat et dessert.", "prix": "19,50"},
+      "rubriques": [
+        {"nom": "Pour commencer", "plats": [
+          {"nom": "Œuf mayonnaise", "detail": "œufs plein air, mayonnaise montée minute", "prix": "6,50"},
+          {"nom": "Poireaux vinaigrette", "detail": "noisettes grillées, œuf mimosa", "prix": "8,50"},
+          {"nom": "Terrine de campagne", "detail": "cornichons, pain de seigle", "prix": "9"},
+          {"nom": "Soupe à l'oignon", "detail": "gratinée au comté", "prix": "9,50"},
+          {"nom": "Six escargots", "detail": "beurre d'ail et persil", "prix": "11"}
+        ]},
+        {"nom": "Les plats", "plats": [
+          {"nom": "Saucisse au couteau", "detail": "purée maison, jus à l'oignon", "prix": "17"},
+          {"nom": "Blanquette de veau", "detail": "riz pilaf, carottes et champignons", "prix": "19,50"},
+          {"nom": "Bavette à l'échalote", "detail": "frites fraîches, salade", "prix": "21"},
+          {"nom": "Tartare de bœuf", "detail": "coupé au couteau, frites fraîches", "prix": "19"},
+          {"nom": "Poisson du marché", "detail": "légumes de saison, beurre blanc", "prix": "22"},
+          {"nom": "Gratin de légumes", "detail": "crème, comté, salade verte", "prix": "16", "signe": "végétarien"}
+        ]},
+        {"nom": "Les desserts", "plats": [
+          {"nom": "Crème caramel", "prix": "7"},
+          {"nom": "Mousse au chocolat", "detail": "servie au saladier", "prix": "8"},
+          {"nom": "Tarte du jour", "detail": "crème épaisse", "prix": "8,50"},
+          {"nom": "Riz au lait de Lucette", "detail": "caramel au beurre salé", "prix": "7,50"},
+          {"nom": "Assiette de fromages", "detail": "trois fromages, confiture", "prix": "10"}
+        ]}
+      ]
+    },
+    {
+      "titre": "À boire",
+      "colonnes_prix": ["verre", "bouteille"],
+      "rubriques": [
+        {"nom": "Rouges", "plats": [
+          {"nom": "Côtes-du-Rhône", "detail": "rond, fruits noirs", "prix": "5", "prix2": "24"},
+          {"nom": "Morgon", "detail": "souple, cerise", "prix": "6,50", "prix2": "32"},
+          {"nom": "Saint-Émilion", "detail": "ample, boisé", "prix": "8", "prix2": "42"}
+        ]},
+        {"nom": "Blancs", "plats": [
+          {"nom": "Muscadet sur lie", "detail": "vif, salin", "prix": "5", "prix2": "23"},
+          {"nom": "Mâcon-Villages", "detail": "fleurs blanches", "prix": "6", "prix2": "29"},
+          {"nom": "Sancerre", "detail": "agrumes, tendu", "prix": "8", "prix2": "41"}
+        ]},
+        {"nom": "Rosés", "plats": [
+          {"nom": "Côtes de Provence", "detail": "sec, léger", "prix": "5,50", "prix2": "27"}
+        ]},
+        {"nom": "Apéritifs", "prix_simple": true, "plats": [
+          {"nom": "Kir cassis", "detail": "12 cl", "prix": "5,50"},
+          {"nom": "Pastis", "detail": "2 cl", "prix": "4"},
+          {"nom": "Bière pression", "detail": "25 cl", "prix": "4,50"},
+          {"nom": "Spritz", "detail": "20 cl", "prix": "9"}
+        ]},
+        {"nom": "Sans alcool", "prix_simple": true, "plats": [
+          {"nom": "Citronnade maison", "detail": "33 cl", "prix": "5"},
+          {"nom": "Jus de pomme fermier", "detail": "25 cl", "prix": "4,50"},
+          {"nom": "Limonade", "detail": "33 cl", "prix": "4"},
+          {"nom": "Eau gazeuse", "detail": "50 cl", "prix": "4"}
+        ]},
+        {"nom": "Boissons chaudes", "prix_simple": true, "plats": [
+          {"nom": "Café", "prix": "2,20"},
+          {"nom": "Café crème", "prix": "3,80"},
+          {"nom": "Thé ou infusion", "prix": "4"},
+          {"nom": "Chocolat chaud", "detail": "au vrai chocolat", "prix": "5"}
+        ]}
+      ],
+      "mentions_plus": ["L'abus d'alcool est dangereux pour la santé, à consommer avec modération."]
+    }
+  ],
+  "mentions": ["Prix nets en euros, service compris.", "Viandes nées, élevées et abattues en France.", "Allergènes : la liste écrite est à votre disposition."]
+}
