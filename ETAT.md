@@ -701,3 +701,14 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
   - Audit + toutes les leçons appliquées AVANT les premières vidéos/posts. La pub Google Ads = la toute dernière étape.
   - But : optimiser et AUTOMATISER (plus de Claude Chrome ni d'allers-retours), quitte à créer un « Jarvis ».
 - **25/12 : pub Google réduite à 3 produits** (choix de Julien) : ensemble polaire capuche (9 couleurs), manteau fausse fourrure (10), robe longue satinée (2). Retirés : veste courte effet cuir, robe longue dos nu, ensemble sweat court zippé (9 clics sur 177 en 3 jours). Chiffres 23-25/12 : 177 clics, 28 €, 0 vente (polaire 113, manteau 40, robe satinée 15).
+- **25/12 : 10 ensembles « comme le jogging polaire » trouvés chez TeemDrop** (planche marque/10-joggings-candidats.jpg). Julien en choisira 6 pour la boutique + la pub la semaine prochaine. Aucun n'est déjà dans la boutique (vérifié par SKU). n° · référence · id TeemDrop · couleurs · coût $ :
+  1. SUWOCSA00230 · id 2101555233988677632 · 11 couleurs · 8.71 $ · Womens Hooded Sweatshirt and Wide-Leg Pants Set
+  2. SU00038168 · id 1982702214925389824 · 12 couleurs · 5.15 $ · Thickened Long Sleeve Hoodie Set
+  3. SU00160559 · id 2064234033348481024 · 2 couleurs · 8.01 $ · Hooded Sweatshirt and Pants Two-Piece Set
+  4. SUWOCSA00480 · id 2133478833947545600 · 5 couleurs · 9.88 $ · Casual solid-color long-sleeve zip-up hoodie and pants two-piece set
+  5. SU00109684 · id 2032655732431785984 · 2 couleurs · 7.63 $ · Casual Hooded Sweatshirt and Wide-Leg Pants Set
+  6. SU00035094 · id 1979086093043240960 · 9 couleurs · 8.71 $ · Hooded Sweatshirt & Pants Two-Piece Set
+  7. SU00067561 · id 2006248167175229440 · 5 couleurs · 11.36 $ · Casual Hoodie and Pants Set
+  8. SU00053736 · id 1995744432795815936 · 9 couleurs · 11.86 $ · Women Casual Solid Color Tracksuit Set
+  9. SU00363515 · id 2077241524684460032 · 7 couleurs · 10.89 $ · Casual Stand Collar Sweatshirt Wide Leg Pants Set
+  10. SU00364663 · id 2077997837404213248 · 4 couleurs · 7.72 $ · Womens High-Waisted Wide-Leg Sweatpants Set
