@@ -1,0 +1,42 @@
+# Lien Sellbird ↔ TeemDrop
+
+Pour les restaurants et hôtels : lire un site, voir un besoin, trouver le produit TeemDrop, et n'écrire que si le produit est vraiment vendable.
+
+## Ce qui est automatique
+
+1. Sellbird trouve les restaurants et hôtels (carte gratuite OpenStreetMap).
+2. Le lien lit jusqu'à 5 pages publiques de chaque site et garde la phrase qui montre un besoin.
+3. Il associe ce besoin à un produit TeemDrop **validé**.
+4. Sellbird écrit le mail avec ce seul produit, son prix et son délai.
+5. Tout mail de prospection sans produit validé et à jour est retenu.
+
+## Installer
+
+```bash
+./installer.sh
+```
+
+Rien n'est envoyé. Il faut ensuite remplir les « À REMPLIR » de `sellbird.local.yaml` et les accès de l'adresse email dans `.env`.
+
+## Commandes
+
+| Commande | Effet |
+|---|---|
+| `sellbird teemdrop analyser <site>` | Les besoins vus sur un site et les produits qui correspondent |
+| `sellbird teemdrop chercher` | Ce que TeemDrop propose pour les 10 besoins |
+| `sellbird teemdrop etat` | Le nombre d'entreprises par besoin et les produits prêts |
+| `sellbird teemdrop valider <besoin> …` | Autorise un produit dans les mails |
+
+## Pour qu'un produit soit accepté
+
+- coût réel connu : achat, livraison, douane et TVA d'import ;
+- marge d'au moins 30 % ;
+- échantillon reçu, ou risque assumé avec `--sans-echantillon` ;
+- certificat CE pour les produits électriques ;
+- stock revérifié tous les 30 jours, sinon les mails attendent.
+
+## Limites
+
+- Un indice n'est pas une preuve : le mail pose une question, il n'affirme rien.
+- Le stock et le prix livré de TeemDrop ne sont visibles que dans le compte client.
+- Les sites sans texte hors JavaScript ne sont pas lus : ils sont retentés chaque semaine, aucun mail ne part.

@@ -1,0 +1,59 @@
+# Réglages de départ pour restaurants et hôtels. À copier dans sellbird.local.yaml.
+# Rien ne part tant que require_approval reste à true : tu valides chaque mail.
+persona:
+  name: "À REMPLIR"
+  company: "À REMPLIR"
+  role: "Responsable commercial"
+  email: "À REMPLIR"
+  linkedin: ""
+  tone: "simple, poli, direct, en français, vouvoiement"
+
+product:
+  name: "Équipement de salle, terrasse et chambres"
+  description: "Petit équipement livré aux restaurants et hôtels : accessoires de terrasse, de table, de banquet, de chambre et de spa."
+  pricing: "Le prix exact du produit proposé est donné dans le signal « besoin possible »"
+  key_benefits:
+    - "Un prix livré annoncé dès le premier mail"
+    - "Un seul interlocuteur"
+  objection_responses:
+    "trop cher": "Je comprends. Dites-moi la quantité qui vous intéresse et je regarde le prix."
+    "déjà un fournisseur": "Très bien, je n'insiste pas. Gardez mon contact pour un dépannage."
+    "pas intéressé": "Merci de m'avoir répondu, je ne vous écris plus."
+  offer:
+    primary: "Un devis pour la quantité voulue"
+    goal: "get_reply"
+    booking_method: "ask_preference"
+
+icp:
+  industries: ["restaurant", "hôtel"]
+  company_size: "1-200 employees"
+  titles: ["Gérant", "Directeur", "Propriétaire", "Responsable des achats"]
+  geography: ["Lyon, France"]     # une ville à la fois
+
+channels:
+  email:
+    enabled: true
+    provider: "smtp"
+    max_daily_sends: 20           # par jour, relances comprises, pour UNE adresse
+    require_approval: true        # false = tout part sans ton accord
+    warmup:
+      start_date: ""              # AAAA-MM-JJ : le jour où la chauffe commence
+      min_days: 14
+      start_sends: 5
+      daily_increase: 3
+    send_window: {start: "09:00", end: "17:00", weekdays_only: true, recipient_timezone: true}
+  linkedin: {enabled: false}
+
+writer:
+  require_tip: true               # aucun mail sans besoin vu et produit validé
+  site_facts: false               # seul l'indice TeemDrop sert de sujet
+  sequence_length: 2              # un mail et une relance
+  email_rules: "skills/regles_mails.md"
+
+compliance:
+  postal_address: "À REMPLIR"
+  opt_out_line: "Si vous ne souhaitez plus recevoir de message de ma part, répondez simplement « non » et je ne vous écris plus."
+  do_not_contact: []
+
+usage:
+  quiet_hours: {start: "20:00", end: "08:00", timezone: "Europe/Paris"}

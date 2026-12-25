@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sellbird-teemdrop"
+version = "0.1.0"
+description = "Relie Sellbird au catalogue TeemDrop : un indice vu sur le site d'un restaurant ou d'un hôtel, le produit qui correspond, et aucun mail tant que le produit n'est pas validé."
+requires-python = ">=3.11"
+# Sellbird apporte déjà httpx, beautifulsoup4 et playwright.
+dependencies = ["httpx>=0.27", "beautifulsoup4>=4.12", "playwright>=1.40"]
+
+[project.entry-points."sellbird.extensions"]
+teemdrop = "sellbird_teemdrop.plugin:install"
+
+[tool.setuptools]
+packages = ["sellbird_teemdrop"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
