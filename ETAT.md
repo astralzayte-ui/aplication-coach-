@@ -700,3 +700,4 @@ Liens complets : https://d8j0ntlcm91z4.cloudfront.net/user_3FuoTNm7ce0Egbneto02S
   - Catalogue : importer en masse dès la création du site (fournisseur trouvé avant, en général TeemDrop). Photo mannequin seulement pour les habits.
   - Audit + toutes les leçons appliquées AVANT les premières vidéos/posts. La pub Google Ads = la toute dernière étape.
   - But : optimiser et AUTOMATISER (plus de Claude Chrome ni d'allers-retours), quitte à créer un « Jarvis ».
+- **25/12 : pub Google réduite à 3 produits** (choix de Julien) : ensemble polaire capuche (9 couleurs), manteau fausse fourrure (10), robe longue satinée (2). Retirés : veste courte effet cuir, robe longue dos nu, ensemble sweat court zippé (9 clics sur 177 en 3 jours). Chiffres 23-25/12 : 177 clics, 28 €, 0 vente (polaire 113, manteau 40, robe satinée 15).
