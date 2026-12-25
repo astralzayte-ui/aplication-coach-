@@ -34,10 +34,12 @@ channels:
   email:
     enabled: true
     provider: "smtp"
-    max_daily_sends: 20           # par jour, relances comprises, pour UNE adresse
+    # Ces deux lignes sont réglées par « sellbird teemdrop adresses ».
+    max_daily_sends: 5            # tout ce qui part en un jour, réponses comprises
+    per_inbox_daily_cap: 5        # prospection par adresse et par jour, relances comprises
     require_approval: true        # false = tout part sans ton accord
     warmup:
-      start_date: ""              # AAAA-MM-JJ : le jour où la chauffe commence
+      start_date: ""              # vide = adresses déjà chauffées ; sinon AAAA-MM-JJ, début de la chauffe
       min_days: 14
       start_sends: 5
       daily_increase: 3

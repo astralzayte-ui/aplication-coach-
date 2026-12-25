@@ -16,7 +16,25 @@ Pour les restaurants et hôtels : lire un site, voir un besoin, trouver le produ
 ./installer.sh
 ```
 
-Rien n'est envoyé. Il faut ensuite remplir les « À REMPLIR » de `sellbird.local.yaml` et les accès de l'adresse email dans `.env`.
+Rien n'est envoyé. Il faut ensuite remplir les « À REMPLIR » de `sellbird.local.yaml` (l'adresse email se remplit toute seule, voir plus bas). L'ordinateur doit rester allumé et avoir un trousseau de mots de passe : Mac, Windows ou Linux avec bureau.
+
+## Brancher les 10 adresses
+
+Elles viennent d'Outreach2day, déjà chauffées. Sur leur site : Mailboxes, tout sélectionner, Export, Download CSV. Puis :
+
+```bash
+sellbird teemdrop adresses export.csv
+```
+
+Chaque adresse est testée, puis branchée. Les mots de passe vont dans le trousseau de l'ordinateur, et dans `.env` pour l'adresse principale. Rien n'est envoyé. Il faut ensuite supprimer le fichier CSV.
+
+Départ : 5 mails par adresse et par jour, soit 50. Après environ deux semaines sans problème, passer à 100 :
+
+```bash
+sellbird teemdrop adresses --par-adresse 10
+```
+
+La chauffe continue chez Outreach2day : ses messages arrivent dans les mêmes boîtes, et Sellbird les ignore. S'il y a trop de messages d'erreur (plus de 5 %), Sellbird coupe tous les envois.
 
 ## Commandes
 
@@ -26,6 +44,7 @@ Rien n'est envoyé. Il faut ensuite remplir les « À REMPLIR » de `sellbird.lo
 | `sellbird teemdrop chercher` | Ce que TeemDrop propose pour les 10 besoins |
 | `sellbird teemdrop etat` | Le nombre d'entreprises par besoin et les produits prêts |
 | `sellbird teemdrop valider <besoin> …` | Autorise un produit dans les mails |
+| `sellbird teemdrop adresses [fichier.csv]` | Branche les adresses achetées, ou change le rythme |
 
 ## Pour qu'un produit soit accepté
 

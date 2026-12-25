@@ -6,8 +6,9 @@ import asyncio
 import logging
 import sys
 from datetime import date
+from pathlib import Path
 
-from sellbird_teemdrop import moteur
+from sellbird_teemdrop import adresses, moteur
 from sellbird_teemdrop.besoins import BESOINS, PAR_CODE
 from sellbird_teemdrop.catalogue import Catalogue, CatalogueIndisponible
 from sellbird_teemdrop.produits import Produits, ProduitValide, ValidationRefusee
@@ -94,6 +95,49 @@ async def _etat(args) -> int:
     return 0
 
 
+async def _adresses(args) -> int:
+    from sellbird.config import load_config, load_env
+    from sellbird.mailboxes import ConnectRefused, MailboxStore
+    from sellbird.secrets import SecretStore, SecretStoreUnavailable
+    from sellbird.state import StateManager
+    from sellbird.workspace_home import current_home
+
+    config = load_config()
+    fichier_config = Path(config._source_path)
+    if fichier_config.name != "sellbird.local.yaml":
+        raise adresses.FichierRefuse("il faut d'abord lancer installer.sh (sellbird.local.yaml absent)")
+    state = StateManager()
+    await state.init_db()
+    magasin = MailboxStore(db_path=state.db_path)
+    if args.fichier is None:
+        nombre = 1 + len(await magasin.list_mailboxes())
+        texte = fichier_config.read_text(encoding="utf-8")
+        fichier_config.write_text(adresses.regler_rythme(texte, nombre, args.par_adresse), encoding="utf-8")
+        print(f"{nombre} adresse(s) × {args.par_adresse} = {nombre * args.par_adresse} mails de prospection par jour au plus.")
+        return 0
+    try:
+        bilan = await adresses.brancher(
+            adresses.lire(args.fichier), magasin=magasin, secrets=SecretStore(), config=config,
+            env=load_env(), fichier_config=fichier_config, fichier_env=current_home().env_file,
+            par_adresse=args.par_adresse)
+    except SecretStoreUnavailable:
+        raise adresses.FichierRefuse(
+            "aucun trousseau de mots de passe disponible (ou il est verrouillé). "
+            "Il faut un Mac, un PC Windows ou un Linux avec bureau.") from None
+    except ConnectRefused as e:
+        raise adresses.FichierRefuse(str(e)) from None
+    for email, raison in bilan.refusees:
+        print(f"  laissée de côté : {email} ({raison})")
+    if not bilan.branchees:
+        print("Aucune adresse ne répond : rien n'a été changé.")
+        return 1
+    n = len(bilan.branchees)
+    print(f"{n} adresse(s) branchée(s) × {args.par_adresse} = {n * args.par_adresse} mails de prospection "
+          f"par jour au plus.\nAdresse principale : {bilan.principale}\nAucun mail n'a été envoyé."
+          f"\nSupprime maintenant {args.fichier} : il contient les mots de passe.")
+    return 1 if bilan.refusees else 0
+
+
 def commande(parser):
     actions = parser.add_subparsers(dest="action", required=True)
     a = actions.add_parser("analyser", help="Lire un site et trouver les produits qui vont avec")
@@ -117,11 +161,16 @@ def commande(parser):
     a.add_argument("--certificat-ce", action="store_true")
     a.add_argument("--sans-echantillon", action="store_true")
     a.set_defaults(suite=_valider)
+    a = actions.add_parser("adresses", help="Brancher les adresses achetées, ou changer le rythme d'envoi")
+    a.add_argument("fichier", nargs="?", type=Path, help="le CSV du vendeur ; sans fichier, change seulement le rythme")
+    a.add_argument("--par-adresse", type=int, default=adresses.PAR_ADRESSE,
+                   help="mails de prospection par adresse et par jour (défaut : 5)")
+    a.set_defaults(suite=_adresses)
 
     def lancer(args):
         try:
             code = asyncio.run(args.suite(args))
-        except (SiteIllisible, CatalogueIndisponible, ValidationRefusee) as e:
+        except (SiteIllisible, CatalogueIndisponible, ValidationRefusee, adresses.FichierRefuse) as e:
             print(f"Impossible : {e}", file=sys.stderr)
             code = 1
         if code:
