@@ -1,6 +1,6 @@
-"""Écrire les mails de chaque restaurant : python mails.py     lit mails.txt, écrit sortie/mails.csv
+"""Préparer les deux campagnes : python mails.py     lit mails.txt, écrit sortie/envoi/*.csv et *.txt
 
-Rien n'est envoyé. Le nom, la société et l'adresse viennent du fichier privé du site.
+Rien n'est envoyé. Les adresses de sortie/stop.txt et sortie/adresses-refusees.txt sont retirées. Le nom, la société et l'adresse viennent du fichier privé du site.
 """
 
 from __future__ import annotations
@@ -32,11 +32,15 @@ def blocs(texte: str) -> dict[str, str]:
 
 def remplir(modele: str, valeurs: dict[str, str]) -> str:
     texte = modele.replace("{signature}", valeurs["signature"])
-    for cle, valeur in valeurs.items():
-        texte = texte.replace("{" + cle + "}", valeur)
-    if reste := re.findall(r"\{\w+\}|À REMPLIR", texte):
+    texte = re.sub(r"\{(\w+)\}", lambda m: valeurs.get(m[1], m[0]), texte)
+    if reste := re.findall(r"(?<!\{)\{\w+\}(?!\})|À REMPLIR", texte):
         raise SystemExit(f"il manque une information : {', '.join(sorted(set(reste)))}")
     return texte
+
+
+def une_par_ligne(fichier: str) -> set[str]:
+    f = SORTIE / fichier
+    return {x.strip().lower() for x in f.read_text().splitlines() if x.strip()} if f.exists() else set()
 
 
 def main() -> None:
@@ -45,30 +49,41 @@ def main() -> None:
     modeles = blocs((ICI / "mails.txt").read_text())
     index = SORTIE / "apercus" / "apercus.json"
     apercus = {a["site"]: a for a in json.loads(index.read_text())} if index.exists() else {}
-    refus = {x.strip().lower() for x in (SORTIE / "stop.txt").read_text().splitlines()} if (SORTIE / "stop.txt").exists() else set()
-    lignes, bilan = [], Counter()
+    # pareil pour tout le monde ; le reste change à chaque restaurant
+    fixes = {"signature": modeles["signature"], "site": SITE, "prix": f"{offres['offres']['50']['ht']} €",
+             "delai": offres["delais"]["apercu"], "expediteur": s["responsable"], "societe": s["nom_legal"], "adresse": s["adresse"],
+             "desinscription": f"{SITE}/desinscription", "confidentialite": f"{SITE}/confidentialite"}
+    stop, refusees = une_par_ligne("stop.txt"), une_par_ligne("adresses-refusees.txt")
+    campagnes: dict[str, list[dict]] = {"avec aperçu": [], "sans aperçu": []}
+    bilan = Counter()
     for r in json.loads((SORTIE / "liste.json").read_text()):
-        if r["email"] in refus:
-            bilan["a dit stop"] += 1
+        if r["email"].lower() in stop | refusees:
+            bilan["a dit stop" if r["email"].lower() in stop else "adresse refusée"] += 1
             continue
         a = apercus.get(r["site"])
-        sorte = "avec aperçu" if a else "sans aperçu"
-        valeurs = {
-            "signature": modeles["signature"], "nom": enseigne(r["nom"]), "lien": f"{SITE}/apercu/{a['code']}" if a else "", "site": SITE,
-            "prix": f"{offres['offres']['50']['ht']} €", "delai": offres["delais"]["apercu"], "expediteur": s["responsable"],
-            "societe": s["nom_legal"], "adresse": s["adresse"], "domaine": urlparse(r["site"]).netloc.removeprefix("www."),
-            "desinscription": f"{SITE}/desinscription", "confidentialite": f"{SITE}/confidentialite"}
-        ligne = {"email": r["email"], "restaurant": r["nom"], "ville": r["ville"], "sorte": sorte}
-        for nom, bloc in (("mail_1", f"premier, {sorte}"), ("relance", f"relance, {sorte}")):
-            objet, corps = remplir(modeles[bloc], valeurs).split("\n", 1)
-            ligne |= {f"{nom}_objet": objet.removeprefix("Objet : "), f"{nom}_texte": corps.strip()}
-        lignes.append(ligne)
-        bilan[sorte] += 1
-    with (SORTIE / "mails.csv").open("w", newline="", encoding="utf-8-sig") as f:
-        w = csv.DictWriter(f, list(lignes[0]))
-        w.writeheader()
-        w.writerows(lignes)
-    print(dict(bilan), "→ sortie/mails.csv")
+        campagnes["avec aperçu" if a else "sans aperçu"].append({
+            "email": r["email"], "nom": enseigne(r["nom"]), "ville": r["ville"], "domaine": urlparse(r["site"]).netloc.removeprefix("www."),
+            "lien": f"{SITE}/apercu/{a['code']}" if a else ""})
+
+    # Les fichiers de l'outil d'envoi : un tableau par campagne, et les textes avec {{nom}}, {{lien}}…
+    envoi = SORTIE / "envoi"
+    envoi.mkdir(exist_ok=True)
+    for sorte, lignes in campagnes.items():
+        base = "avec-apercu" if sorte == "avec aperçu" else "sans-apercu"
+        variables = {c: "{{" + c + "}}" for c in ("nom", "domaine", "lien")}
+        textes = [remplir(modeles[f"{quoi}, {sorte}"], fixes | variables) for quoi in ("premier", "relance")]
+        (envoi / f"{base}.txt").write_text("\n\n=== RELANCE, 5 jours ouvrés après, sauf réponse ===\n\n".join(textes) + "\n")
+        for x in lignes:           # aucun mail ne doit partir avec un trou
+            for t in textes:
+                fini = re.sub(r"\{\{(\w+)\}\}", lambda m: x[m[1]] or "TROU", t)
+                if "{{" in fini or "TROU" in fini:
+                    raise SystemExit(f"mail incomplet pour {x['nom']}")
+        with (envoi / f"{base}.csv").open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, ["email", "nom", "ville", "domaine", "lien"])
+            w.writeheader()
+            w.writerows(lignes)
+        bilan[sorte] = len(lignes)
+    print(dict(bilan), "→ sortie/envoi/")
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@ const prix = (t) => t.split('/').map((x) => {
 }).join(' / ');
 // « Restaurant - Jeanjean » → « Jeanjean », « O'Raven - Bar à Tapas » → « O'Raven »
 const enseigne = (t) => t.replace(/^(h[ôo]tel[ -]restaurant|restaurant pizzeria|restaurant|brasserie restaurant)\s*(-\s*)?(?=\S)/i, '').replace(/\s+-\s+.+$/, '').replace(/^./, (x) => x.toUpperCase()).trim() || t;
-const propre = (t) => t.replace(/\s+/g, ' ').replace(/[\s.:;,–-]+$/, '').trim();
+const propre = (t) => t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}*]/gu, '').replace(/\s+/g, ' ').replace(/[\s.:;,–-]+$/, '').trim();
 
 // Coupe les rubriques en deux faces de même poids, sans séparer une rubrique.
 function faces(rubriques, deux) {
@@ -40,11 +40,19 @@ await mkdir(SORTIE, { recursive: true });
 const index = path.join(SORTIE, 'apercus.json');
 const deja = existsSync(index) ? JSON.parse(await readFile(index, 'utf8')) : [];
 const faits = new Set(deja.map((a) => a.site));
+const PLATS_MIN = 8;      // en dessous, le mail propose un aperçu au lieu d'en montrer un pauvre
+// Cartes écartées à l'œil, une adresse de site par ligne.
+const liste = path.join(ICI, 'sortie', 'sans-apercu.txt');
+const ecartes = new Set(existsSync(liste) ? (await readFile(liste, 'utf8')).split(/\s+/) : []);
 const fichiers = (await readdir(CARTES)).filter((f) => f.endsWith('.json')).sort();
 const restent = [];
 for (const f of fichiers) {
   const c = JSON.parse(await readFile(path.join(CARTES, f), 'utf8'));
+  if (ecartes.has(c.site)) { console.log('sans aperçu :', c.nom, 'écarté à la relecture'); continue; }
   c.nom = enseigne(c.nom);
+  const plats = c.rubriques.flatMap((r) => r.plats);
+  const anglais = plats.filter((p) => /\b(with|and|cheese|beef|chicken|salad)\b/i.test(`${p.nom} ${p.detail ?? ''}`)).length;
+  if (plats.length < PLATS_MIN || anglais > plats.length / 4) { console.log('sans aperçu :', c.nom, plats.length, 'plats', anglais, 'en anglais'); continue; }
   if (!faits.has(c.site)) restent.push(c);
 }
 const date = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }).format(new Date());

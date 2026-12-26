@@ -125,7 +125,7 @@ for (const a of apercus) {
     <p>On a repris les plats et les prix lus sur votre site le ${a.date}. C'est un essai : on change ce que vous voulez, et rien n'est imprimé sans votre accord écrit.</p>
     <p class="prix"><b>${valeurs['ht.50']} HT</b> les 50 cartes A4 résistantes à l'eau, livraison en France comprise</p>
     <a class="bouton" href="../commande.html#50">Commander 50 cartes</a>
-    <p>Un plat ou un prix à corriger ? Répondez simplement à notre email. ${valeurs.retouches} sont incluses.</p>
+    <p>Un plat manque, ou un prix a changé ? Répondez simplement à notre email. ${valeurs.retouches} sont incluses.</p>
     <p class="mention">Vous préférez qu'on retire cette page ? <a href="../desinscription.html">Dites-le nous ici</a>, et on ne vous écrira plus.</p>
   </div>
   <div class="feuilles">${a.images.map((i, n) => `<img src="${i}" width="900" height="1273" alt="Aperçu de la carte de ${net(a.nom)}, ${n ? 'verso' : 'recto'}">`).join('')}</div>

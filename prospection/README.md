@@ -13,3 +13,27 @@ python choisir.py --nombre 100                              # écrit sortie/list
 - Le `robots.txt` de chaque site est respecté.
 - `sortie/` contient des contacts : ce dossier n'est jamais envoyé sur GitHub, le dépôt est public.
 - Un site ajouté à `sortie/ecartes.txt` ne revient plus dans la liste.
+
+## Des cartes aux mails
+
+```bash
+python mettre_en_carte.py      # range le texte de chaque carte (Gemini, quota gratuit)
+python controler_prix.py       # deuxième contrôle, sans Gemini : retire les plats au prix douteux
+node apercus.mjs               # fabrique les aperçus
+python mails.py                # écrit les deux campagnes dans sortie/envoi/
+node ../site-salle-et-chambre/construire.mjs --final   # met chaque aperçu sur sa page privée
+```
+
+- Un restaurant sans aperçu sûr reçoit le mail qui en propose un. `sortie/sans-apercu.txt` : cartes écartées à l'œil.
+- `sortie/adresses-refusees.txt` : adresses que la vérification refuse. `sortie/stop.txt` : ceux qui ont dit stop.
+  Les deux sont retirées des campagnes par `mails.py`.
+- Les textes se changent dans `mails.txt`.
+
+## L'envoi
+
+L'outil d'envoi compris avec les adresses Outreach2day importe un tableau : la colonne `email`, et les autres
+deviennent `{{nom}}`, `{{lien}}`, `{{domaine}}`. Il se pilote aussi par son connecteur (https://outreach2day.com/mcp/campaigns).
+
+Avant de lancer : site en ligne, un aperçu ouvert depuis un vrai téléphone, un mail d'essai reçu, adresses vérifiées,
+arrêt automatique dès qu'un restaurant répond. Avant la relance : retirer ceux qui ont utilisé la page de désinscription.
+Rien ne part sans l'accord du propriétaire.

@@ -18,7 +18,7 @@ Un plat ou un prix a changé ? Répondez à ce mail, on corrige.
 {signature}
 
 == premier, sans aperçu ==
-Objet : {nom} : votre carte remise en page
+Objet : {nom} : un aperçu gratuit de votre carte
 
 Bonjour,
 
@@ -39,14 +39,14 @@ Bonjour,
 On vous a envoyé un aperçu de votre carte remise en page. Le voici de nouveau :
 {lien}
 
-S'il y a un détail qui ne va pas (une couleur, un plat, un prix), dites-le nous en une ligne et on vous renvoie une version corrigée, gratuitement.
+S'il y a un détail qui ne va pas (une couleur, un plat, un prix), dites-le-nous en une ligne et on vous renvoie une version corrigée, gratuitement.
 
 C'est notre dernier message à ce sujet.
 
 {signature}
 
 == relance, sans aperçu ==
-Objet : Re: {nom} : votre carte remise en page
+Objet : Re: {nom} : un aperçu gratuit de votre carte
 
 Bonjour,
 
@@ -58,7 +58,7 @@ C'est notre dernier message à ce sujet.
 
 == signature ==
 {expediteur}
-La Carte Neuve, une marque de {societe}
+La Carte Neuve ({societe})
 {adresse}
 
 On a trouvé votre adresse sur votre site, {domaine}. Pour ne plus rien recevoir : répondez « stop », ou passez par {desinscription}
