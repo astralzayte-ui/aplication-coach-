@@ -64,27 +64,7 @@ const pied = (base) => `<footer>
   </div>
 </footer>`;
 
-await mkdir(SORTIE, { recursive: true });
-await cp(path.join(ICI, 'public'), SORTIE, { recursive: true });
-
-for (const f of (await readdir(path.join(ICI, 'pages'))).filter((x) => x.endsWith('.html'))) {
-  const nom = f.replace('.html', '');
-  const base = nom === '404' ? '/' : ''; // la page 404 s'affiche à n'importe quelle adresse
-  const source = await readFile(path.join(ICI, 'pages', f), 'utf8');
-  const [, titre] = source.match(/<!-- titre : (.+) -->/) ?? [];
-  const [, resume] = source.match(/<!-- résumé : (.+) -->/) ?? [];
-  if (!titre || !resume) throw new Error(`${f} : il manque le titre ou le résumé`);
-  const corps = source
-    .replace(/<!-- (titre|résumé) : .+ -->\n/g, '')
-    .replace(/\{\{([\w.]+)\}\}/g, (_, k) => {
-      if (valeurs[k] === undefined) throw new Error(`${f} : valeur inconnue ${k}`);
-      return valeurs[k];
-    })
-    .replace(/ (?=[?!:;»€%])/g, '\u00a0').replace(/« /g, '«\u00a0').replace(/€ (?=HT|TTC)/g, '€\u00a0');
-  // En ligne, Netlify reçoit les formulaires. En essai, rien n'est branché et le site le dit.
-  const page = !final ? corps : corps.replace(/<form ([^>]*id="(formulaire|commande)"[^>]*)>/g, (_, attributs, id) =>
-    `<form ${attributs} name="${id}" method="post" action="/merci-demande.html" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="site-web"><input type="hidden" name="form-name" value="${id}"><p hidden><label>Ne pas remplir <input name="site-web" tabindex="-1" autocomplete="off"></label></p>`);
-  await writeFile(path.join(SORTIE, f), `<!DOCTYPE html>
+const habiller = ({ nom, base, titre, resume, corps }) => `<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -97,13 +77,59 @@ for (const f of (await readdir(path.join(ICI, 'pages'))).filter((x) => x.endsWit
 <body class="page-${nom}">
 ${entete(nom, base)}
 <main id="haut">
-${page.trim()}
+${corps.trim()}
 </main>
 ${bulle}
 ${pied(base)}
 <script src="${base}site.js"></script>
 </body>
 </html>
-`);
+`;
+
+const typo = (t) => t.replace(/ (?=[?!:;»€%])/g, '\u00a0').replace(/« /g, '«\u00a0').replace(/€ (?=HT|TTC)/g, '€\u00a0');
+
+await mkdir(SORTIE, { recursive: true });
+await cp(path.join(ICI, 'public'), SORTIE, { recursive: true });
+
+for (const f of (await readdir(path.join(ICI, 'pages'))).filter((x) => x.endsWith('.html'))) {
+  const nom = f.replace('.html', '');
+  const base = nom === '404' ? '/' : ''; // la page 404 s'affiche à n'importe quelle adresse
+  const source = await readFile(path.join(ICI, 'pages', f), 'utf8');
+  const [, titre] = source.match(/<!-- titre : (.+) -->/) ?? [];
+  const [, resume] = source.match(/<!-- résumé : (.+) -->/) ?? [];
+  if (!titre || !resume) throw new Error(`${f} : il manque le titre ou le résumé`);
+  const corps = typo(source
+    .replace(/<!-- (titre|résumé) : .+ -->\n/g, '')
+    .replace(/\{\{([\w.]+)\}\}/g, (_, k) => {
+      if (valeurs[k] === undefined) throw new Error(`${f} : valeur inconnue ${k}`);
+      return valeurs[k];
+    }));
+  // En ligne, Netlify reçoit les formulaires. En essai, rien n'est branché et le site le dit.
+  const page = !final ? corps : corps.replace(/<form ([^>]*id="(formulaire|commande|desinscription)"[^>]*)>/g, (_, attributs, id) =>
+    `<form ${attributs} name="${id}" method="post" action="/${id === 'desinscription' ? 'desinscription-faite' : 'merci-demande'}.html" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="site-web"><input type="hidden" name="form-name" value="${id}"><p hidden><label>Ne pas remplir <input name="site-web" tabindex="-1" autocomplete="off"></label></p>`);
+  await writeFile(path.join(SORTIE, f), habiller({ nom, base, titre, resume, corps: page }));
 }
+
+// Les aperçus envoyés aux restaurants : une page par restaurant, à une adresse impossible à deviner.
+// Ils viennent de prospection/sortie, jamais envoyé sur le dépôt public.
+const APERCUS = path.join(ICI, '..', 'prospection', 'sortie', 'apercus');
+const apercus = existsSync(path.join(APERCUS, 'apercus.json')) ? JSON.parse(await readFile(path.join(APERCUS, 'apercus.json'), 'utf8')) : [];
+if (apercus.length) await mkdir(path.join(SORTIE, 'apercu'), { recursive: true });
+for (const a of apercus) {
+  for (const i of a.images) await cp(path.join(APERCUS, i), path.join(SORTIE, 'apercu', i));
+  await writeFile(path.join(SORTIE, 'apercu', `${a.code}.html`), habiller({
+    nom: 'restaurant', base: '../', titre: `Votre carte, ${net(a.nom)}`, resume: 'Votre aperçu gratuit, à relire avant toute impression.',
+    corps: typo(`<section class="large apercu">
+  <div class="mot">
+    <h1>${net(a.nom)} : votre carte, remise en page</h1>
+    <p>On a repris les plats et les prix lus sur votre site le ${a.date}. C'est un essai : on change ce que vous voulez, et rien n'est imprimé sans votre accord écrit.</p>
+    <p class="prix"><b>${valeurs['ht.50']} HT</b> les 50 cartes A4 résistantes à l'eau, livraison en France comprise</p>
+    <a class="bouton" href="../commande.html#50">Commander 50 cartes</a>
+    <p>Un plat ou un prix à corriger ? Répondez simplement à notre email. ${valeurs.retouches} sont incluses.</p>
+    <p class="mention">Vous préférez qu'on retire cette page ? <a href="../desinscription.html">Dites-le nous ici</a>, et on ne vous écrira plus.</p>
+  </div>
+  <div class="feuilles">${a.images.map((i, n) => `<img src="${i}" width="900" height="1273" alt="Aperçu de la carte de ${net(a.nom)}, ${n ? 'verso' : 'recto'}">`).join('')}</div>
+</section>`) }));
+}
+if (apercus.length) console.log(`${apercus.length} aperçus ajoutés.`);
 console.log(manque.length ? `Site d'essai construit. Il manque encore : ${manque.join(', ')}` : 'Site complet construit.');

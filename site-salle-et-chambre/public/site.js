@@ -80,6 +80,21 @@
     }
   });
 
+  $('desinscription')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    const etat = $('etat-desinscription');
+    const souci = verifier([[$('d-email'), EMAIL.test($('d-email').value.trim()), 'L’email n’est pas complet.']]);
+    if (souci) { signaler(etat, souci); return; }
+    if (!branche(f)) { etat.textContent = 'Le formulaire n’est pas encore branché : rien n’a été envoyé.'; return; }
+    try {
+      await envoyer(f);
+      location.href = 'desinscription-faite.html';
+    } catch {
+      etat.textContent = 'L’envoi n’a pas marché. Répondez « stop » à notre email, ça marche aussi.';
+    }
+  });
+
   const commande = $('commande');
   if (commande) {
     const montrer = () => {
