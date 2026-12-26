@@ -1,6 +1,6 @@
 """Préparer les deux campagnes : python mails.py     lit mails.txt, écrit sortie/envoi/*.csv et *.txt
 
-Rien n'est envoyé. Les adresses de sortie/stop.txt et sortie/adresses-refusees.txt sont retirées. Le nom, la société et l'adresse viennent du fichier privé du site.
+Rien n'est envoyé. Les adresses de sortie/stop.txt, adresses-refusees.txt et adresses-incertaines.txt sont laissées de côté. Le nom, la société et l'adresse viennent du fichier privé du site.
 """
 
 from __future__ import annotations
@@ -53,12 +53,13 @@ def main() -> None:
     fixes = {"signature": modeles["signature"], "site": SITE, "prix": f"{offres['offres']['50']['ht']} €",
              "delai": offres["delais"]["apercu"], "expediteur": s["responsable"], "societe": s["nom_legal"], "adresse": s["adresse"],
              "desinscription": f"{SITE}/desinscription", "confidentialite": f"{SITE}/confidentialite"}
-    stop, refusees = une_par_ligne("stop.txt"), une_par_ligne("adresses-refusees.txt")
+    ecartees = {"a dit stop": une_par_ligne("stop.txt"), "adresse refusée": une_par_ligne("adresses-refusees.txt"),
+                "adresse incertaine, en attente": une_par_ligne("adresses-incertaines.txt")}
     campagnes: dict[str, list[dict]] = {"avec aperçu": [], "sans aperçu": []}
     bilan = Counter()
     for r in json.loads((SORTIE / "liste.json").read_text()):
-        if r["email"].lower() in stop | refusees:
-            bilan["a dit stop" if r["email"].lower() in stop else "adresse refusée"] += 1
+        if raison := next((k for k, v in ecartees.items() if r["email"].lower() in v), None):
+            bilan[raison] += 1
             continue
         a = apercus.get(r["site"])
         campagnes["avec aperçu" if a else "sans aperçu"].append({

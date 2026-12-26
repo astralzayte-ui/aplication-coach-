@@ -25,8 +25,8 @@ node ../site-salle-et-chambre/construire.mjs --final   # met chaque aperçu sur 
 ```
 
 - Un restaurant sans aperçu sûr reçoit le mail qui en propose un. `sortie/sans-apercu.txt` : cartes écartées à l'œil.
-- `sortie/adresses-refusees.txt` : adresses que la vérification refuse. `sortie/stop.txt` : ceux qui ont dit stop.
-  Les deux sont retirées des campagnes par `mails.py`.
+- Adresses laissées de côté par `mails.py` : `sortie/stop.txt` (ont dit stop), `sortie/adresses-refusees.txt` (la boîte
+  n'existe pas), `sortie/adresses-incertaines.txt` (le serveur ne le dit pas : à écrire plus tard, en petit nombre).
 - Les textes se changent dans `mails.txt`.
 
 ## L'envoi
