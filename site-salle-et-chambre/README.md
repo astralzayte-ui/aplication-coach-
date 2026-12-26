@@ -1,4 +1,4 @@
-# Site Salle & Chambre
+# Site La Carte Neuve
 
 - `pages/` : le texte de chaque page. `public/` : style, script, images et polices.
 - `offres.json` : les prix, les délais et le nombre de retouches, à un seul endroit.
