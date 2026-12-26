@@ -38,6 +38,14 @@ NODE_USE_ENV_PROXY=1 node paiement.mjs https://le-domaine.com
 
 Les adresses créées vont dans `liens.json`. Le client y donne son adresse de livraison et son numéro de TVA, puis Stripe lui envoie sa facture.
 
+PayPal : les liens se créent à la main dans le compte PayPal (« Payment Links »), puis s'ajoutent dans `liens.json` :
+
+```json
+"paypal": { "50": "https://www.paypal.com/ncp/payment/…", "100": "https://www.paypal.com/ncp/payment/…" }
+```
+
+Le choix « PayPal » n'apparaît sur la page de commande que si ces deux liens sont là. PayPal n'envoie pas de facture : il faut en faire une pour chaque vente PayPal, avec le numéro de TVA reçu par le formulaire de commande et la mention d'autoliquidation. Pour essayer avec d'autres liens : `LIENS=/chemin/essai.json node construire.mjs`.
+
 En version `--final`, les deux formulaires (`formulaire` et `commande`) sont reçus par Netlify Forms. Il faut activer la détection des formulaires sur le site Netlify et la notification par email.
 
 Le site reste en `noindex` tant qu'il n'est pas complet.

@@ -15,7 +15,7 @@ const net = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const euros = (n) => `${n.toLocaleString('fr-FR', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })} €`;
 
 const o = await lire('offres.json');
-const liens = await lire('liens.json');
+const liens = await JSON.parse(await readFile(process.env.LIENS ?? path.join(ICI, 'liens.json'), 'utf8'));
 const s = await lire(existsSync(path.join(ICI, 'societe.prive.json')) ? 'societe.prive.json' : 'societe.json');
 
 // Un numéro marocain ou français compte 9 chiffres après l'indicatif : un numéro incomplet compte comme manquant.
@@ -24,6 +24,7 @@ const joignable = /^(212|33)\d{9}$/.test(chiffres);
 const manque = Object.entries(s).filter(([k, v]) => !v || v === VIDE || (k === 'telephone' && !joignable)).map(([k]) => k);
 const final = process.argv.includes('--final');
 if (final) manque.push(...['50', '100'].filter((k) => !liens.stripe[k]).map((k) => `lien de paiement ${k}`));
+if (final && liens.paypal) manque.push(...['50', '100'].filter((k) => !/^https:\/\/www\.paypal\.com\/ncp\/payment\/\w+$/.test(liens.paypal[k] ?? '')).map((k) => `lien PayPal ${k}`));
 if (final && manque.length) {
   console.error(`Impossible de mettre en ligne, il manque : ${manque.join(', ')}`);
   process.exit(1);
@@ -38,6 +39,7 @@ for (const [k, v] of Object.entries(o.delais)) valeurs[`delai.${k}`] = v;
 for (const [k, v] of Object.entries(o.offres)) {
   valeurs[`ht.${k}`] = euros(v.ht);
   valeurs[`lien.${k}`] = net(liens.stripe[k]?.url ?? '');
+  valeurs[`paypal.${k}`] = net(liens.paypal?.[k] ?? '');
 }
 for (const [k, v] of Object.entries(s)) valeurs[`societe.${k}`] = manque.includes(k) ? '<mark>à venir</mark>' : net(v);
 
@@ -100,6 +102,7 @@ for (const f of (await readdir(path.join(ICI, 'pages'))).filter((x) => x.endsWit
   if (!titre || !resume) throw new Error(`${f} : il manque le titre ou le résumé`);
   const corps = typo(source
     .replace(/<!-- (titre|résumé) : .+ -->\n/g, '')
+    .replace(/\s*<!-- si paypal -->([\s\S]*?)<!-- fin paypal -->/g, liens.paypal ? '$1' : '')
     .replace(/\{\{([\w.]+)\}\}/g, (_, k) => {
       if (valeurs[k] === undefined) throw new Error(`${f} : valeur inconnue ${k}`);
       return valeurs[k];
@@ -126,7 +129,7 @@ for (const a of apercus) {
     <p class="prix"><b>${valeurs['ht.50']} HT</b> les 50 cartes A4 résistantes à l'eau, livraison en France comprise</p>
     <a class="bouton" href="../commande.html#50">Commander 50 cartes</a>
     <p>Un plat manque, ou un prix a changé ? Répondez simplement à notre email. ${valeurs.retouches} sont incluses.</p>
-    <p class="mention">Vous préférez qu'on retire cette page ? <a href="../desinscription.html">Dites-le nous ici</a>, et on ne vous écrira plus.</p>
+    <p class="mention">Vous préférez qu'on retire cette page ? <a href="../desinscription.html">Dites-le-nous ici</a>, et on ne vous écrira plus.</p>
   </div>
   <div class="feuilles">${a.images.map((i, n) => `<img src="${i}" width="900" height="1273" alt="Aperçu de la carte de ${net(a.nom)}, ${n ? 'verso' : 'recto'}">`).join('')}</div>
 </section>`) }));

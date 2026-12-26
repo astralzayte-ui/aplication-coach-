@@ -23,6 +23,7 @@
   };
 
   const $ = (id) => document.getElementById(id);
+  const TVA = /^FR[0-9A-Z]{2}\d{9}$/;
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   // Rend le premier champ à corriger et le message, ou rien si tout va bien.
@@ -97,8 +98,10 @@
 
   const commande = $('commande');
   if (commande) {
+    const parPaypal = () => commande.elements.paiement?.value === 'paypal';
     const montrer = () => {
       for (const d of document.querySelectorAll('[data-recap]')) d.hidden = d.dataset.recap !== commande.offre.value;
+      if ($('tva')) $('tva').hidden = !parPaypal(); // la page Stripe demande déjà ce numéro, pas celle de PayPal
     };
     const choisir = () => {
       const voulu = $(`offre-${location.hash.slice(1)}`);
@@ -115,14 +118,17 @@
       const souci = verifier([
         [$('c-restaurant'), $('c-restaurant').value.trim(), 'Il manque le nom du restaurant.'],
         [$('c-email'), EMAIL.test($('c-email').value.trim()), 'L’email n’est pas complet.'],
+        ...(parPaypal() ? [[$('c-tva'), TVA.test($('c-tva').value.replace(/[\s.]/g, '').toUpperCase()), 'Le numéro de TVA commence par FR, suivi de 11 caractères.']] : []),
         [$('c-mesure'), $('c-mesure').checked, 'Cochez la case « faite sur mesure » pour continuer.'],
       ]);
       if (souci) { signaler(etat, souci); return; }
-      const { lien } = commande.querySelector('[name=offre]:checked').dataset;
+      const { lien: carte, paypal } = commande.querySelector('[name=offre]:checked').dataset;
+      const lien = parPaypal() ? paypal : carte;
       if (!lien) { etat.textContent = 'Le paiement n’est pas encore ouvert : rien n’a été débité.'; return; }
       // On garde la trace de la case cochée. Si l'enregistrement échoue, le client peut quand même payer :
       // la phrase « sur mesure » est aussi écrite sur la page de paiement.
       if (branche(commande)) await envoyer(commande).catch(() => {});
+      if (parPaypal()) { location.href = lien; return; }
       const page = new URL(lien);
       const nom = $('c-restaurant').value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
       page.searchParams.set('prefilled_email', $('c-email').value.trim());

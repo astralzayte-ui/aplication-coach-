@@ -6,17 +6,23 @@
     <p>À faire une fois votre aperçu validé. Pas encore d'aperçu ? <a href="index.html#apercu">Demandez-le gratuitement</a>.</p>
     <fieldset>
       <legend>Votre formule</legend>
-      <label class="option"><input type="radio" name="offre" id="offre-50" value="50" data-lien="{{lien.50}}" checked><span><b>50 cartes</b> {{ht.50}} HT</span></label>
-      <label class="option"><input type="radio" name="offre" id="offre-100" value="100" data-lien="{{lien.100}}"><span><b>100 cartes</b> {{ht.100}} HT</span></label>
+      <label class="option"><input type="radio" name="offre" id="offre-50" value="50" data-lien="{{lien.50}}" data-paypal="{{paypal.50}}" checked><span><b>50 cartes</b> {{ht.50}} HT</span></label>
+      <label class="option"><input type="radio" name="offre" id="offre-100" value="100" data-lien="{{lien.100}}" data-paypal="{{paypal.100}}"><span><b>100 cartes</b> {{ht.100}} HT</span></label>
     </fieldset>
     <label for="c-restaurant">Nom du restaurant</label><input id="c-restaurant" name="restaurant" autocomplete="organization" required>
     <label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required>
+    <!-- si paypal --><fieldset>
+      <legend>Votre paiement</legend>
+      <label class="option"><input type="radio" name="paiement" id="p-carte" value="carte" checked><span><b>Carte</b> Apple Pay, Google Pay</span></label>
+      <label class="option"><input type="radio" name="paiement" id="p-paypal" value="paypal"><span><b>PayPal</b></span></label>
+    </fieldset>
+    <div id="tva" hidden><label for="c-tva">Numéro de TVA</label><input id="c-tva" name="tva" placeholder="FR 12 345678901" autocomplete="off" aria-describedby="tva-aide"><p class="mention" id="tva-aide">Il figure sur votre facture.</p></div><!-- fin paypal -->
   </div>
   <div class="recap">
     <h2>Récapitulatif</h2>
     <dl data-recap="50"><dt>50 cartes A4</dt><dd>{{ht.50}} HT</dd><dt>TVA</dt><dd>Autoliquidation</dd><dt>Livraison en France métropolitaine</dt><dd>Comprise</dd><dt class="total">Total à payer</dt><dd class="total">{{ht.50}}</dd></dl>
     <dl data-recap="100" hidden><dt>100 cartes A4</dt><dd>{{ht.100}} HT</dd><dt>TVA</dt><dd>Autoliquidation</dd><dt>Livraison en France métropolitaine</dt><dd>Comprise</dd><dt class="total">Total à payer</dt><dd class="total">{{ht.100}}</dd></dl>
-    <ul class="coches"><li>{{retouches}} incluses</li><li>Livrées en {{delai.livraison}} après votre accord et le paiement</li><li>Adresse de livraison, nom de la société et numéro de TVA demandés à l'étape suivante</li></ul>
+    <ul class="coches"><li>{{retouches}} incluses</li><li>Livrées en {{delai.livraison}} après votre accord et le paiement</li><li>Adresse de livraison et informations de facturation demandées à l'étape suivante</li></ul>
     <label class="case"><input type="checkbox" id="c-mesure" name="sur_mesure" required><span>J'ai compris que ma carte est faite sur mesure et ne peut pas être reprise.</span></label>
     <button class="bouton">Commander et payer</button>
     <p class="mention">{{moyens}}. En payant, vous acceptez nos <a href="cgv.html">conditions de vente</a>.</p>
