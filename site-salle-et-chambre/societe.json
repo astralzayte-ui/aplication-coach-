@@ -1,15 +1,12 @@
 {
-  "marque": "Salle & Chambre",
   "nom_legal": "À REMPLIR",
-  "forme": "LLC de droit américain",
-  "etat": "À REMPLIR",
+  "forme": "À REMPLIR",
+  "creation": "À REMPLIR",
   "numero": "À REMPLIR",
   "adresse": "À REMPLIR",
-  "telephone": "À REMPLIR",
-  "email": "À REMPLIR",
+  "agent": "À REMPLIR",
   "responsable": "À REMPLIR",
-  "tva": "À REMPLIR",
-  "taxes_client": "À REMPLIR",
-  "retours": "À REMPLIR",
-  "droit": "À REMPLIR"
+  "email": "À REMPLIR",
+  "telephone": "À REMPLIR",
+  "service_client": "À REMPLIR"
 }

@@ -1,0 +1,27 @@
+<!-- titre : Commander mes cartes -->
+<!-- résumé : Récapitulatif de la commande : formule, prix HT et TTC, délais, retouches, puis paiement en ligne. -->
+<form class="large commande" id="commande" novalidate>
+  <div class="choix">
+    <h1>Commander mes cartes</h1>
+    <p>À faire une fois votre aperçu validé. Pas encore d'aperçu ? <a href="index.html#apercu">Demandez-le gratuitement</a>.</p>
+    <fieldset>
+      <legend>Votre formule</legend>
+      <label class="option"><input type="radio" name="offre" id="offre-50" value="50" checked><span><b>50 cartes</b> {{ht.50}} HT</span></label>
+      <label class="option"><input type="radio" name="offre" id="offre-100" value="100"><span><b>100 cartes</b> {{ht.100}} HT</span></label>
+    </fieldset>
+    <label for="c-restaurant">Nom du restaurant</label><input id="c-restaurant" name="restaurant" autocomplete="organization" required>
+    <label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required>
+    <label for="c-entreprise">Entreprise à mettre sur la facture (facultatif)</label><input id="c-entreprise" name="entreprise">
+    <label for="c-tva">Numéro de TVA (facultatif)</label><input id="c-tva" name="numero_tva" placeholder="FR…">
+  </div>
+  <div class="recap">
+    <h2>Récapitulatif</h2>
+    <dl data-recap="50"><dt>50 cartes A4</dt><dd>{{ht.50}} HT</dd><dt>TVA à {{tva}}</dt><dd>{{montant_tva.50}}</dd><dt>Livraison en France métropolitaine</dt><dd>Comprise</dd><dt class="total">Total TTC</dt><dd class="total">{{ttc.50}}</dd></dl>
+    <dl data-recap="100" hidden><dt>100 cartes A4</dt><dd>{{ht.100}} HT</dd><dt>TVA à {{tva}}</dt><dd>{{montant_tva.100}}</dd><dt>Livraison en France métropolitaine</dt><dd>Comprise</dd><dt class="total">Total TTC</dt><dd class="total">{{ttc.100}}</dd></dl>
+    <ul class="coches"><li>{{retouches}} incluses</li><li>Livrées en {{delai.livraison}} après votre accord et le paiement</li><li>Adresse de livraison demandée à l'étape suivante</li></ul>
+    <label class="case"><input type="checkbox" id="c-mesure" name="sur_mesure" required><span>J'ai compris que ma carte est faite sur mesure et ne peut pas être reprise.</span></label>
+    <button class="bouton">Commander et payer</button>
+    <p class="mention">Carte bancaire, Apple Pay, Google Pay ou PayPal. En payant, vous acceptez nos <a href="cgv.html">conditions de vente</a>.</p>
+    <p class="etat" id="etat-commande" role="status"></p>
+  </div>
+</form>

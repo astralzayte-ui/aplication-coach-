@@ -1,0 +1,15 @@
+{
+  "marque": "Salle & Chambre",
+  "tva": 20,
+  "retouches": "3 séries de retouches",
+  "delais": {
+    "apercu": "2 jours ouvrés",
+    "retouche": "1 jour ouvré",
+    "livraison": "10 jours ouvrés"
+  },
+  "offres": {
+    "50": { "nom": "50 cartes", "ht": 249 },
+    "100": { "nom": "100 cartes", "ht": 329 },
+    "reimpression": { "nom": "50 cartes corrigées", "ht": 149 }
+  }
+}
