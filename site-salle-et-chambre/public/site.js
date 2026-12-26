@@ -101,7 +101,7 @@
     const parPaypal = () => commande.elements.paiement?.value === 'paypal';
     const montrer = () => {
       for (const d of document.querySelectorAll('[data-recap]')) d.hidden = d.dataset.recap !== commande.offre.value;
-      if ($('tva')) $('tva').hidden = !parPaypal(); // la page Stripe demande déjà ce numéro, pas celle de PayPal
+      if ($('facturation')) $('facturation').hidden = !parPaypal(); // la page Stripe demande déjà tout ça
     };
     const choisir = () => {
       const voulu = $(`offre-${location.hash.slice(1)}`);
@@ -118,17 +118,37 @@
       const souci = verifier([
         [$('c-restaurant'), $('c-restaurant').value.trim(), 'Il manque le nom du restaurant.'],
         [$('c-email'), EMAIL.test($('c-email').value.trim()), 'L’email n’est pas complet.'],
-        ...(parPaypal() ? [[$('c-tva'), TVA.test($('c-tva').value.replace(/[\s.]/g, '').toUpperCase()), 'Le numéro de TVA commence par FR, suivi de 11 caractères.']] : []),
+        ...(parPaypal() ? [
+          [$('c-societe'), $('c-societe').value.trim(), 'Il manque le nom de la société.'],
+          [$('c-adresse'), $('c-adresse').value.trim(), 'Il manque l’adresse.'],
+          [$('c-cp'), /^\d{5}$/.test($('c-cp').value.replace(/\s/g, '')), 'Le code postal compte 5 chiffres.'],
+          [$('c-ville'), $('c-ville').value.trim(), 'Il manque la ville.'],
+          [$('c-tva'), TVA.test($('c-tva').value.replace(/[\s.]/g, '').toUpperCase()), 'Le numéro de TVA commence par FR, suivi de 11 caractères.'],
+        ] : []),
         [$('c-mesure'), $('c-mesure').checked, 'Cochez la case « faite sur mesure » pour continuer.'],
       ]);
       if (souci) { signaler(etat, souci); return; }
-      const { lien: carte, paypal } = commande.querySelector('[name=offre]:checked').dataset;
-      const lien = parPaypal() ? paypal : carte;
+      const { lien, paypal } = commande.querySelector('[name=offre]:checked').dataset;
       if (!lien) { etat.textContent = 'Le paiement n’est pas encore ouvert : rien n’a été débité.'; return; }
       // On garde la trace de la case cochée. Si l'enregistrement échoue, le client peut quand même payer :
       // la phrase « sur mesure » est aussi écrite sur la page de paiement.
       if (branche(commande)) await envoyer(commande).catch(() => {});
-      if (parPaypal()) { location.href = lien; return; }
+      if (parPaypal()) {
+        const bouton = commande.querySelector('button');
+        bouton.disabled = true; // un double clic créerait deux factures
+        etat.textContent = 'On prépare votre facture PayPal…';
+        try {
+          const r = await fetch('/api/paypal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(commande))), signal: AbortSignal.timeout(20000) });
+          const { url, erreur } = await r.json();
+          if (r.status !== 400) { location.href = url ?? paypal; return; }
+          etat.textContent = erreur; // une réponse du client est à corriger
+        } catch {
+          location.href = paypal; // la facture automatique ne marche pas : le client peut payer quand même
+          return;
+        }
+        bouton.disabled = false;
+        return;
+      }
       const page = new URL(lien);
       const nom = $('c-restaurant').value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
       page.searchParams.set('prefilled_email', $('c-email').value.trim());

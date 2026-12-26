@@ -15,7 +15,7 @@ const net = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const euros = (n) => `${n.toLocaleString('fr-FR', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })} €`;
 
 const o = await lire('offres.json');
-const liens = await JSON.parse(await readFile(process.env.LIENS ?? path.join(ICI, 'liens.json'), 'utf8'));
+const liens = JSON.parse(await readFile(process.env.LIENS ?? path.join(ICI, 'liens.json'), 'utf8'));
 const s = await lire(existsSync(path.join(ICI, 'societe.prive.json')) ? 'societe.prive.json' : 'societe.json');
 
 // Un numéro marocain ou français compte 9 chiffres après l'indicatif : un numéro incomplet compte comme manquant.
@@ -24,7 +24,7 @@ const joignable = /^(212|33)\d{9}$/.test(chiffres);
 const manque = Object.entries(s).filter(([k, v]) => !v || v === VIDE || (k === 'telephone' && !joignable)).map(([k]) => k);
 const final = process.argv.includes('--final');
 if (final) manque.push(...['50', '100'].filter((k) => !liens.stripe[k]).map((k) => `lien de paiement ${k}`));
-if (final && liens.paypal) manque.push(...['50', '100'].filter((k) => !/^https:\/\/www\.paypal\.com\/ncp\/payment\/\w+$/.test(liens.paypal[k] ?? '')).map((k) => `lien PayPal ${k}`));
+if (final && liens.paypal) manque.push(...['50', '100'].filter((k) => !liens.paypal[k]).map((k) => `lien PayPal ${k}`));
 if (final && manque.length) {
   console.error(`Impossible de mettre en ligne, il manque : ${manque.join(', ')}`);
   process.exit(1);

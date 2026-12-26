@@ -16,13 +16,20 @@
       <label class="option"><input type="radio" name="paiement" id="p-carte" value="carte" checked><span><b>Carte</b> Apple Pay, Google Pay</span></label>
       <label class="option"><input type="radio" name="paiement" id="p-paypal" value="paypal"><span><b>PayPal</b></span></label>
     </fieldset>
-    <div id="tva" hidden><label for="c-tva">Numéro de TVA</label><input id="c-tva" name="tva" placeholder="FR 12 345678901" autocomplete="off" aria-describedby="tva-aide"><p class="mention" id="tva-aide">Il figure sur votre facture.</p></div><!-- fin paypal -->
+    <div id="facturation" hidden>
+      <label for="c-societe">Nom de la société</label><input id="c-societe" name="societe" autocomplete="organization">
+      <label for="c-adresse">Adresse de livraison</label><input id="c-adresse" name="adresse" autocomplete="street-address">
+      <label for="c-cp">Code postal</label><input id="c-cp" name="code_postal" inputmode="numeric" autocomplete="postal-code">
+      <label for="c-ville">Ville</label><input id="c-ville" name="ville" autocomplete="address-level2">
+      <label for="c-tva">Numéro de TVA</label><input id="c-tva" name="tva" placeholder="FR 12 345678901" autocomplete="off" aria-describedby="tva-aide">
+      <p class="mention" id="tva-aide">Ces informations figurent sur votre facture. Le paiement apparaît au nom de {{societe.nom_legal}}.</p>
+    </div><!-- fin paypal -->
   </div>
   <div class="recap">
     <h2>Récapitulatif</h2>
     <dl data-recap="50"><dt>50 cartes A4</dt><dd>{{ht.50}} HT</dd><dt>TVA</dt><dd>Autoliquidation</dd><dt>Livraison en France métropolitaine</dt><dd>Comprise</dd><dt class="total">Total à payer</dt><dd class="total">{{ht.50}}</dd></dl>
     <dl data-recap="100" hidden><dt>100 cartes A4</dt><dd>{{ht.100}} HT</dd><dt>TVA</dt><dd>Autoliquidation</dd><dt>Livraison en France métropolitaine</dt><dd>Comprise</dd><dt class="total">Total à payer</dt><dd class="total">{{ht.100}}</dd></dl>
-    <ul class="coches"><li>{{retouches}} incluses</li><li>Livrées en {{delai.livraison}} après votre accord et le paiement</li><li>Adresse de livraison et informations de facturation demandées à l'étape suivante</li></ul>
+    <ul class="coches"><li>{{retouches}} incluses</li><li>Livrées en {{delai.livraison}} après votre accord et le paiement</li><li>Facture envoyée par email</li></ul>
     <label class="case"><input type="checkbox" id="c-mesure" name="sur_mesure" required><span>J'ai compris que ma carte est faite sur mesure et ne peut pas être reprise.</span></label>
     <button class="bouton">Commander et payer</button>
     <p class="mention">{{moyens}}. En payant, vous acceptez nos <a href="cgv.html">conditions de vente</a>.</p>

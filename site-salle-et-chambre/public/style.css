@@ -159,8 +159,8 @@ mark{background:var(--jaune);color:inherit;padding:0 6px}
 .commande{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(28px,5vw,72px);align-items:start;padding-block:clamp(36px,6vw,72px)}
 .choix{display:grid;gap:8px}
 .choix>p{margin:8px 0 12px}
-.choix>label,#tva>label{font-weight:700;margin-top:10px}
-.choix>input,#tva>input{min-height:48px;padding:0 14px;border:2px solid var(--encre);background:#fff;color:var(--encre);font:16px Figtree,sans-serif}
+.choix>label,#facturation>label{font-weight:700;margin-top:10px}
+.choix>input,#facturation>input{min-height:48px;padding:0 14px;border:2px solid var(--encre);background:#fff;color:var(--encre);font:16px Figtree,sans-serif}
 fieldset{display:grid;gap:10px;margin:0;padding:0;border:0}
 legend{font-weight:700;padding:0;margin-bottom:8px}
 .option{display:flex;gap:14px;align-items:center;min-height:56px;padding:0 18px;border:2px solid #3b123640;cursor:pointer}
@@ -214,4 +214,4 @@ footer{padding-bottom:88px}
 .feuilles{display:grid;gap:24px}.feuilles img{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 2px 6px #3b123626,0 18px 40px #3b12361f}
 @media(max-width:820px){.apercu{grid-template-columns:1fr;padding-block:24px 96px}.apercu .mot{position:static}}
 .court label{font-weight:700}.court input{min-height:48px;padding:0 14px;border:2px solid var(--encre);border-radius:0;background:#fff;color:var(--encre);font:16px Figtree,sans-serif}
-.choix input+fieldset{margin-top:22px}#tva:not([hidden]){display:grid;gap:8px}#tva .mention{margin:0}
+.choix input+fieldset{margin-top:22px}#facturation:not([hidden]){display:grid;gap:8px}#facturation .mention{margin:0}

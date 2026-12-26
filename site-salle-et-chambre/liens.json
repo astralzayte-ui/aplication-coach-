@@ -19,5 +19,8 @@
       "site": "https://lacarteneuve.com"
     }
   },
-  "paypal": null
+  "paypal": {
+    "50": "https://www.paypal.com/ncp/payment/RG3GDRXR58Z3W",
+    "100": "https://www.paypal.com/ncp/payment/QDB3HACLZ4U6A"
+  }
 }
