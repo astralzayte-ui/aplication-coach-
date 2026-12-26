@@ -15,20 +15,29 @@ const net = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const euros = (n) => `${n.toLocaleString('fr-FR', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })} €`;
 
 const o = await lire('offres.json');
+const liens = await lire('liens.json');
 const s = await lire(existsSync(path.join(ICI, 'societe.prive.json')) ? 'societe.prive.json' : 'societe.json');
 
-const manque = Object.entries(s).filter(([, v]) => !v || v === VIDE).map(([k]) => k);
-if (process.argv.includes('--final') && manque.length) {
+// Un numéro marocain ou français compte 9 chiffres après l'indicatif : un numéro incomplet compte comme manquant.
+const chiffres = String(s.telephone).replace(/\D/g, '');
+const joignable = /^(212|33)\d{9}$/.test(chiffres);
+const manque = Object.entries(s).filter(([k, v]) => !v || v === VIDE || (k === 'telephone' && !joignable)).map(([k]) => k);
+const final = process.argv.includes('--final');
+if (final) manque.push(...['50', '100'].filter((k) => !liens.stripe[k]).map((k) => `lien de paiement ${k}`));
+if (final && manque.length) {
   console.error(`Impossible de mettre en ligne, il manque : ${manque.join(', ')}`);
   process.exit(1);
 }
 
-const valeurs = { marque: net(o.marque), retouches: o.retouches, tva: `${o.tva} %` };
+const valeurs = { marque: net(o.marque), retouches: o.retouches,
+  // On n'annonce PayPal que s'il est branché.
+  moyens: liens.paypal ? 'Carte bancaire, Apple Pay, Google Pay ou PayPal' : 'Carte bancaire, Apple Pay ou Google Pay',
+  encaisseurs: liens.paypal ? 'Stripe et PayPal' : 'Stripe',
+};
 for (const [k, v] of Object.entries(o.delais)) valeurs[`delai.${k}`] = v;
 for (const [k, v] of Object.entries(o.offres)) {
   valeurs[`ht.${k}`] = euros(v.ht);
-  valeurs[`ttc.${k}`] = euros(Math.round(v.ht * (100 + o.tva)) / 100);
-  valeurs[`montant_tva.${k}`] = euros(Math.round(v.ht * o.tva) / 100);
+  valeurs[`lien.${k}`] = net(liens.stripe[k]?.url ?? '');
 }
 for (const [k, v] of Object.entries(s)) valeurs[`societe.${k}`] = manque.includes(k) ? '<mark>à venir</mark>' : net(v);
 
@@ -38,6 +47,9 @@ const entete = (nom, base) => `<header class="barre">
   ${nom === 'commande' ? '' : `<a class="bouton" href="${base}index.html#apercu">Créer ma carte</a>`}
 </header>`;
 
+const whatsapp = `https://wa.me/${chiffres}?text=${encodeURIComponent("Bonjour, j'ai une question sur ma carte.")}`;
+const bulle = joignable ? `<a class="bulle" href="${whatsapp}" target="_blank" rel="noopener" aria-label="Nous écrire sur WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H10l-5 4v-4H4z"/></svg><span>Une question ?</span></a>` : '';
+
 const pied = (base) => `<footer>
   <div class="large">
     <a class="logo" href="${base}index.html">${valeurs.marque}</a>
@@ -46,7 +58,8 @@ const pied = (base) => `<footer>
       <li><a href="${base}qui-sommes-nous.html">Qui sommes-nous</a></li>
       <li><a href="${base}cgv.html">Conditions de vente</a></li>
       <li><a href="${base}mentions-legales.html">Mentions légales</a></li>
-      <li><a href="${base}confidentialite.html">Confidentialité</a></li>
+      <li><a href="${base}confidentialite.html">Confidentialité</a></li>${joignable ? `
+      <li><a href="${whatsapp}" target="_blank" rel="noopener">WhatsApp</a></li>` : ''}
     </ul>
   </div>
 </footer>`;
@@ -68,6 +81,9 @@ for (const f of (await readdir(path.join(ICI, 'pages'))).filter((x) => x.endsWit
       return valeurs[k];
     })
     .replace(/ (?=[?!:;»€%])/g, '\u00a0').replace(/« /g, '«\u00a0').replace(/€ (?=HT|TTC)/g, '€\u00a0');
+  // En ligne, Netlify reçoit les formulaires. En essai, rien n'est branché et le site le dit.
+  const page = !final ? corps : corps.replace(/<form ([^>]*id="(formulaire|commande)"[^>]*)>/g, (_, attributs, id) =>
+    `<form ${attributs} name="${id}" method="post" action="/merci-demande.html" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="site-web"><input type="hidden" name="form-name" value="${id}"><p hidden><label>Ne pas remplir <input name="site-web" tabindex="-1" autocomplete="off"></label></p>`);
   await writeFile(path.join(SORTIE, f), `<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -81,8 +97,9 @@ for (const f of (await readdir(path.join(ICI, 'pages'))).filter((x) => x.endsWit
 <body class="page-${nom}">
 ${entete(nom, base)}
 <main id="haut">
-${corps.trim()}
+${page.trim()}
 </main>
+${bulle}
 ${pied(base)}
 <script src="${base}site.js"></script>
 </body>

@@ -193,3 +193,17 @@ footer li a{display:inline-flex;align-items:center;min-height:44px;font-size:15p
   .texte dl{grid-template-columns:1fr}.texte dt{padding-bottom:0;border:0}.texte dd{padding-top:2px}
 }
 @media(prefers-reduced-motion:reduce){.colle{transition:none}}
+
+/* bulle de contact : à l'opposé du bouton d'achat, et cachée en même temps que le bouton collé sur téléphone */
+.bulle{position:fixed;z-index:5;right:24px;bottom:24px;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px 0 18px;border-radius:26px;background:var(--encre);color:#fff;font-weight:700;text-decoration:none;border:2px solid #fff;box-shadow:0 4px 18px #3b123655;transition:transform .2s,visibility .2s}
+.bulle:hover{background:#5a2553}
+.bulle svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.page-commande .bulle{right:auto;left:24px}
+footer{padding-bottom:88px}
+@media(max-width:860px){
+  .bulle{right:16px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 60px);width:52px;padding:0;justify-content:center}
+  .bulle span{display:none}
+  .bulle.cache{transform:translateY(200px);visibility:hidden}
+  .page-commande .bulle{display:none}
+}
+@media(prefers-reduced-motion:reduce){.bulle{transition:none}}

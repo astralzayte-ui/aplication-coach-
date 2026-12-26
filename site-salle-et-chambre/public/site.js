@@ -1,8 +1,26 @@
-// Les adresses de paiement et de réception se remplissent ici, au moment du branchement.
-// Tant qu'elles sont vides, le site le dit au visiteur au lieu de faire semblant.
+// « node construire.mjs --final » branche les formulaires, et liens.json donne les pages de paiement.
+// Tant que ce n'est pas fait, le site le dit au visiteur au lieu de faire semblant.
 {
-  const PAIEMENT = ''; // adresse qui prépare le paiement et renvoie { url }
-  const RECEPTION = ''; // adresse qui reçoit les demandes d'aperçu
+  const TROP_LOURD = 7.5e6; // Netlify refuse au-delà de 8 Mo en tout
+  const branche = (f) => Boolean(f.elements['form-name']);
+  const envoyer = async (f, donnees = new FormData(f)) => {
+    const r = await fetch('/', { method: 'POST', body: donnees });
+    if (!r.ok) throw new Error(r.status);
+  };
+
+  // Les photos de téléphone dépassent souvent la limite : on les réduit avant l'envoi.
+  const alleger = async (fichier) => {
+    if (fichier.size < 2.5e6 || !/^image\/(jpeg|png|webp)$/.test(fichier.type)) return fichier;
+    const image = await createImageBitmap(fichier);
+    const e = Math.min(1, 2600 / Math.max(image.width, image.height));
+    const toile = Object.assign(document.createElement('canvas'), { width: image.width * e, height: image.height * e });
+    const dessin = toile.getContext('2d');
+    dessin.fillStyle = '#fff';
+    dessin.fillRect(0, 0, toile.width, toile.height);
+    dessin.drawImage(image, 0, 0, toile.width, toile.height);
+    const petit = await new Promise((ok) => { toile.toBlob(ok, 'image/jpeg', 0.85); });
+    return petit ? new File([petit], fichier.name.replace(/\.\w+$/, '.jpg'), { type: 'image/jpeg' }) : fichier;
+  };
 
   const $ = (id) => document.getElementById(id);
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -23,7 +41,7 @@
     const vus = new Set();
     const oeil = new IntersectionObserver((es) => {
       for (const e of es) vus[e.isIntersecting ? 'add' : 'delete'](e.target);
-      colle.classList.toggle('cache', vus.size > 0);
+      for (const e of document.querySelectorAll('.colle, .bulle')) e.classList.toggle('cache', vus.size > 0);
     });
     for (const e of document.querySelectorAll('.annonce .bouton, .formules .bouton, #apercu')) oeil.observe(e);
   }
@@ -38,14 +56,27 @@
       [$('lien'), $('lien').value.trim() || $('carte').files.length, 'Donnez le lien de votre menu, ou ajoutez un fichier.'],
     ]);
     if (souci) { signaler(etat, souci); return; }
-    if (!RECEPTION) { etat.textContent = 'Le formulaire n’est pas encore branché : rien n’a été envoyé.'; return; }
+    if (!branche(f)) { etat.textContent = 'Le formulaire n’est pas encore branché : rien n’a été envoyé.'; return; }
+    const bouton = f.querySelector('button');
+    bouton.disabled = true;
+    etat.textContent = 'Envoi en cours…';
     try {
-      const r = await fetch(RECEPTION, { method: 'POST', body: new FormData(f) });
-      if (!r.ok) throw new Error(r.status);
-      f.reset();
-      etat.textContent = 'C’est noté. Votre aperçu arrive par email.';
+      const donnees = new FormData(f);
+      let poids = 0;
+      for (const id of ['carte', 'logo']) {
+        const [fichier] = $(id).files;
+        if (!fichier) continue;
+        const leger = await alleger(fichier);
+        donnees.set(id, leger);
+        poids += leger.size;
+      }
+      if (poids > TROP_LOURD) { etat.textContent = 'Vos fichiers dépassent 7,5 Mo en tout. Envoyez une photo ou un PDF plus léger.'; return; }
+      await envoyer(f, donnees);
+      location.href = 'merci-demande.html';
     } catch {
       etat.textContent = 'L’envoi n’a pas marché. Réessayez dans un instant.';
+    } finally {
+      bouton.disabled = false;
     }
   });
 
@@ -72,14 +103,17 @@
         [$('c-mesure'), $('c-mesure').checked, 'Cochez la case « faite sur mesure » pour continuer.'],
       ]);
       if (souci) { signaler(etat, souci); return; }
-      if (!PAIEMENT) { etat.textContent = 'Le paiement n’est pas encore ouvert : rien n’a été débité.'; return; }
-      try {
-        const r = await fetch(PAIEMENT, { method: 'POST', body: new FormData(commande) });
-        if (!r.ok) throw new Error(r.status);
-        location.href = (await r.json()).url;
-      } catch {
-        etat.textContent = 'Le paiement n’a pas pu s’ouvrir. Rien n’a été débité, réessayez dans un instant.';
-      }
+      const { lien } = commande.querySelector('[name=offre]:checked').dataset;
+      if (!lien) { etat.textContent = 'Le paiement n’est pas encore ouvert : rien n’a été débité.'; return; }
+      // On garde la trace de la case cochée. Si l'enregistrement échoue, le client peut quand même payer :
+      // la phrase « sur mesure » est aussi écrite sur la page de paiement.
+      if (branche(commande)) await envoyer(commande).catch(() => {});
+      const page = new URL(lien);
+      const nom = $('c-restaurant').value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
+      page.searchParams.set('prefilled_email', $('c-email').value.trim());
+      if (nom) page.searchParams.set('client_reference_id', nom.slice(0, 200));
+      page.searchParams.set('locale', 'fr');
+      location.href = page.href;
     });
   }
 }

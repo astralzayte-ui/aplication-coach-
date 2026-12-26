@@ -87,19 +87,17 @@
     <article>
       <h3>50 cartes</h3>
       <p class="montant">{{ht.50}} <small>HT</small></p>
-      <p>Soit {{ttc.50}} TTC avec une TVA à {{tva}}</p>
       <ul class="coches"><li>Votre carte refaite, {{retouches}} incluses</li><li>50 cartes A4 résistantes à l'eau</li><li>Le PDF et l'image pour votre site</li><li>Livraison en France métropolitaine</li></ul>
       <a class="bouton" href="commande.html#50">Choisir 50 cartes</a>
     </article>
     <article class="fort">
       <h3>100 cartes</h3>
       <p class="montant">{{ht.100}} <small>HT</small></p>
-      <p>Soit {{ttc.100}} TTC avec une TVA à {{tva}}</p>
       <ul class="coches"><li>Votre carte refaite, {{retouches}} incluses</li><li>100 cartes A4 résistantes à l'eau</li><li>Le PDF et l'image pour votre site</li><li>Livraison en France métropolitaine</li></ul>
       <a class="bouton" href="commande.html#100">Choisir 100 cartes</a>
     </article>
   </div>
-  <p class="sous-prix">Tout est compris : aucun frais ne s'ajoute au moment de payer.</p>
+  <p class="sous-prix">Tout est compris : vous payez le prix affiché, sans frais en plus. Il vous faut un numéro de TVA français, car la TVA se déclare de votre côté.</p>
 </section>
 
 <section class="sombre">
@@ -107,7 +105,7 @@
     <h2>Vos prix changent ? Pas besoin de tout refaire</h2>
     <div>
       <p>On garde votre fichier. Vous nous dites ce qui change, on corrige et on réimprime.</p>
-      <p class="gros">{{ht.reimpression}} HT <span>les 50 cartes corrigées et livrées, soit {{ttc.reimpression}} TTC avec une TVA à {{tva}}</span></p>
+      <p class="gros">{{ht.reimpression}} HT <span>les 50 cartes corrigées et livrées</span></p>
     </div>
   </div>
 </section>
@@ -125,7 +123,8 @@
     <details><summary>Qui s'occupe des mentions obligatoires ?</summary><p>On prévoit la place pour les prix TTC service compris, l'origine des viandes et les allergènes. C'est vous qui donnez le contenu et qui en êtes responsable.</p></details>
     <details><summary>Je peux changer d'avis après l'impression ?</summary><p>Non. Votre carte est faite sur mesure, avec votre nom, vos plats et vos prix : elle ne peut pas être reprise. C'est pour ça que vous validez l'aperçu avant de payer.</p></details>
     <details><summary>Et si les cartes arrivent abîmées ?</summary><p>Envoyez une photo dans les 7 jours, on les remplace à nos frais.</p></details>
-    <details><summary>Comment je paie, et est-ce que j'ai une facture ?</summary><p>En ligne, par carte bancaire, Apple Pay, Google Pay ou PayPal. La facture vous est envoyée par email.</p></details>
+    <details><summary>Comment je paie, et est-ce que j'ai une facture ?</summary><p>En ligne : {{moyens}}. La facture vous est envoyée par email.</p></details>
+    <details><summary>Et la TVA ?</summary><p>Notre société est établie hors de France. Vous payez donc le prix HT, et c'est vous qui déclarez la TVA : c'est l'autoliquidation. Votre numéro de TVA vous est demandé au paiement.</p></details>
   </div>
 </section>
 

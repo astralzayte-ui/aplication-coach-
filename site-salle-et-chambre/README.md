@@ -30,4 +30,14 @@ Tester la machine à cartes :
 node --test cartes/fabriquer.test.mjs
 ```
 
-Pas encore fait : le paiement et la réception des demandes (adresses à remplir en haut de `public/site.js`). Le site reste en `noindex` jusque-là.
+Créer les pages de paiement Stripe (la clé reste dans le coffre de l'environnement, jamais ici) :
+
+```bash
+NODE_USE_ENV_PROXY=1 node paiement.mjs https://le-domaine.com
+```
+
+Les adresses créées vont dans `liens.json`. Le client y donne son adresse de livraison et son numéro de TVA, puis Stripe lui envoie sa facture.
+
+En version `--final`, les deux formulaires (`formulaire` et `commande`) sont reçus par Netlify Forms. Il faut activer la détection des formulaires sur le site Netlify et la notification par email.
+
+Le site reste en `noindex` tant qu'il n'est pas complet.
