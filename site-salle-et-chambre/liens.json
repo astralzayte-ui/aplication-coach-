@@ -1,4 +1,23 @@
 {
-  "stripe": {},
+  "stripe": {
+    "50": {
+      "url": "https://buy.stripe.com/3cI00jh1p7bN5t75wU18c00",
+      "id": "plink_1UqjvOIkpCTVm8kpzrjx64tE",
+      "ht": 249,
+      "site": "https://lacarteneuve.com"
+    },
+    "100": {
+      "url": "https://buy.stripe.com/aFa7sL5iHbs34p3aRe18c01",
+      "id": "plink_1UqjvPIkpCTVm8kpTCuQd3H0",
+      "ht": 329,
+      "site": "https://lacarteneuve.com"
+    },
+    "reimpression": {
+      "url": "https://buy.stripe.com/4gM00j5iHbs34p33oM18c02",
+      "id": "plink_1UqjvPIkpCTVm8kp1ZzDmNrO",
+      "ht": 149,
+      "site": "https://lacarteneuve.com"
+    }
+  },
   "paypal": null
 }
