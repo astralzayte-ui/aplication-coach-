@@ -2,7 +2,7 @@
 //         node construire.mjs --final    → refuse de construire s'il manque une information
 // Les prix et délais viennent d'offres.json : un seul endroit, donc jamais deux chiffres différents.
 // La société vient de societe.prive.json, jamais envoyé sur le dépôt public.
-import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, writeFile, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -90,6 +90,7 @@ ${pied(base)}
 
 const typo = (t) => t.replace(/ (?=[?!:;»€%])/g, '\u00a0').replace(/« /g, '«\u00a0').replace(/€ (?=HT|TTC)/g, '€\u00a0');
 
+await rm(SORTIE, { recursive: true, force: true }); // sinon d'anciens aperçus partiraient en ligne avec les nouveaux
 await mkdir(SORTIE, { recursive: true });
 await cp(path.join(ICI, 'public'), SORTIE, { recursive: true });
 
