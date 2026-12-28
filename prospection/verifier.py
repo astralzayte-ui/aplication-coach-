@@ -64,12 +64,22 @@ async def soppose(c: httpx.AsyncClient, site: str) -> str:
 
 
 async def main() -> None:
-    liste = json.loads((SORTIE / "liste.json").read_text())
+    liste = [r for r in json.loads((SORTIE / "liste.json").read_text())      # un texte déjà gardé = déjà vérifié
+             if not (SORTIE / "textes" / f"{urlparse(r['site']).netloc}.txt").exists()]
     (SORTIE / "textes").mkdir(exist_ok=True)
     places, bilan, ecartes = asyncio.Semaphore(20), Counter(), set()
     async with httpx.AsyncClient(timeout=12, follow_redirects=True, headers={"User-Agent": f"Mozilla/5.0 (compatible; {AGENT})"}) as c:
         async def un(r: dict) -> None:
             async with places:
+                if r.get("sans_carte"):
+                    raison = "pas un restaurant à table" if RAPIDE.search(simple(f"{r['nom']} {urlparse(r['site']).netloc}")) else ""
+                    if not raison and (phrase := await soppose(c, r["site"])):
+                        raison = "refuse le démarchage"
+                        print(r["nom"], ":", phrase)
+                    bilan[raison or "gardé sans carte"] += 1
+                    if raison:
+                        ecartes.add(r["site"])
+                    return
                 b = b""
                 for _ in range(2):
                     try:

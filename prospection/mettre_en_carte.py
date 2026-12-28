@@ -123,7 +123,7 @@ async def main() -> None:
     a.add_argument("--a", type=int, default=100)
     o = a.parse_args()
     (SORTIE / "cartes").mkdir(exist_ok=True)
-    liste = [r for r in json.loads((SORTIE / "liste.json").read_text()) if o.de <= r["rang"] <= o.a]
+    liste = [r for r in json.loads((SORTIE / "liste.json").read_text()) if o.de <= r["rang"] <= o.a and not r.get("sans_carte")]
     places, total = asyncio.Semaphore(5), Counter()
     async with httpx.AsyncClient(timeout=40, follow_redirects=True, headers={"User-Agent": "Mozilla/5.0"}) as c:
         async def un(r: dict) -> None:

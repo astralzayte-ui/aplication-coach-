@@ -1,6 +1,7 @@
 """Garder les restaurants à qui l'offre convient le mieux, puis écrire la liste.
 
 Usage : python choisir.py [--nombre 100]     lit sortie/*.jsonl, écrit sortie/liste.csv et sortie/liste.json
+        python choisir.py --ajouter --nombre 700     garde la liste en place et la complète
 """
 
 from __future__ import annotations
@@ -16,11 +17,12 @@ from urllib.parse import urlparse
 
 import httpx
 
-from restaurants import BUREAU, METIER, simple
+from restaurants import BUREAU, METIER, marque, simple
 
 SORTIE = Path(__file__).resolve().parent / "sortie"
-PLATS_MIN, PLATS_MAX = 10, 80          # au-delà, une carte A4 recto verso devient illisible
+PLATS_MIN, PLATS_MAX = 10, 160         # vins et boissons compris ; l'aperçu, lui, se limite aux plats qui tiennent sur la carte
 AILLEURS = re.compile(r"food.?truck|traiteur|mobil|livraison|cave a|epicerie|boulangerie|cantine|cafeteria|creperie mobile|croisiere|bateau|chambre")
+PAS_A_TABLE = re.compile(r"golf|casino|snack|coffee|rapide|\bspa\b|resort|camping|club|bowling|glacier|glaces|salon de the|bar a vins?|brasseur|domaine|musee|parc\b|refuge|piscine|theatre|cinema|sushi|burger|tacos|kebab|crous|ecole|lycee|franchise")
 COLONNES = ["rang", "nom", "ville", "email", "site", "carte", "forme", "prix", "pourquoi"]
 
 
@@ -45,6 +47,18 @@ def noter(r: dict) -> tuple[int, str]:
     return 4, "carte affichée en texte sur le site"
 
 
+def noter_sans_carte(r: dict) -> tuple[int, str]:
+    """Pour le mail qui propose un aperçu : une adresse suffit, si c'est bien un restaurant à table."""
+    if not r.get("email") or r.get("change") or r["etat"] == "fermé" or r.get("prix", 0) > PLATS_MAX:
+        return -1, ""
+    if r["etat"] == "retenu" and r.get("prix", 0) >= PLATS_MIN:
+        return -1, ""                  # carte récente faite par un graphiste
+    nom = simple(f"{r['nom']} {urlparse(r['site']).netloc}")
+    if AILLEURS.search(nom) or PAS_A_TABLE.search(nom):
+        return -1, ""
+    return (2, "carte peu lisible sur le site") if r.get("carte") else (1, "pas de carte trouvée sur le site")
+
+
 async def recoit_des_mails(c: httpx.AsyncClient, domaine: str) -> bool:
     for _ in range(3):
         try:
@@ -58,23 +72,33 @@ async def recoit_des_mails(c: httpx.AsyncClient, domaine: str) -> bool:
 async def main() -> None:
     a = argparse.ArgumentParser()
     a.add_argument("--nombre", type=int, default=100)
+    a.add_argument("--ajouter", action="store_true", help="garder les restaurants déjà choisis, avec leur rang")
+    a.add_argument("--sans-carte", action="store_true", help="compléter avec des restaurants dont la carte n'est pas lisible")
     a.add_argument("--ecartes", type=Path, default=SORTIE / "ecartes.txt", help="un site par ligne, refusé après relecture")
     o = a.parse_args()
     lus = [json.loads(x) for f in sorted(SORTIE.glob("*.jsonl")) for x in f.read_text().splitlines()]
     ecartes = set(o.ecartes.read_text().split()) if o.ecartes.exists() else set()
+    deja = [r for r in json.loads((SORTIE / "liste.json").read_text()) if r["site"] not in ecartes] if o.ajouter else []
+    pris = {marque(urlparse(r["site"]).netloc) for r in deja}
     candidats, vus = [], Counter(r.get("email") for r in lus if r.get("email"))
     for r in lus:
         note, pourquoi = noter(r)
+        if note < 0 and o.sans_carte:
+            note, pourquoi = noter_sans_carte(r)
+            r = r | {"prix": r.get("prix", 0), "sans_carte": True}
+        if note > 0 and marque(urlparse(r["site"]).netloc) in pris:
+            continue
         if note > 0 and vus[r["email"]] == 1 and r["site"] not in ecartes:      # deux restaurants, une adresse : un groupe
             candidats.append(r | {"note": note, "pourquoi": pourquoi})
     candidats.sort(key=lambda r: (-r["note"], abs(r["prix"] - 35), r["site"]))
     async with httpx.AsyncClient(timeout=10) as c:
         ok = await asyncio.gather(*(recoit_des_mails(c, r["email"].split("@")[1]) for r in candidats))
-    bons = [r for r, x in zip(candidats, ok) if x][:o.nombre]
-    print(len(lus), "sites lus,", len(candidats), "candidats,", len(candidats) - sum(ok), "sans boîte mail,", len(bons), "gardés")
+    bons = [r for r, x in zip(candidats, ok) if x][:max(0, o.nombre - len(deja))]
+    print(len(lus), "sites lus,", len(candidats), "candidats,", len(candidats) - sum(ok), "sans boîte mail,", len(bons), "gardés,", len(deja), "déjà dans la liste")
     print(Counter(r["pourquoi"] for r in bons))
-    for i, r in enumerate(bons, 1):
+    for i, r in enumerate(bons, max((r["rang"] for r in deja), default=0) + 1):
         r["rang"] = i
+    bons = deja + bons
     (SORTIE / "liste.json").write_text(json.dumps(bons, ensure_ascii=False, indent=1))
     with (SORTIE / "liste.csv").open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, COLONNES, extrasaction="ignore", delimiter=";")
