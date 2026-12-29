@@ -11,14 +11,14 @@ Croise 3 sources. Le n°1 = le plus de visites ; à égalité, le plus de pubs
 actives.
 
 **a. Les pubs actives (Meta, gratuit)** — `mcp__meta_ads__ads_library_search` :
-`search_terms` = le mot principal en français, `countries` = ["FR"],
+`search_terms` = le mot principal dans la langue du pays, `countries` = [code du pays choisi],
 `ad_active_status` = "ACTIVE", `limit` = 50. Compte les pubs par page.
 Celui qui a le plus de pubs actives depuis longtemps gagne de l'argent
 (sur Ambre Noire : Domelyah, le plus de pubs sur les ensembles polaires).
 Refais avec 2 ou 3 variantes du mot.
 
 **b. Google (Firecrawl, quelques crédits)** — `firecrawl_search` avec le mot
-principal + « acheter », `location` France : note les boutiques en haut et
+principal + « acheter » (ou « buy »), `location` = le pays choisi : note les boutiques en haut et
 celles qu'on voit dans Google Shopping. Garde les sites qui vendent CE
 produit (pas Amazon, pas les grandes marques).
 
@@ -56,8 +56,8 @@ c'est notre argument.
 
 ## 3. Ce que les clients reprochent
 
-- Avis 1 et 2 étoiles : Amazon.fr (même type de produit), Trustpilot du
-  concurrent, ses propres avis. `firecrawl_search` puis `firecrawl_scrape`.
+- Avis 1 et 2 étoiles : l'Amazon du pays (même type de produit), Trustpilot
+  du concurrent, ses propres avis. `firecrawl_search` puis `firecrawl_scrape`.
 - Garde les 5 reproches qui reviennent le plus (« trop petit », « arrivé en
   3 semaines », « bruyant », « la batterie ne tient pas »).
 - Chaque reproche devient :
@@ -68,8 +68,9 @@ c'est notre argument.
 
 ## 4. Le prix
 
-- Relève 5 à 10 prix réels du même produit (concurrent n°1 compris), avec
-  lien, date et capture dans `projets/<nom>/preuves/`.
+- Relève 5 à 10 prix réels du même produit **livré** (concurrent n°1 et
+  Google Shopping du pays compris), avec lien, date et capture dans
+  `projets/<nom>/preuves/`.
 - Prix de vente : sous le n°1 si la marge tient ; sinon au même prix avec
   une meilleure offre (livraison offerte, pack, garantie).
 - Un prix barré n'est possible que si ce prix a été pratiqué (le plus bas

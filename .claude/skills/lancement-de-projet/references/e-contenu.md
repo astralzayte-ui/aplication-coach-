@@ -9,13 +9,17 @@ décortiquer une vidéo).
 
 ## Le rythme
 
+- Pays non francophone : texte, sous-titres, description et voix dans la
+  langue du pays.
+
 - **1 post + 1 vidéo par jour, le soir.**
 - Quand il dit « la vidéo » / « la pub d'aujourd'hui » : une seule (la
   suivante de la liste), zéro blabla, tout d'un coup.
 
 ## Le post
 
-- Les photos du site (mannequin Higgs pour les vêtements).
+- Les photos du site : mannequin Higgs pour un vêtement ; pour un objet,
+  le produit en situation (dans la cuisine, au bureau…).
 - Plusieurs produits → **carrousel**. Un seul produit → **une photo**.
 - Livraison : les images + 1 bloc « description + 5 hashtags ».
 

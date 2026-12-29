@@ -1,12 +1,13 @@
 # Outils — appels exacts et textes pour Claude Chrome
 
 Sommaire : 1. Comptes actuels · 2. Google Ads · 3. Tendances et concurrents ·
-4. TeemDrop · 5. Shopify · 6. Photos · 7. Ses 13 étapes · 8. Prompts Claude Chrome
+4. Fournisseurs · 5. Shopify · 6. Photos · 7. Ses étapes · 8. Prompts Claude Chrome
 
 ---
 
 ## 1. Comptes actuels (projet Ambre Noire, déc. 2026)
 
+- Société, papiers, paiements, banque : `societe.md`.
 - Google Ads : client `1321171397` (via Zapier, appli Google Ads, connexion
   par défaut). Un nouveau projet peut avoir son propre compte : le noter
   dans son ETAT.md.
@@ -41,7 +42,12 @@ Appel générique : `execute_zapier_write_action`, `selected_api`
 - Pages web : `firecrawl_search`, `firecrawl_scrape` (passer le
   `conversationId`).
 
-## 4. TeemDrop (catalogue public, sans compte)
+## 4. Fournisseurs
+
+Comparer et choisir : `fournisseurs.md`. CJ : outils `mcp__cj__*`.
+AliExpress : Firecrawl `aliexpress-com/products/search`.
+
+### TeemDrop (catalogue public, sans compte)
 
 - Recherche : `POST https://teemdrop.com/gateway/product/productSeach/searchProduct`
   corps `{"pageNum":1,"pageSize":50,"searchKeyword":"espresso machine"}`
@@ -83,16 +89,19 @@ est inconnu : le traduire à la main et l'ajouter à la table.
   ETAT.md l'identifiant et le prompt validés ; 1 crédit environ par photo ;
   plan + coût avant.
 
-## 7. Ses 13 étapes (ce qu'il fait lui-même)
+## 7. Ses étapes (ce qu'il fait lui-même)
 
-1. Payer le domaine, codes Insta/TikTok · 2. Compte TeemDrop + carte ·
-3. Abonnement Shopify + pièce d'identité (Payments) · 4. Commande test ·
-5. Visage (Merchant) + papiers (annonceur) · 6. Carte Google Ads ·
-7. Politiques Shopify (Claude Chrome) · 8. Chat et base de connaissances
-(Claude Chrome) · 9. Judge.me (Claude Chrome) · 10. Publier les vidéos et
-posts · 11. Liaison TeemDrop si besoin (Claude Chrome) · 12. Cloudflare,
-e-mail pro, Merchant Center (Claude Chrome) · 13. Messages à l'agent
-TeemDrop (Claude Chrome).
+1. Choisir le nom de marque (vérifié avant) puis payer le domaine ·
+2. Codes Instagram et TikTok · 3. Abonnement Shopify · 4. Shopify Payments
+(pièce d'identité, EIN, compte bancaire de la LLC) + PayPal Business ·
+5. Compte et appli du fournisseur + carte, monnaie du compte = celle de la
+boutique · 6. Commande test · 7. Visage (Merchant) + papiers (annonceur :
+lettre 147C + passeport) · 8. Carte Google Ads · 9. Politiques Shopify
+(Claude Chrome) · 10. Chat et base de connaissances (Claude Chrome) ·
+11. Appli d'avis (Claude Chrome) · 12. Cloudflare, e-mail pro, Merchant
+Center (Claude Chrome) · 13. Liaison chez le fournisseur si besoin
+(Claude Chrome) · 14. Messages à l'agent du fournisseur (Claude Chrome) ·
+15. Publier les vidéos et posts.
 
 Regroupe-les : un seul message, les liens, les textes prêts.
 

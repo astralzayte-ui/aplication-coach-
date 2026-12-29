@@ -1,7 +1,10 @@
 # Phase A — Trouver le produit
 
-But : 3 produits que les gens tapent beaucoup sur Google, qui existent chez
-TeemDrop, et qui laissent 30 à 40 € net par vente. Il en choisit un.
+But : 3 produits que les gens tapent beaucoup sur Google, dans le pays le
+plus favorable (`pays.md`), qu'un fournisseur branché à Shopify peut livrer
+vite (`fournisseurs.md`), et qui laissent 30 à 40 € net par vente.
+Il en choisit un. Les exemples ci-dessous sont pour la France ; les codes
+des autres pays sont dans `pays.md`.
 
 ---
 
@@ -33,8 +36,8 @@ python3 scripts/mots_cles.py projets/<nom>/mots-cles-<date>.json --exclure "marq
 **Les idées de départ :**
 - Il donne une idée (« machine à café ») → part de là + 9 variantes.
 - Il ne donne rien → fais 3 à 5 appels sur des familles de produits chers
-  et légers que TeemDrop vend : cuisine, maison, rangement, bien-être,
-  animaux, sport à la maison, voiture, outils, éclairage, mode femme.
+  et légers que les fournisseurs vendent : cuisine, maison, rangement,
+  bien-être, animaux, sport à la maison, voiture, outils, éclairage, mode.
 
 **Lire le tableau :**
 - On garde les mots d'**achat** : « machine à café à grain », « lampe
@@ -68,9 +71,10 @@ Via `alexandria_library_read`, fournisseur `firecrawl-trends` :
 - `trending_now` : seulement pour trouver des idées, pas pour choisir (un
   pic d'actualité retombe avant que le colis arrive).
 
-## 3. Le produit chez TeemDrop (gratuit)
+## 3. Le produit chez les fournisseurs (gratuit)
 
-Le catalogue est en **anglais**.
+Comparaison complète (TeemDrop, CJ, DSers, autres) : `fournisseurs.md`.
+Recherche rapide chez TeemDrop (catalogue en **anglais**) :
 
 ```
 python3 scripts/teemdrop.py chercher "espresso machine" --pages 2
@@ -89,37 +93,48 @@ pas de marque, photos nettes, plusieurs angles.
 ```
 python3 scripts/marge.py --cout 23.22 --poids 985 --dims 300x200x150 --marge 35
 python3 scripts/marge.py --cout 23.22 --livraison 27.5 --prix 99.90
+python3 scripts/marge.py --pays US --cout 12 --livraison 9 --marge 40
 ```
 
-- Le script compte : produit + livraison TeemDrop + TVA (1/6 du prix) + taxe
-  UE 3 € + frais de paiement 3 % + 0,30 €.
+- Le script compte : produit + livraison du fournisseur + taxe du pays
+  (`--pays`) + taxe fixe du fournisseur (TeemDrop UE : 3 €) + frais de
+  paiement 3 % + 0,30.
 - La livraison est **estimée** au poids (plus lourd entre poids réel et
   poids volumique). Pour les 3 finalistes, lis le **vrai** frais de
-  livraison rapide vers la France chez TeemDrop (fiche produit, bloc
-  livraison) — par Claude Chrome si besoin — et refais le calcul.
+  livraison suivie vers le pays chez le fournisseur (fiche produit, bloc
+  livraison, ou `mcp__cj__calculate_freight`) et refais le calcul.
+- Compare le prix livré obtenu à **Google Shopping du pays** (5-10 prix
+  réels) : si le même produit y est 2× moins cher livré en 1-2 jours, on
+  change de produit ou on ajoute une vraie raison (pack, garantie).
 - Prix de vente conseillé ≤ prix du concurrent n°1 (phase B). Sinon : un
   autre produit, ou un pack (2 + accessoire) qui monte la marge.
 
-## 5. Les filtres qui éliminent
+## 5. Les règles du produit (ce qu'il faut avoir avant de vendre)
 
-| Problème | Pourquoi | Décision |
+| Produit | Ce qu'il faut | Décision |
 |---|---|---|
-| Marque, logo, design copié | contrefaçon | ❌ |
-| Électrique / à batterie | marquage CE, notice en français, éco-participation DEEE, transport des batteries | ⚠️ seulement si TeemDrop fournit les papiers CE ; sinon ❌ |
+| Marque, logo, design copié | — | ❌ contrefaçon |
+| Électrique (sur secteur) | marquage CE, notice et avertissements dans la langue du pays, recyclage (DEEE en France), garantie 2 ans, **prise du pays** (prise UK au Royaume-Uni) | ⚠️ seulement si le fournisseur donne les papiers CE |
+| À batterie | papiers CE + certificat de transport des batteries (souvent refusé en avion) | ⚠️ vérifier avec le fournisseur |
+| Contact avec la nourriture (machine à café, gourde, ustensiles) | déclaration « apte au contact alimentaire » du fabricant | ⚠️ papiers demandés avant |
+| Bijoux | règles nickel, plomb, cadmium | ⚠️ |
+| Nettoyant, produit chimique | étiquette de danger dans la langue du pays | ⚠️ souvent ❌ |
 | Jouet, puériculture | normes jouets, risque enfant | ❌ |
-| Cosmétique, complément, alimentaire | déclarations obligatoires | ❌ |
+| Cosmétique, complément, alimentaire | personne responsable dans l'UE, déclarations obligatoires | ❌ en dropshipping |
 | Promesse santé ou médicale | interdite sans preuve | ❌ |
+| Couteau, laser, arme | interdit ou très encadré | ❌ |
+| Textile | composition (fibres et %) affichée | ✅ lue chez le fournisseur |
 | Fragile (verre, céramique) | casse, retours | ⚠️ |
-| Commande type > 150 € | plus d'IOSS : la cliente paie la TVA au livreur | ⚠️ vérifier avec TeemDrop |
+| Commande type > 150 € (UE) | plus d'IOSS : le client paie la TVA au livreur | ⚠️ vérifier |
 | Plus de 2 kg | livraison qui mange la marge | ⚠️ |
 | Saison déjà passée | le pic retombe avant les ventes | ❌ |
 
-Tout produit vendu en Europe doit aussi respecter la règle **GPSR** (sécurité
-des produits) : nom et adresse du fabricant, et d'une personne responsable
-dans l'UE pour un produit fabriqué hors UE. Demande-les à l'agent TeemDrop
-avant de choisir un produit non textile.
+Tout produit vendu en Europe respecte aussi la règle **GPSR** (sécurité des
+produits) : nom et adresse du fabricant, et d'une personne responsable dans
+l'UE pour un produit fabriqué hors UE, affichés sur la fiche. Demande-les à
+l'agent du fournisseur avant de choisir un produit non textile.
 
-## 6. Le barème (sur 10)
+## 6. Le barème (sur 12)
 
 | Critère | 2 points | 1 point | 0 |
 |---|---|---|---|
@@ -127,14 +142,15 @@ avant de choisir un produit non textile.
 | Tendance sur 5 ans | en hausse | stable | en baisse |
 | Bénéfice au prix du marché | ≥ 35 € | 30 – 35 € | < 30 € |
 | Coût d'un client (clic bas ÷ 1 %) | < moitié du bénéfice | < bénéfice | > bénéfice |
-| Risque (filtres) | aucun | un ⚠️ | un ❌ = éliminé |
+| Prix livré contre Google Shopping | moins cher ou égal | un peu plus cher avec une vraie raison | 2× plus cher |
+| Risque (règles du produit) | aucun | un ⚠️ | un ❌ = éliminé |
 
 ## 7. Ce que tu lui envoies (un seul message)
 
 Une image avec les 3 photos côte à côte (A, B, C), puis :
 
 ```
-A — Machine à espresso portable
+A — Machine à espresso portable · France (meilleur pays)
    45 000 recherches/mois · en hausse
    Prix 99,90 € · bénéfice 35 € par vente
    Un client en pub : 12 à 50 €

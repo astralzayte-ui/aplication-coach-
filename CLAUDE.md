@@ -21,7 +21,7 @@ Réflexes :
 
 | Le sujet | Le skill |
 |---|---|
-| lancement, étude de marché, sourcing, prix, hooks | `lancement-produit` |
+| lancer un produit ou une boutique, étude de marché, fournisseur, prix | `lancement-de-projet` |
 | page qui ne convertit pas | `cro` |
 | écrire un texte de vente | `copywriting` |
 | pubs : espionner, décortiquer, fabriquer, tester, payer | `pub` |

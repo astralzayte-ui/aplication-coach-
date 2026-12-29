@@ -25,10 +25,10 @@ loin.
 |---|---|
 | Type | Shopping standard, réseau de recherche Google seulement |
 | Enchère | maximiser les clics, plafond 0,50-0,60 € par clic |
-| Zone | **France entière** (geoTargetConstants/2250), présence |
+| Zone | **le pays choisi, en entier** (codes dans `pays.md` ; France = 2250), présence |
 | Horaires | **11 h – minuit, tous les jours** |
-| Budget | annoncé et validé (Ambre Noire : 9-10 €/jour) |
-| Durée | **7 jours pleins** : fin = départ + 6 jours, 23:59 heure de Paris |
+| Budget | **test : 70 € par semaine** = 10 €/jour (Google peut aller jusqu'à 20 € certains jours : le dire) |
+| Durée | **test : 2 semaines** = 2 cycles de 7 jours pleins ; fin d'un cycle = départ + 6 jours, 23:59 heure du pays |
 | Produits | ciblés par **identifiant produit** (item_id), tout le reste exclu |
 | Textes automatiques / extension d'URL | désactivés : le clic va sur la fiche |
 
@@ -46,6 +46,7 @@ loin.
 - Hors cible : homme, enfant(s), fille(s), ado, bébé, garçon, gratuit,
   occasion, location, notice, réparation, pièce(s), tuto, comment.
 - Langues étrangères vues dans les recherches (mots espagnols, portugais).
+- Tout dans la **langue du pays** choisi (pour la France, en français).
 
 ## Chaque jour (3 lignes pour lui)
 
@@ -76,6 +77,7 @@ quand il reste moins de 2 jours de budget.
 | Beaucoup de clics, 0 vente | on revoit la fiche (prix total, délai, photos) avant de remettre de l'argent |
 | Presque pas d'affichages | on remplace le produit |
 | Coût d'une vente > bénéfice | on coupe ce produit |
+| **2 semaines de test, 0 vente** | **on arrête ce produit et on en lance un autre** (retour phase A) |
 
 Règles :
 - Ne jamais changer plus de 1 ou 2 produits d'un coup (la campagne

@@ -12,15 +12,15 @@ Une tâche quotidienne (avec son oui, `create_trigger`) qui :
 
 ## Une commande, du début à la fin
 
-1. La cliente paie → la commande part chez TeemDrop (produit relié, carte ou
-   solde TeemDrop en place).
-2. TeemDrop prépare (2 à 5 jours, contrôle en entrepôt) puis expédie : le
+1. Le client paie → la commande part chez le fournisseur (produit relié,
+   carte ou solde du fournisseur en place).
+2. Le fournisseur prépare (TeemDrop : 2 à 5 jours) puis expédie : le
    numéro de suivi arrive dans Shopify, la cliente reçoit « Votre commande
    est en route ».
 3. Transport 3 à 10 jours (dernier kilomètre souvent Colissimo).
 4. Livrée → Judge.me demande un avis.
 
-Une adresse ne se modifie plus une fois la commande expédiée par TeemDrop :
+Une adresse ne se modifie plus une fois la commande expédiée par le fournisseur :
 les corrections (téléphone, numéro de rue) se font **avant**.
 
 ## Réponses toutes prêtes (à adapter)
@@ -30,18 +30,18 @@ les corrections (téléphone, numéro de rue) se font **avant**.
   <date>. »
 - **Retard** : excuse simple, nouveau délai vrai, suivi.
 - **Retour (changement d'avis)** : 14 jours sans motif, frais de retour à sa
-  charge, adresse donnée par l'agent TeemDrop (souvent en Chine),
+  charge, adresse donnée par l'agent du fournisseur (souvent en Chine),
   remboursement sous 14 jours livraison aller comprise.
 - **Produit abîmé ou faux** : photo demandée, remboursement ou renvoi sans
-  retour du produit ; on réclame ensuite à TeemDrop.
-- **Colis perdu** : enquête auprès de l'agent TeemDrop, remboursement ou
+  retour du produit ; on réclame ensuite au fournisseur.
+- **Colis perdu** : enquête auprès de l'agent du fournisseur, remboursement ou
   renvoi si pas de mouvement après 30 jours.
 
-**On rembourse toujours la cliente d'abord**, puis on réclame à TeemDrop.
+**On rembourse toujours le client d'abord**, puis on réclame au fournisseur.
 
-## Le contact TeemDrop
+## Le contact du fournisseur
 
-- Agent personnel : sa page « Mon profil » chez TeemDrop (e-mail et
-  WhatsApp). Les retours et le SAV passent par lui.
+- Agent personnel (TeemDrop : page « Mon profil », e-mail et WhatsApp ;
+  CJ : agent dans le compte). Les retours et le SAV passent par lui.
 - Un message envoyé → tâche programmée qui vérifie la réponse toutes les
   3 heures et la résume en 3 lignes, puis s'arrête.
