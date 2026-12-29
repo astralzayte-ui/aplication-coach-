@@ -98,9 +98,10 @@
 
   const commande = $('commande');
   if (commande) {
+    const INDISPONIBLE = 'PayPal ne répond pas pour l’instant : rien n’a été débité. Choisissez « Carte » pour payer maintenant.';
     const parPaypal = () => commande.elements.paiement?.value === 'paypal';
     const montrer = () => {
-      for (const d of document.querySelectorAll('[data-recap]')) d.hidden = d.dataset.recap !== commande.offre.value;
+      for (const d of document.querySelectorAll('[data-recap]')) d.hidden = !d.dataset.recap.split(' ').includes(commande.offre.value);
       if ($('facturation')) $('facturation').hidden = !parPaypal(); // la page Stripe demande déjà tout ça
     };
     const choisir = () => {
@@ -140,11 +141,11 @@
         try {
           const r = await fetch('/api/paypal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(commande))), signal: AbortSignal.timeout(20000) });
           const { url, erreur } = await r.json();
-          if (r.status !== 400) { location.href = url ?? paypal; return; }
-          etat.textContent = erreur; // une réponse du client est à corriger
+          if (r.status !== 400 && (url || paypal)) { location.href = url || paypal; return; }
+          etat.textContent = r.status === 400 ? erreur : INDISPONIBLE; // une réponse du client est à corriger
         } catch {
-          location.href = paypal; // la facture automatique ne marche pas : le client peut payer quand même
-          return;
+          if (paypal) { location.href = paypal; return; } // la facture automatique ne marche pas : le client peut payer quand même
+          etat.textContent = INDISPONIBLE;
         }
         bouton.disabled = false;
         return;

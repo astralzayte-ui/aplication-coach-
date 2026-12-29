@@ -37,19 +37,19 @@ for (const [k, offre] of Object.entries(o.offres)) {
 
   const prix = await stripe('prices', {
     currency: 'eur', unit_amount: Math.round(offre.ht * 100), tax_behavior: 'exclusive',
-    product_data: { name: `${offre.nom} de restaurant A4, mise en page et livraison comprises` },
+    product_data: { name: offre.digital ? `${offre.nom} de restaurant, en ligne ${o.en_ligne}, avec son QR code` : `${offre.nom} de restaurant A4, mise en page et livraison comprises` },
   });
   const lien = await stripe('payment_links', {
     line_items: [{ price: prix.id, quantity: 1 }],
     payment_method_types: ['card'], // comprend Apple Pay et Google Pay
     billing_address_collection: 'required',
-    shipping_address_collection: { allowed_countries: ['FR'] },
+    ...(offre.digital ? {} : { shipping_address_collection: { allowed_countries: ['FR'] } }),
     tax_id_collection: { enabled: true, required: 'if_supported' },
-    custom_text: { submit: { message: `${SUR_MESURE} Livraison en ${o.delais.livraison}.` } },
+    custom_text: { submit: { message: `${SUR_MESURE} ${offre.digital ? 'Mise en ligne' : 'Livraison'} en ${o.delais[offre.digital ? 'digitale' : 'livraison']}.` } },
     invoice_creation: {
       enabled: true,
       invoice_data: {
-        description: `Votre commande est enregistrée. Vos cartes arrivent en ${o.delais.livraison} après votre accord écrit et le paiement.`,
+        description: `Votre commande est enregistrée. ${offre.digital ? 'Votre carte digitale est en ligne' : 'Vos cartes arrivent'} en ${o.delais[offre.digital ? 'digitale' : 'livraison']} après votre accord écrit et le paiement.`,
         footer: `Autoliquidation : TVA due par le client, article 283, 1 du Code général des impôts. Payé en totalité à la commande, sans escompte. Retard de paiement : taux de la Banque centrale européenne majoré de 10 points et indemnité forfaitaire de 40 €. ${s.nom_legal}, ${s.forme}, n° ${s.numero}, ${s.adresse}.`,
       },
     },

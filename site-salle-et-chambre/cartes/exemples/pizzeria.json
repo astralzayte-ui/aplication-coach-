@@ -35,5 +35,6 @@
       ]
     }
   ],
-  "mentions": ["Prix nets en euros, service compris.", "Allergènes : la liste écrite est à votre disposition."]
+  "mentions": ["Prix nets en euros, service compris.", "Allergènes : la liste écrite est à votre disposition."],
+  "identite": {"mise": "purCadre", "titre": "yeseva", "texte": "x-spectral", "haut": 0, "sections": "filet", "prix": "droite", "miroir": false, "couleurs": {"fond": "#16261d", "encre": "#f4eddf", "accent": "#e2b65f", "doux": "#b3b3a2", "trait": "#e2b65f", "teinte": "#22342a"}, "gravure": {"fichier": "gravures/rameau.svg", "boite": [0.0, 0.0, 1154.062, 604.729]}, "sous_titre": "Pizzas au feu de bois"}
 }

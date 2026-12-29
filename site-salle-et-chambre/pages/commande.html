@@ -1,11 +1,12 @@
-<!-- titre : Commander mes cartes -->
+<!-- titre : Commander ma carte -->
 <!-- résumé : Récapitulatif de la commande : formule, prix, délais, retouches, puis paiement en ligne. -->
 <form class="large commande" id="commande" novalidate>
   <div class="choix">
-    <h1>Commander mes cartes</h1>
+    <h1>Commander ma carte</h1>
     <p>À faire une fois votre aperçu validé. Pas encore d'aperçu ? <a href="index.html#apercu">Demandez-le gratuitement</a>.</p>
     <fieldset>
       <legend>Votre formule</legend>
+      <label class="option"><input type="radio" name="offre" id="offre-digitale" value="digitale" data-lien="{{lien.digitale}}" data-paypal="{{paypal.digitale}}"><span><b>Carte digitale</b> {{ht.digitale}} HT</span></label>
       <label class="option"><input type="radio" name="offre" id="offre-50" value="50" data-lien="{{lien.50}}" data-paypal="{{paypal.50}}" checked><span><b>50 cartes</b> {{ht.50}} HT</span></label>
       <label class="option"><input type="radio" name="offre" id="offre-100" value="100" data-lien="{{lien.100}}" data-paypal="{{paypal.100}}"><span><b>100 cartes</b> {{ht.100}} HT</span></label>
     </fieldset>
@@ -18,7 +19,7 @@
     </fieldset>
     <div id="facturation" hidden>
       <label for="c-societe">Nom de la société</label><input id="c-societe" name="societe" autocomplete="organization">
-      <label for="c-adresse">Adresse de livraison</label><input id="c-adresse" name="adresse" autocomplete="street-address">
+      <label for="c-adresse">Adresse</label><input id="c-adresse" name="adresse" autocomplete="street-address">
       <label for="c-cp">Code postal</label><input id="c-cp" name="code_postal" inputmode="numeric" autocomplete="postal-code">
       <label for="c-ville">Ville</label><input id="c-ville" name="ville" autocomplete="address-level2">
       <label for="c-tva">Numéro de TVA</label><input id="c-tva" name="tva" placeholder="FR 12 345678901" autocomplete="off" aria-describedby="tva-aide">
@@ -27,9 +28,10 @@
   </div>
   <div class="recap">
     <h2>Récapitulatif</h2>
+    <dl data-recap="digitale" hidden><dt>Carte digitale</dt><dd>{{ht.digitale}} HT</dd><dt>TVA</dt><dd>Autoliquidation</dd><dt>En ligne pendant {{en_ligne}}</dt><dd>Compris</dd><dt class="total">Total à payer</dt><dd class="total">{{ht.digitale}}</dd></dl>
     <dl data-recap="50"><dt>50 cartes A4</dt><dd>{{ht.50}} HT</dd><dt>TVA</dt><dd>Autoliquidation</dd><dt>Livraison en France métropolitaine</dt><dd>Comprise</dd><dt class="total">Total à payer</dt><dd class="total">{{ht.50}}</dd></dl>
     <dl data-recap="100" hidden><dt>100 cartes A4</dt><dd>{{ht.100}} HT</dd><dt>TVA</dt><dd>Autoliquidation</dd><dt>Livraison en France métropolitaine</dt><dd>Comprise</dd><dt class="total">Total à payer</dt><dd class="total">{{ht.100}}</dd></dl>
-    <ul class="coches"><li>{{retouches}} incluses</li><li>Livrées en {{delai.livraison}} après votre accord et le paiement</li><li>Facture envoyée par email</li></ul>
+    <ul class="coches"><li>{{retouches}} incluses</li><li data-recap="50 100">Livrées en {{delai.livraison}} après votre accord et le paiement</li><li data-recap="50 100">Carte digitale offerte</li><li data-recap="digitale" hidden>En ligne en {{delai.digitale}} après votre accord et le paiement</li><li data-recap="digitale" hidden>Sans abonnement et sans impression</li><li>Facture envoyée par email</li></ul>
     <label class="case"><input type="checkbox" id="c-mesure" name="sur_mesure" required><span>J'ai compris que ma carte est faite sur mesure et ne peut pas être reprise.</span></label>
     <button class="bouton">Commander et payer</button>
     <p class="mention">{{moyens}}. En payant, vous acceptez nos <a href="cgv.html">conditions de vente</a>.</p>

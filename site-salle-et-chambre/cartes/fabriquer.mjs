@@ -1,7 +1,7 @@
 // Usage : node cartes/fabriquer.mjs <carte.json> <dossier de sortie>
 // Sort le PDF pour l'imprimeur (avec fond perdu) et une image par face (coupée au format A4).
 import { createRequire } from 'node:module';
-import { mkdtemp, mkdir, readFile, writeFile, rm, cp } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, symlink, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -60,7 +60,7 @@ export async function fabriquer(carte, sortie, nom, navigateur) {
   const dossier = await mkdtemp(path.join(tmpdir(), 'carte-'));
   const onglet = await navigateur.newPage({ viewport: { width: 817, height: 1146 }, deviceScaleFactor: 2 });
   try {
-    await cp(path.join(ICI, 'polices'), path.join(dossier, 'polices'), { recursive: true });
+    await symlink(path.join(ICI, 'polices'), path.join(dossier, 'polices'));
     const fichier = path.join(dossier, 'carte.html');
     await writeFile(fichier, page(carte));
     await onglet.goto(pathToFileURL(fichier).href);

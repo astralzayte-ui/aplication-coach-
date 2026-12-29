@@ -39,7 +39,7 @@ const ouvrir = async () => {
 export default async (requete) => {
   if (requete.method !== 'POST' || requete.headers.get('origin') !== new URL(requete.url).origin) return repondre({ erreur: 'Demande refusée.' }, 403);
   const d = await requete.json().catch(() => ({}));
-  const offre = ['50', '100'].includes(d.offre) && o.offres[d.offre]; // le prix vient d'ici, jamais du navigateur
+  const offre = ['digitale', '50', '100'].includes(d.offre) && o.offres[d.offre]; // le prix vient d'ici, jamais du navigateur
   const c = { restaurant: texte(d.restaurant, 200), societe: texte(d.societe, 200), adresse: texte(d.adresse, 200), ville: texte(d.ville, 100), email: texte(d.email, 200) };
   const tva = texte(d.tva, 30).replace(/[\s.]/g, '').toUpperCase();
   const codePostal = texte(d.code_postal, 10).replace(/\s/g, '');
@@ -55,12 +55,12 @@ export default async (requete) => {
         currency_code: 'EUR',
         payment_term: { term_type: 'DUE_ON_RECEIPT' },
         memo: `Restaurant : ${c.restaurant}`,
-        note: `Numéro de TVA du client : ${tva}. Vos cartes arrivent en ${o.delais.livraison} après votre accord écrit et le paiement. Une carte faite sur mesure ne peut pas être reprise.`,
+        note: `Numéro de TVA du client : ${tva}. ${offre.digital ? 'Votre carte digitale est en ligne' : 'Vos cartes arrivent'} en ${o.delais[offre.digital ? 'digitale' : 'livraison']} après votre accord écrit et le paiement. Une carte faite sur mesure ne peut pas être reprise.`,
         terms_and_conditions: `Autoliquidation : TVA due par le client, article 283, 1 du Code général des impôts. À payer en totalité à la commande, sans escompte. Retard de paiement : taux de la Banque centrale européenne majoré de 10 points et indemnité forfaitaire de 40 €. ${s.nom_legal}, ${s.forme}, n° ${s.numero}, ${s.adresse}.`,
       },
       invoicer: { business_name: `${o.marque} (${s.nom_legal})`, website: requete.headers.get('origin') },
       primary_recipients: [{ billing_info: { ...client, email_address: c.email, additional_info: `TVA ${tva}`, language: 'fr-FR' }, shipping_info: client }],
-      items: [{ name: `${offre.nom} de restaurant A4, mise en page et livraison comprises`, quantity: '1', unit_amount: { currency_code: 'EUR', value: offre.ht.toFixed(2) } }],
+      items: [{ name: offre.digital ? `${offre.nom} de restaurant, en ligne ${o.en_ligne}, avec son QR code` : `${offre.nom} de restaurant A4, mise en page et livraison comprises`, quantity: '1', unit_amount: { currency_code: 'EUR', value: offre.ht.toFixed(2) } }],
       configuration: { allow_tip: false, partial_payment: { allow_partial_payment: false } },
     });
     const envoi = await paypal(`/v2/invoicing/invoices/${facture.id}/send`, jeton, { send_to_recipient: true, send_to_invoicer: true });

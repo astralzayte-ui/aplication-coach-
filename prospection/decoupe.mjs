@@ -7,7 +7,7 @@ export const prix = (t) => t.split('/').map((x) => {
 export const GENRE = /^(?:(?:bar|restaurant|brasserie|h[ôo]tel|auberge|pub|caf[ée]|pizzeria|cr[êe]perie|bistrot?)[\s,/&-]*)+-\s*(?=\S)/i;
 export const enseigne = (t) => t.replace(/['’`´]{2,}/g, "'").replace(/\s*\([^)]*\)/g, '').replace(GENRE, '').replace(/^(h[ôo]tel[ -]restaurant|restaurant pizzeria|bar[ -]restaurant|restaurant|brasserie restaurant)\s*(-\s*)?(?=\S)(?!d['’]|(?:du|de|des|la poste)\s)/i, '').replace(/\s+-\s+.+$/, '')
   .replace(/^([ld]['’])\s+/i, '$1').replace(/^./, (x) => x.toUpperCase()).trim() || t;
-export const propre = (t) => t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{058D}\u{058E}*]/gu, '').replace(/\bVG?\s+(?=(?:Végétarien|Végan|Vegan)\b)/g, '').replace(/\s+/g, ' ').replace(/[\s.:;,–-]+$/, '').trim();
+export const propre = (t) => t.replace(/<br\s*\/?>/gi, '. ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/^\s*[-–—]\s*(?=de \d+ ans)/, 'Moins ').replace(/^[\s\-–—•:.]+(?=\S)/, '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{058D}\u{058E}*]/gu, '').replace(/\bVG?\s+(?=(?:Végétarien|Végan|Vegan)\b)/g, '').replace(/\s+/g, ' ').replace(/[\s.:;,–-]+$/, '').trim();
 // Un nom de plat commence par une majuscule, même si le site l'écrit autrement.
 export const majuscule = (t) => t.replace(/^\p{Ll}/u, (x) => x.toUpperCase());
 
@@ -41,13 +41,14 @@ export function equilibrer(rubriques) {
 }
 
 // Coupe les rubriques en deux faces de même poids, sans séparer une rubrique.
-export function faces(rubriques, deux) {
-  if (!deux) return [{ rubriques: equilibrer(rubriques) }];
+export function faces(rubriques, deux, uneColonne = false) {
+  const ranger = uneColonne ? (r) => r : equilibrer;
+  if (!deux) return [{ rubriques: ranger(rubriques) }];
   const p = rubriques.map(poids);
   const total = p.reduce((a, b) => a + b, 0);
   let mieux = [Infinity, 1];
   for (let i = 1, s = p[0]; i < rubriques.length; s += p[i++]) if (Math.abs(total - 2 * s) < mieux[0]) mieux = [Math.abs(total - 2 * s), i];
-  return [rubriques.slice(0, mieux[1]), rubriques.slice(mieux[1])].map((r) => ({ rubriques: equilibrer(r) }));
+  return [rubriques.slice(0, mieux[1]), rubriques.slice(mieux[1])].map((r) => ({ rubriques: ranger(r) }));
 }
 
 // « Menu 23,90 : jambon cru 23,90, faisselle 23,90 » : le prix est celui du menu, on ne l'écrit qu'une fois.

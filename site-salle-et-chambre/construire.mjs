@@ -23,14 +23,14 @@ const chiffres = String(s.telephone).replace(/\D/g, '');
 const joignable = /^(212|33)\d{9}$/.test(chiffres);
 const manque = Object.entries(s).filter(([k, v]) => !v || v === VIDE || (k === 'telephone' && !joignable)).map(([k]) => k);
 const final = process.argv.includes('--final');
-if (final) manque.push(...['50', '100'].filter((k) => !liens.stripe[k]).map((k) => `lien de paiement ${k}`));
+if (final) manque.push(...['digitale', '50', '100'].filter((k) => !liens.stripe[k]).map((k) => `lien de paiement ${k}`));
 if (final && liens.paypal) manque.push(...['50', '100'].filter((k) => !liens.paypal[k]).map((k) => `lien PayPal ${k}`));
 if (final && manque.length) {
   console.error(`Impossible de mettre en ligne, il manque : ${manque.join(', ')}`);
   process.exit(1);
 }
 
-const valeurs = { marque: net(o.marque), retouches: o.retouches,
+const valeurs = { marque: net(o.marque), retouches: o.retouches, en_ligne: o.en_ligne,
   // On n'annonce PayPal que s'il est branché.
   moyens: liens.paypal ? 'Carte bancaire, Apple Pay, Google Pay ou PayPal' : 'Carte bancaire, Apple Pay ou Google Pay',
   encaisseurs: liens.paypal ? 'Stripe et PayPal' : 'Stripe',
@@ -88,7 +88,7 @@ ${pied(base)}
 </html>
 `;
 
-const typo = (t) => t.replace(/ (?=[?!:;»€%])/g, '\u00a0').replace(/« /g, '«\u00a0').replace(/€ (?=HT|TTC)/g, '€\u00a0');
+const typo = (t) => t.replace(/ (?=[?!:;»€%])/g, '\u00a0').replace(/« /g, '«\u00a0').replace(/€ (?=HT|TTC)/g, '€\u00a0').replace(/(\d) (?=ans?\b)/g, '$1\u00a0');
 
 await rm(SORTIE, { recursive: true, force: true }); // sinon d'anciens aperçus partiraient en ligne avec les nouveaux
 await mkdir(SORTIE, { recursive: true });
@@ -118,24 +118,32 @@ for (const f of (await readdir(path.join(ICI, 'pages'))).filter((x) => x.endsWit
 // Ils viennent de prospection/sortie, jamais envoyé sur le dépôt public.
 const APERCUS = path.join(ICI, '..', 'prospection', 'sortie', 'apercus');
 // Seulement les restaurants qui reçoivent un mail : inutile de mettre en ligne la carte des autres.
-const ENVOI = path.join(APERCUS, '..', 'envoi', 'avec-apercu.csv');
-const envoyes = new Set(existsSync(ENVOI) ? [...(await readFile(ENVOI, 'utf8')).matchAll(/\/apercu\/([\w-]+)/g)].map((m) => m[1]) : []);
+const ENVOI = path.join(APERCUS, '..', 'envoi', 'codes.txt');
+const envoyes = new Set(existsSync(ENVOI) ? (await readFile(ENVOI, 'utf8')).split(/\s+/).filter(Boolean) : []);
 const apercus = existsSync(path.join(APERCUS, 'apercus.json')) ? JSON.parse(await readFile(path.join(APERCUS, 'apercus.json'), 'utf8')).filter((a) => envoyes.has(a.code)) : [];
 if (apercus.length) await mkdir(path.join(SORTIE, 'apercu'), { recursive: true });
+// Ce que montre la gravure de chaque restaurant, et pourquoi (attribuer.py).
+const CHOIX = path.join(APERCUS, '..', 'gravures', 'choix.json');
+const choix = existsSync(CHOIX) ? JSON.parse(await readFile(CHOIX, 'utf8')) : {};
 for (const a of apercus) {
-  for (const i of a.images) await cp(path.join(APERCUS, i), path.join(SORTIE, 'apercu', i));
+  for (const i of [...a.images, ...(a.telephone ? [a.telephone] : [])]) await cp(path.join(APERCUS, i), path.join(SORTIE, 'apercu', i));
+  const g = a.telephone && choix[new URL(a.site).host];
   await writeFile(path.join(SORTIE, 'apercu', `${a.code}.html`), habiller({
     nom: 'restaurant', base: '../', titre: `Votre carte, ${net(a.nom)}`, resume: 'Votre aperçu gratuit, à relire avant toute impression.',
     corps: typo(`<section class="large apercu">
   <div class="mot">
-    <h1>${net(a.nom)} : votre carte, remise en page</h1>
-    <p>On a repris les plats et les prix lus sur votre site le ${a.date}. C'est un essai : on change ce que vous voulez, et rien n'est imprimé sans votre accord écrit.</p>
-    <p class="prix"><b>${valeurs['ht.50']} HT</b> les 50 cartes A4 résistantes à l'eau, livraison en France comprise</p>
-    <a class="bouton" href="../commande.html#50">Commander 50 cartes</a>
+    <h1>${net(a.nom)} : votre carte, redessinée</h1>
+    <p>On a repris les plats et les prix lus sur votre site en ${a.date.split(' ').slice(1).join(' ')}.${g ? ` La gravure ancienne, c'est ${net(g.fr)}, ${net(g.lien)}.` : ''}</p>
+    <p>C'est un essai : on change ce que vous voulez, et rien n'est imprimé ni mis en ligne sans votre accord écrit.</p>
+    <ul class="offres">
+      <li><b>${valeurs['ht.50']} <small>HT</small></b><span>50 cartes A4 résistantes à l'eau, livrées en France, et la carte digitale offerte</span><a class="bouton" href="../commande.html#50">Commander 50 cartes</a></li>
+      <li><b>${valeurs['ht.digitale']} <small>HT</small></b><span>La carte digitale seule : la page pour téléphone et son QR code, en ligne ${valeurs.en_ligne}, sans abonnement</span><a class="bouton" href="../commande.html#digitale">Prendre la carte digitale</a></li>
+    </ul>
     <p>Un plat manque, ou un prix a changé ? Répondez simplement à notre email. ${valeurs.retouches} sont incluses.</p>
     <p class="mention">Vous préférez qu'on retire cette page ? <a href="../desinscription.html">Dites-le-nous ici</a>, et on ne vous écrira plus.</p>
   </div>
-  <div class="feuilles">${a.images.map((i, n) => `<img src="${i}" width="900" height="1273" alt="Aperçu de la carte de ${net(a.nom)}, ${n ? 'verso' : 'recto'}">`).join('')}</div>
+  <div class="feuilles">${a.images.map((i, n) => `<img src="${i}" width="1000" height="1415" alt="Aperçu de la carte de ${net(a.nom)}, ${n ? 'verso' : 'recto'}">`).join('')}${a.telephone ? `
+    <figure class="portable"><img src="${a.telephone}" width="780" height="1560" loading="lazy" alt="La carte digitale de ${net(a.nom)}, sur un téléphone"><figcaption>La même carte en version digitale, comme vos clients la verraient sur leur téléphone</figcaption></figure>` : ''}</div>
 </section>`) }));
 }
 if (apercus.length) console.log(`${apercus.length} aperçus ajoutés.`);

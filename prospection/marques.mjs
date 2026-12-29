@@ -33,11 +33,11 @@ function relever() {
   };
 }
 
-async function un(navigateur, hote, site) {
+async function un(navigateur, hote, site, essai = 0) {
   const p = await navigateur.newPage({ viewport: { width: 1280, height: 900 }, locale: 'fr-FR' });
   try {
     await p.goto(new URL('/', site).href, { timeout: 20000, waitUntil: 'domcontentloaded' });
-    await p.waitForTimeout(3000);
+    await p.waitForTimeout(essai ? 9000 : 3000);
     for (const mot of [/^(tout )?refuser( tout)?$/i, /continuer sans accepter/i, /^(tout )?accepter( tout)?$/i, /^(ok|j'ai compris|fermer|×|x)$/i]) {
       const b = p.getByRole('button', { name: mot }).first();
       if (await b.isVisible().catch(() => false)) { await b.click({ timeout: 1500 }).catch(() => {}); await p.waitForTimeout(500); break; }
@@ -50,7 +50,10 @@ async function un(navigateur, hote, site) {
     await p.screenshot({ path: path.join(SORTIE, `${hote}.jpg`), type: 'jpeg', quality: 72, fullPage: true, clip: { x: 0, y: 0, width: 1280, height: Math.max(haut, 900) } });
     await writeFile(path.join(SORTIE, `${hote}.json`), JSON.stringify({ hote, site, ...infos }, null, 1));
     return true;
-  } catch (e) { console.log('raté :', hote, e.message.split('\n')[0].slice(0, 90)); return false; } finally { await p.close(); }
+  } catch (e) {
+    if (!essai) return await un(navigateur, hote, site, 1);      // page qui se recharge toute seule : on recommence une fois, plus patiemment
+    console.log('raté :', hote, e.message.split('\n')[0].slice(0, 90)); return false;
+  } finally { await p.close(); }
 }
 
 await mkdir(SORTIE, { recursive: true });

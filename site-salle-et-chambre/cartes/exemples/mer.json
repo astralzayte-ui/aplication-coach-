@@ -31,5 +31,6 @@
       ]
     }
   ],
-  "mentions": ["Prix nets en euros, service compris.", "Selon la pêche, un plat peut manquer.", "Allergènes : la liste écrite est à votre disposition."]
+  "mentions": ["Prix nets en euros, service compris.", "Selon la pêche, un plat peut manquer.", "Allergènes : la liste écrite est à votre disposition."],
+  "identite": {"mise": "purGauche", "titre": "marcellus", "texte": "x-lora", "haut": 0, "sections": "petites", "prix": "droite", "miroir": false, "couleurs": {"fond": "#f4f6f4", "encre": "#12283a", "accent": "#1c5a78", "doux": "#56676f", "trait": "#12283a", "teinte": "#dfe8ea"}, "gravure": {"fichier": "gravures/voilier.svg", "boite": [0.0, 0.0, 315.043, 366.08]}, "sous_titre": "Poissons, coquillages et vue sur le port"}
 }

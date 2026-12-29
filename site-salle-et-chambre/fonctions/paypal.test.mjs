@@ -41,6 +41,13 @@ test('une bonne commande donne la page de paiement et une facture complète', as
   assert.equal(JSON.parse(recu[2].corps).send_to_recipient, true);
 });
 
+test('la carte digitale est facturée à son prix, sans livraison', async () => {
+  await envoyer({ ...bon, offre: 'digitale' });
+  const f = JSON.parse(recu[1].corps);
+  assert.deepEqual(f.items[0].unit_amount, { currency_code: 'EUR', value: '79.00' });
+  assert.doesNotMatch(f.items[0].name + f.detail.note, /livraison|A4|arrivent/);
+});
+
 test('une mauvaise demande n’arrive jamais chez PayPal', async () => {
   for (const [d, origin, status] of [
     [{ ...bon, offre: 'reimpression' }, undefined, 400], [{ ...bon, offre: '__proto__' }, undefined, 400], [{ ...bon, email: 'a@b' }, undefined, 400],

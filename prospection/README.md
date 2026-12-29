@@ -23,20 +23,32 @@ python relire.py 1 25 planche.png                           # planche pour regar
 ```bash
 python mettre_en_carte.py      # range le texte de chaque carte (Gemini, quota gratuit)
 python controler_prix.py       # deuxième contrôle, sans Gemini : retire les plats au prix douteux
-node apercus.mjs               # fabrique les aperçus (--tout : refait aussi les anciens)
-python mails.py --max 500      # écrit la campagne dans sortie/envoi/
+node marques.mjs               # regarde chaque site : couleurs, écritures, textes
+python identites.py            # résume l'identité du restaurant : cuisine, histoire, nom
+python idees.py                # ce que sa gravure peut montrer, du plus personnel au plus général
+python index_gravures.py johnny_automatic     # et Firkin : répertorie les gravures du domaine public (Openclipart)
+python gravures.py chercher    # puis telecharger, puis noter
+python attribuer.py            # donne une gravure à chaque restaurant, jamais deux fois la même
+python composer.py [hôte…]     # couleurs, écriture et mise en page de chaque carte
+node apercus.mjs --tout        # fabrique les aperçus : recto, verso, version téléphone (sans --tout : seulement les manquants)
+python mails.py --max 500      # écrit les deux campagnes dans sortie/envoi/
 node ../site-salle-et-chambre/construire.mjs --final   # met chaque aperçu sur sa page privée
 ```
 
-- Personne ne reçoit de mail sans son propre aperçu. `apercus.mjs` refuse les cartes trop courtes, datées, en double ou
-  gastronomiques. `sortie/sans-apercu.txt` : cartes écartées à l'œil.
+- Refaire un aperçu change son adresse : relancer ensuite `mails.py`, puis `construire.mjs`.
+- Personne ne reçoit de mail sans son propre aperçu. `apercus.mjs` refuse les cartes trop courtes, datées, en double,
+  gastronomiques, et les images vides. `sortie/sans-apercu.txt` : cartes écartées à l'œil.
+- `sortie/gravures/fixe.json` : les gravures choisies à l'œil. Elles passent avant le choix automatique.
 - `mails.py` ne garde que les adresses vérifiées (`sortie/adresses-bonnes.txt`). `sortie/stop.txt` : ont dit stop, pour toujours.
-- Les textes se changent dans `mails.txt`.
+- Deux campagnes : `avec-lien` et `sans-lien`. Les boîtes Microsoft classent souvent un premier mail avec lien en spam, donc
+  ces restaurants reçoivent « Je vous l'envoie ? ». Leur page est quand même en ligne, prête pour la réponse.
+- Les menus faits maison (Canva, Word…) partent en premier. La relance propose la version digitale.
+- Les textes se changent dans `mails.txt`, les prix dans `../site-salle-et-chambre/offres.json`.
 
 ## L'envoi
 
 L'outil d'envoi compris avec les adresses Outreach2day importe un tableau : la colonne `email`, et les autres
-deviennent `{{nom}}`, `{{lien}}`, `{{domaine}}`. Il se pilote aussi par son connecteur (https://outreach2day.com/mcp/campaigns).
+deviennent `{{nom}}`, `{{gravure}}`, `{{lien}}`, `{{domaine}}`. Il se pilote aussi par son connecteur (https://outreach2day.com/mcp/campaigns).
 
 Avant de lancer : site en ligne, un aperçu ouvert depuis un vrai téléphone, un mail d'essai reçu, adresses vérifiées,
 arrêt automatique dès qu'un restaurant répond. Avant la relance : retirer ceux qui ont utilisé la page de désinscription.

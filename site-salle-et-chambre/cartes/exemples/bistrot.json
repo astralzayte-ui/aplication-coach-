@@ -69,5 +69,6 @@
       "mentions_plus": ["L'abus d'alcool est dangereux pour la santé, à consommer avec modération."]
     }
   ],
-  "mentions": ["Prix nets en euros, service compris.", "Viandes nées, élevées et abattues en France.", "Allergènes : la liste écrite est à votre disposition."]
+  "mentions": ["Prix nets en euros, service compris.", "Viandes nées, élevées et abattues en France.", "Allergènes : la liste écrite est à votre disposition."],
+  "identite": {"mise": "purCentre", "titre": "playfair5", "texte": "x-sources", "haut": 0, "sections": "titre", "prix": "droite", "miroir": false, "couleurs": {"fond": "#faf6ee", "encre": "#2b1613", "accent": "#9c2b1c", "doux": "#6f5d56", "trait": "#2b1613", "teinte": "#f1e4da"}, "gravure": {"fichier": "gravures/sauciere.svg", "boite": [0.0, 0.0, 186.017, 184.901]}, "sous_titre": "Bistrot de quartier, cuisine du marché"}
 }

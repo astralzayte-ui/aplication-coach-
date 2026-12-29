@@ -1,40 +1,76 @@
 # Les textes des mails. {accolades} = rempli tout seul pour chaque restaurant.
 # Un bloc commence par « == nom ==». La première ligne « Objet : » donne l'objet.
+# « sans lien » : pour les boîtes Microsoft, qui rangent plus souvent en spam un premier mail avec un lien.
 
-== premier, avec aperçu ==
-Objet : {nom} : votre carte remise en page
-
-Bonjour,
-
-On a remis en page votre carte, avec les plats et les prix affichés sur votre site. Voici ce que ça donne :
-{lien}
-
-L'aperçu est gratuit et ne vous engage à rien.
-
-S'il vous plaît, on imprime vos cartes en France, sur un support résistant à l'eau : 50 cartes A4 pour {prix} HT, livraison comprise. Vous corrigez ce que vous voulez avant, et rien n'est imprimé sans votre accord.
-
-Un plat ou un prix a changé ? Répondez à ce mail, on corrige.
-
-{signature}
-
-== relance, avec aperçu ==
-Objet : Re: {nom} : votre carte remise en page
+== premier, avec lien ==
+Objet : {nom} : votre carte redessinée
 
 Bonjour,
 
-On vous a envoyé un aperçu de votre carte remise en page. Le voici de nouveau :
-{lien}
+J'ai redessiné votre carte à partir de votre site : vos plats, vos prix et, en gravure ancienne, {gravure}.
 
-S'il y a un détail qui ne va pas (une couleur, un plat, un prix), dites-le-nous en une ligne et on vous renvoie une version corrigée, gratuitement.
+La voici : {lien}
 
-C'est notre dernier message à ce sujet.
+L'aperçu est gratuit et ne vous engage à rien. Si vous l'aimez, on vous livre 50 cartes lavables imprimées en France, ou on vous fait la version digitale pour votre site et vos QR codes.
+
+Elle vous plaît, ou vous changeriez quelque chose ?
 
 {signature}
+
+== relance, avec lien ==
+Objet : Re: {nom} : votre carte redessinée
+
+Bonjour,
+
+Avez-vous pu regarder votre carte redessinée ? La voici de nouveau : {lien}
+
+Si vous n'avez pas besoin de cartes imprimées, il y a plus simple : la version digitale, à {prix_digitale} HT, une seule fois et sans abonnement. Vos clients l'ouvrent sur leur téléphone avec un QR code. Vos changements de prix sont compris pendant un an, une fois par mois.
+
+Un plat ou un prix à corriger ? Dites-le-moi en une ligne, c'est gratuit.
+
+C'est mon dernier message à ce sujet.
+
+{signature}
+
+== premier, sans lien ==
+Objet : {nom} : votre carte redessinée
+
+Bonjour,
+
+J'ai redessiné votre carte à partir de votre site : vos plats, vos prix et, en gravure ancienne, {gravure}.
+
+L'aperçu est gratuit et ne vous engage à rien. Si vous l'aimez, on vous livre 50 cartes lavables imprimées en France, ou on vous fait la version digitale pour votre site et vos QR codes.
+
+Je vous l'envoie ?
+
+{signature_sans_lien}
+
+== relance, sans lien ==
+Objet : Re: {nom} : votre carte redessinée
+
+Bonjour,
+
+Votre carte redessinée est toujours prête : je peux vous l'envoyer, c'est gratuit.
+
+Si vous n'avez pas besoin de cartes imprimées, il y a plus simple : la version digitale, à {prix_digitale} HT, une seule fois et sans abonnement. Vos clients l'ouvrent sur leur téléphone avec un QR code. Vos changements de prix sont compris pendant un an, une fois par mois.
+
+Je vous montre ?
+
+C'est mon dernier message à ce sujet.
+
+{signature_sans_lien}
 
 == signature ==
 {expediteur}
 La Carte Neuve ({societe})
 {adresse}
 
-On a trouvé votre adresse sur votre site, {domaine}. Pour ne plus rien recevoir : répondez « stop », ou passez par {desinscription}
+J'ai trouvé votre adresse sur votre site, {domaine}. Pour ne plus rien recevoir : répondez « stop », ou passez par {desinscription}
 Vos données : {confidentialite}
+
+== signature sans lien ==
+{expediteur}
+La Carte Neuve ({societe})
+{adresse}
+
+J'ai trouvé votre adresse sur votre site. Elle sert seulement à vous écrire à propos de cette carte. Pour ne plus rien recevoir et la faire effacer : répondez « stop ».
