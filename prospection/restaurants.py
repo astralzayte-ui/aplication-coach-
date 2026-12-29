@@ -1,6 +1,7 @@
-"""Trouver les restaurants qui ont une carte à refaire et une adresse générale affichée.
+"""Trouver les restaurants qui ont une carte à refaire et une adresse affichée sur leur site.
 
-Usage : python restaurants.py sortie/lus.jsonl liste-region.csv [autre-region.csv …] [--max 1500]
+Usage : python restaurants.py sortie/lus.jsonl liste-region.csv [autre-region.csv …] [--max 1500] [--part 1/3]
+        python restaurants.py sortie/relus.jsonl --reprendre     relit les sites où aucune adresse n'avait été trouvée
 
 Les noms viennent de la liste officielle DATAtourisme ; la carte et l'adresse, du
 site du restaurant, dans le respect de son robots.txt. Le résultat reste sur la
@@ -19,6 +20,7 @@ import sys
 import tempfile
 import unicodedata
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import unquote, urljoin, urlparse
 
 import httpx
@@ -35,6 +37,10 @@ PAS_CARTE = re.compile(r"cadeau|visite|bancaire|grise|routiere|mailto:|tel:|java
 CONTACT = re.compile(r"contact|mentions|legal")
 # Une adresse générale, jamais celle d'une personne.
 GENERALE = re.compile(r"\b(contact|infos?|bonjour|hello|accueil|restaurant|reservations?|resa|reception)@([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})", re.I)
+ADRESSE = re.compile(r"(?<![\w.+-])([a-z0-9][a-z0-9._+-]{1,40})@([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,6})\b", re.I)
+GRATUITE = re.compile(r"^(gmail|orange|wanadoo|hotmail|outlook|free|yahoo|ymail|sfr|laposte|live|msn|icloud|bbox|neuf|aol|numericable|club-internet|9online)\.")
+PAS_POUR_NOUS = re.compile(r"no.?reply|ne.?pas.?repondre|webmaster|postmaster|admin|abuse|dpo|rgpd|gdpr|privacy|donnees|recrut|emploi|job|career|\brh\b|compta|factur|presse|press\b|support|technique|agence|studio|exemple|example|nom@|email@|votre|sentry|user@|\.(?:png|jpe?g|webp|gif|svg)$", re.I)
+MOTS_VIDES = {"restaurant", "restaurants", "brasserie", "auberge", "hotel", "chez", "pizzeria", "bistrot", "bistro", "cafe", "table", "maison", "creperie", "saint", "sainte", "france", "ferme", "grill", "traiteur", "dans", "avec", "pour", "sous"}
 PRIX = re.compile(r"(?<![\d.,])\d{1,3}(?:[.,]\d{1,2})?\s?(?:€|euros?\b)|(?<![\d.,])\d{1,2}[.,]\d{2}(?![\d%])")
 CHANGE = re.compile(r"chang\w+ (?:tous les jours|chaque (?:jour|semaine|midi))|carte (?:du jour|change)|selon (?:le|l.arrivage|les arrivages|le marche)|a l.ardoise|notre ardoise|menu unique|carte blanche")
 FERME = re.compile(r"ferme(?:e|ture)? definitive|definitivement ferme|cessation d.activite|site en construction|domaine (?:est )?a vendre")
@@ -58,6 +64,34 @@ def adresse_generale(texte: str, hote: str) -> str:
         if marque(m[2]) == marque(hote):
             return m[0].lower()
     return ""
+
+
+def adresse_affichee(texte: str, hote: str, nom: str) -> tuple[int, str]:
+    """(confiance, adresse) : 3 adresse générale du site, 2 autre adresse du site, 1 boîte gmail, orange… au nom du restaurant.
+
+    Une boîte gratuite sans rapport avec le nom est laissée : c'est souvent celle de l'agence web ou d'un particulier.
+    « prenom.nom@ » aussi : c'est une personne, pas le restaurant.
+    """
+    if mail := adresse_generale(texte, hote):
+        return 3, mail
+    colle = re.sub(r"[^a-z]", "", simple(nom))
+    mots = {m for m in re.findall(r"[a-z]{4,}", simple(nom)) if m not in MOTS_VIDES} | ({m} if len(m := re.sub(r"[^a-z]", "", marque(hote))) > 3 else set())
+    mieux = (0, "")
+    for m in ADRESSE.finditer(texte):
+        qui, ou = m[1].lower(), m[2].lower()
+        if PAS_POUR_NOUS.search(m[0]):
+            continue
+        nu = re.sub(r"[^a-z]", "", qui)
+        au_nom = any(x in nu for x in mots) or (len(nu) > 4 and nu in colle)
+        if marque(ou) == marque(hote) and (au_nom or not re.fullmatch(r"[a-z]{2,}[._-][a-z]{2,}", qui)):
+            note = 2
+        elif au_nom and GRATUITE.search(ou):
+            note = 1
+        else:
+            continue
+        if note > mieux[0]:
+            mieux = (note, m[0].lower())
+    return mieux
 
 
 async def commande(*args: str) -> str:
@@ -114,18 +148,21 @@ async def lire_site(c: httpx.AsyncClient, e) -> dict:
         if cible.startswith("http"):
             liens.append((cible, simple(f"{unquote(urlparse(cible).path)} {a.get_text(' ')} {a.get('title') or ''}")))
     textes = [soupe.get_text(" ")]
-    mail = adresse_generale(source, hote)
-    if not mail:
+    note, mail = adresse_affichee(source, hote, e.nom)
+    if note < 3:
         contacts = [u for u, t in liens if CONTACT.search(t) and marque(urlparse(u).netloc) == marque(hote) and regles.can_fetch(AGENT, u)]
-        for u in list(dict.fromkeys(contacts))[:2]:
-            _, genre, b = await page(c, u)
+        for u in list(dict.fromkeys(contacts))[:3]:
+            try:
+                _, genre, b = await page(c, u)
+            except (httpx.HTTPError, ValueError):
+                continue
             if "html" in genre:
-                mail = adresse_generale(html.unescape(b.decode("utf-8", "replace")), hote)
-            if mail:
+                note, mail = max((note, mail), adresse_affichee(html.unescape(b.decode("utf-8", "replace")), hote, e.nom), key=lambda x: x[0])
+            if note == 3:
                 break
     if not mail:
         return r | {"etat": "sans adresse générale"}
-    r |= {"email": mail, "etat": "sans carte lisible"}
+    r |= {"email": mail, "confiance": note, "etat": "sans carte lisible"}
 
     cartes = [(u, t) for u, t in liens if (CARTE.search(t.replace("_", "-")) and not PAS_CARTE.search(t))]
     cartes.sort(key=lambda x: ".pdf" not in x[0].lower())          # le PDF d'abord : c'est la vraie carte imprimée
@@ -177,15 +214,25 @@ async def lire_site(c: httpx.AsyncClient, e) -> dict:
 async def main() -> None:
     a = argparse.ArgumentParser()
     a.add_argument("sortie", type=Path)
-    a.add_argument("listes", nargs="+", type=Path)
+    a.add_argument("listes", nargs="*", type=Path)
     a.add_argument("--max", type=int, default=1500)
+    a.add_argument("--reprendre", action="store_true")
+    a.add_argument("--part", default="1/1", help="2/3 : le deuxième tiers, pour lire à plusieurs en même temps")
     o = a.parse_args()
     o.sortie.parent.mkdir(parents=True, exist_ok=True)
-    faits = {json.loads(x)["site"] for x in o.sortie.read_text().splitlines()} if o.sortie.exists() else set()
-    tous = [e for f in o.listes for e in lire(f) if e.metier == "restaurant" and e.site not in faits]
+    lus = [json.loads(x) for f in o.sortie.parent.glob("*.jsonl") for x in f.read_text().splitlines()]
+    relus = {r["site"] for r in lus if "confiance" in r or r.get("relu")}
+    if o.reprendre:
+        par_site = {r["site"]: SimpleNamespace(nom=r["nom"], lieu=r["ville"], site=r["site"]) for r in lus if r["etat"] == "sans adresse générale"}
+        tous = [e for s, e in par_site.items() if s not in relus]
+    else:
+        faits = {r["site"] for r in lus}
+        tous = list({e.site: e for f in o.listes for e in lire(f) if e.metier == "restaurant" and e.site not in faits}.values())
+    tous.sort(key=lambda e: e.site)
     random.Random(4).shuffle(tous)
-    tous = tous[:o.max]
-    print(len(faits), "déjà lus,", len(tous), "à lire", flush=True)
+    part, parts = map(int, o.part.split("/"))
+    tous = tous[part - 1::parts][:o.max]
+    print(len(lus), "déjà lus,", len(tous), "à lire", flush=True)
     places = asyncio.Semaphore(40)
     async with httpx.AsyncClient(timeout=10, follow_redirects=True, headers={"User-Agent": f"Mozilla/5.0 (compatible; {AGENT})"}) as c:
         with o.sortie.open("a") as f:
@@ -195,7 +242,7 @@ async def main() -> None:
                         r = await asyncio.wait_for(lire_site(c, e), 60)
                     except Exception as x:  # un site cassé ne doit pas arrêter les autres
                         r = {"nom": e.nom, "ville": e.lieu, "site": e.site, "etat": "illisible", "erreur": type(x).__name__}
-                    f.write(json.dumps(r, ensure_ascii=False) + "\n")
+                    f.write(json.dumps(r | {"relu": True}, ensure_ascii=False) + "\n")
                     f.flush()
             await asyncio.gather(*map(un, tous))
     print("fini")
