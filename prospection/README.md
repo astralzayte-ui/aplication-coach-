@@ -2,14 +2,18 @@
 
 ```bash
 python telecharger.py Bretagne "Pays de la Loire"          # liste officielle DATAtourisme, par région
-python restaurants.py sortie/bretagne.jsonl sortie/regions/<fichier>.csv --max 700
-python choisir.py --nombre 400                              # trie et vérifie que le domaine reçoit des mails
+python restaurants.py sortie/bretagne.jsonl sortie/regions/<fichier>.csv --max 700     # --part 1/4 : à plusieurs en même temps
+python restaurants.py sortie/zrelu1.jsonl --reprendre      # relit les sites ratés (les nouveaux fichiers passent après les anciens)
+python choisir.py --ajouter --nombre 1000                  # trie et complète la liste, sans toucher aux restaurants déjà choisis
 python verifier.py                                          # relit chaque carte, écarte fêtes, boutiques, étoilés
+python petits.py                                            # registre officiel : écarte les grands, les chaînes et les fermés
+python choisir.py --ajouter --nombre 1000                  # retire les écartés, écrit sortie/liste.csv
 python relire.py 1 25 planche.png                           # planche pour regarder les cartes soi-même
-python choisir.py --nombre 100                              # écrit sortie/liste.csv
 ```
 
-- Seules les adresses générales affichées en clair sur le site du restaurant sont retenues (contact@, info@…).
+- Seules les adresses affichées en clair sur le site du restaurant sont retenues : contact@, info@…, ou une boîte
+  gmail, outlook… qui porte le nom du restaurant. Jamais « prenom.nom@ ».
+- Orange, Wanadoo et Free ne disent pas si une adresse existe : ces restaurants passent en dernier.
 - Le `robots.txt` de chaque site est respecté.
 - `sortie/` contient des contacts : ce dossier n'est jamais envoyé sur GitHub, le dépôt est public.
 - Un site ajouté à `sortie/ecartes.txt` ne revient plus dans la liste.
@@ -19,14 +23,14 @@ python choisir.py --nombre 100                              # écrit sortie/list
 ```bash
 python mettre_en_carte.py      # range le texte de chaque carte (Gemini, quota gratuit)
 python controler_prix.py       # deuxième contrôle, sans Gemini : retire les plats au prix douteux
-node apercus.mjs               # fabrique les aperçus
-python mails.py                # écrit les deux campagnes dans sortie/envoi/
+node apercus.mjs               # fabrique les aperçus (--tout : refait aussi les anciens)
+python mails.py --max 500      # écrit la campagne dans sortie/envoi/
 node ../site-salle-et-chambre/construire.mjs --final   # met chaque aperçu sur sa page privée
 ```
 
-- Un restaurant sans aperçu sûr reçoit le mail qui en propose un. `sortie/sans-apercu.txt` : cartes écartées à l'œil.
-- Adresses laissées de côté par `mails.py` : `sortie/stop.txt` (ont dit stop), `sortie/adresses-refusees.txt` (la boîte
-  n'existe pas), `sortie/adresses-incertaines.txt` (le serveur ne le dit pas : à écrire plus tard, en petit nombre).
+- Personne ne reçoit de mail sans son propre aperçu. `apercus.mjs` refuse les cartes trop courtes, datées, en double ou
+  gastronomiques. `sortie/sans-apercu.txt` : cartes écartées à l'œil.
+- `mails.py` ne garde que les adresses vérifiées (`sortie/adresses-bonnes.txt`). `sortie/stop.txt` : ont dit stop, pour toujours.
 - Les textes se changent dans `mails.txt`.
 
 ## L'envoi

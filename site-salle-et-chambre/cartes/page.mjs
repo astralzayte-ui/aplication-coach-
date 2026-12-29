@@ -51,7 +51,7 @@ export function page(carte) {
     .face:last-child{break-after:auto}
     .tete{flex:none}
     .titre{position:relative;z-index:1;display:flex;flex-direction:column;--t:1}
-    h1{overflow-wrap:break-word}.sous{margin:0}
+    h1{overflow-wrap:normal}.sous{margin:0}
     main{flex:1;min-height:0;margin:9mm 15mm 0}
     .corps{--k:1;--g:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12mm;font-size:calc(11.5pt*var(--k));line-height:1.24}
     section{padding-bottom:calc(1.35em*var(--g))}

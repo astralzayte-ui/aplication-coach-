@@ -22,7 +22,8 @@ from restaurants import BUREAU, METIER, marque, simple
 SORTIE = Path(__file__).resolve().parent / "sortie"
 PLATS_MIN, PLATS_MAX = 10, 160         # vins et boissons compris ; l'aperçu, lui, se limite aux plats qui tiennent sur la carte
 AILLEURS = re.compile(r"food.?truck|traiteur|mobil|livraison|cave a|epicerie|boulangerie|cantine|cafeteria|creperie mobile|croisiere|bateau|chambre")
-PAS_A_TABLE = re.compile(r"golf|casino|snack|coffee|rapide|\bspa\b|resort|camping|club|bowling|glacier|glaces|salon de the|bar a vins?|brasseur|domaine|musee|parc\b|refuge|piscine|theatre|cinema|sushi|burger|tacos|kebab|crous|ecole|lycee|franchise")
+PAS_A_TABLE = re.compile(r"golf|thalasso|royal|padel|tennis|karting|bowl|volcan|zoo\\b|casino|snack|coffee|rapide|\bspa\b|resort|camping|club|bowling|glacier|glaces|salon de the|bar a vins?|brasseur|domaine|musee|parc\b|refuge|piscine|theatre|cinema|sushi|burger|tacos|kebab|crous|ecole|lycee|franchise")
+MUETTE = re.compile(r"@(orange|wanadoo|free)\.fr$", re.I)     # ces boîtes ne disent jamais si l'adresse existe : en dernier choix
 COLONNES = ["rang", "nom", "ville", "email", "site", "carte", "forme", "prix", "pourquoi"]
 
 
@@ -76,7 +77,11 @@ async def main() -> None:
     a.add_argument("--sans-carte", action="store_true", help="compléter avec des restaurants dont la carte n'est pas lisible")
     a.add_argument("--ecartes", type=Path, default=SORTIE / "ecartes.txt", help="un site par ligne, refusé après relecture")
     o = a.parse_args()
-    lus = [json.loads(x) for f in sorted(SORTIE.glob("*.jsonl")) for x in f.read_text().splitlines()]
+    par_site: dict[str, dict] = {}         # un site relu remplace sa première lecture
+    for r in (json.loads(x) for f in sorted(SORTIE.glob("*.jsonl")) for x in f.read_text().splitlines()):
+        if r["site"] not in par_site or r.get("email"):
+            par_site[r["site"]] = r
+    lus = list(par_site.values())
     ecartes = set(o.ecartes.read_text().split()) if o.ecartes.exists() else set()
     deja = [r for r in json.loads((SORTIE / "liste.json").read_text()) if r["site"] not in ecartes] if o.ajouter else []
     pris = {marque(urlparse(r["site"]).netloc) for r in deja}
@@ -86,11 +91,11 @@ async def main() -> None:
         if note < 0 and o.sans_carte:
             note, pourquoi = noter_sans_carte(r)
             r = r | {"prix": r.get("prix", 0), "sans_carte": True}
-        if note > 0 and marque(urlparse(r["site"]).netloc) in pris:
+        if note > 0 and (marque(urlparse(r["site"]).netloc) in pris or PAS_A_TABLE.search(simple(f"{r['nom']} {urlparse(r['site']).netloc}"))):
             continue
         if note > 0 and vus[r["email"]] == 1 and r["site"] not in ecartes:      # deux restaurants, une adresse : un groupe
             candidats.append(r | {"note": note, "pourquoi": pourquoi})
-    candidats.sort(key=lambda r: (-r["note"], abs(r["prix"] - 35), r["site"]))
+    candidats.sort(key=lambda r: (bool(MUETTE.search(r["email"])), -r["note"], abs(r["prix"] - 35), r["site"]))
     async with httpx.AsyncClient(timeout=10) as c:
         ok = await asyncio.gather(*(recoit_des_mails(c, r["email"].split("@")[1]) for r in candidats))
     bons = [r for r, x in zip(candidats, ok) if x][:max(0, o.nombre - len(deja))]

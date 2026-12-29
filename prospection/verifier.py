@@ -67,7 +67,12 @@ async def main() -> None:
     liste = [r for r in json.loads((SORTIE / "liste.json").read_text())      # un texte déjà gardé = déjà vérifié
              if not (SORTIE / "textes" / f"{urlparse(r['site']).netloc}.txt").exists()]
     (SORTIE / "textes").mkdir(exist_ok=True)
-    places, bilan, ecartes = asyncio.Semaphore(20), Counter(), set()
+    places, bilan = asyncio.Semaphore(40), Counter()
+
+    def ecarter(site: str) -> None:        # tout de suite, pour ne rien perdre si on s'arrête en route
+        with (SORTIE / "ecartes.txt").open("a") as f:
+            f.write(site + "\n")
+
     async with httpx.AsyncClient(timeout=12, follow_redirects=True, headers={"User-Agent": f"Mozilla/5.0 (compatible; {AGENT})"}) as c:
         async def un(r: dict) -> None:
             async with places:
@@ -78,7 +83,7 @@ async def main() -> None:
                         print(r["nom"], ":", phrase)
                     bilan[raison or "gardé sans carte"] += 1
                     if raison:
-                        ecartes.add(r["site"])
+                        ecarter(r["site"])
                     return
                 b = b""
                 for _ in range(2):
@@ -99,12 +104,10 @@ async def main() -> None:
                     print(r["nom"], ":", phrase)
                 bilan[raison or "gardé"] += 1
                 if raison:
-                    ecartes.add(r["site"])
+                    ecarter(r["site"])
                 else:
                     (SORTIE / "textes" / f"{urlparse(r['site']).netloc}.txt").write_text(texte)
         await asyncio.gather(*map(un, liste))
-    with (SORTIE / "ecartes.txt").open("a") as f:
-        f.writelines(x + "\n" for x in sorted(ecartes))
     print(bilan)
 
 

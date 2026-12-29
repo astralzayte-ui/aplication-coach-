@@ -16,9 +16,11 @@ import html
 import json
 import random
 import re
+import ssl
 import sys
 import tempfile
 import unicodedata
+import zlib
 from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import unquote, urljoin, urlparse
@@ -31,6 +33,7 @@ from sellbird_teemdrop.entreprises import lire  # noqa: E402
 from sellbird_teemdrop.site import _robots  # noqa: E402
 
 AGENT = "lecteur-de-cartes"
+LECTURE = 2                              # à augmenter pour faire relire les sites ratés après une correction
 POIDS_MAX = 8_000_000
 CARTE = re.compile(r"\b(la-carte|nos-plats|cartes?|menus?)\b")
 PAS_CARTE = re.compile(r"cadeau|visite|bancaire|grise|routiere|mailto:|tel:|javascript:|vins?\b|boisson|cocktail|traiteur|groupe|enfant|allerg|fidelite|acces|plan\b")
@@ -137,6 +140,8 @@ async def lire_site(c: httpx.AsyncClient, e) -> dict:
     if not regles.can_fetch(AGENT, e.site):
         return r | {"etat": "lecture refusée"}
     base, _, brut = await page(c, e.site)
+    if not base:                                            # page disparue : l'accueil du site, lui, existe souvent encore
+        base, _, brut = await page(c, urljoin(e.site, "/"))
     if not base:
         return r
     source = html.unescape(brut.decode("utf-8", "replace"))
@@ -216,35 +221,42 @@ async def main() -> None:
     a.add_argument("sortie", type=Path)
     a.add_argument("listes", nargs="*", type=Path)
     a.add_argument("--max", type=int, default=1500)
-    a.add_argument("--reprendre", action="store_true")
+    a.add_argument("--reprendre", action="store_true", help="relire les sites restés illisibles, sans adresse ou sans carte")
     a.add_argument("--part", default="1/1", help="2/3 : le deuxième tiers, pour lire à plusieurs en même temps")
     o = a.parse_args()
     o.sortie.parent.mkdir(parents=True, exist_ok=True)
     lus = [json.loads(x) for f in o.sortie.parent.glob("*.jsonl") for x in f.read_text().splitlines()]
-    relus = {r["site"] for r in lus if "confiance" in r or r.get("relu")}
     if o.reprendre:
-        par_site = {r["site"]: SimpleNamespace(nom=r["nom"], lieu=r["ville"], site=r["site"]) for r in lus if r["etat"] == "sans adresse générale"}
-        tous = [e for s, e in par_site.items() if s not in relus]
+        fini = {r["site"] for r in lus if r.get("lecture") == LECTURE or r["etat"] in ("retenu", "lecture refusée", "fermé")}
+        rate = {r["site"]: r for r in lus if r["site"] not in fini}
+        tous = [SimpleNamespace(nom=r["nom"], lieu=r["ville"], site=r["site"], urgent=r["etat"] == "illisible") for r in rate.values()]
     else:
         faits = {r["site"] for r in lus}
         tous = list({e.site: e for f in o.listes for e in lire(f) if e.metier == "restaurant" and e.site not in faits}.values())
-    tous.sort(key=lambda e: e.site)
-    random.Random(4).shuffle(tous)
     part, parts = map(int, o.part.split("/"))
-    tous = tous[part - 1::parts][:o.max]
+    tous = [e for e in tous if zlib.crc32(e.site.encode()) % parts == part - 1]      # toujours le même partage
+    random.Random(4).shuffle(tous)
+    tous.sort(key=lambda e: not getattr(e, "urgent", False))          # d'abord les sites jamais ouverts
+    tous = tous[:o.max]
     print(len(lus), "déjà lus,", len(tous), "à lire", flush=True)
-    places = asyncio.Semaphore(40)
-    async with httpx.AsyncClient(timeout=10, follow_redirects=True, headers={"User-Agent": f"Mozilla/5.0 (compatible; {AGENT})"}) as c:
-        with o.sortie.open("a") as f:
-            async def un(e) -> None:
-                async with places:
+    places, securite = asyncio.Semaphore(40), ssl.create_default_context()
+    with o.sortie.open("a") as f:
+        async def un(e) -> None:
+            async with places:
+                # Un client par site : partagé, il gardait les connexions des sites trop lents et finissait par tout refuser.
+                for essai in range(2):
                     try:
-                        r = await asyncio.wait_for(lire_site(c, e), 60)
+                        async with httpx.AsyncClient(timeout=15, follow_redirects=True, verify=securite,
+                                                     headers={"User-Agent": f"Mozilla/5.0 (compatible; {AGENT})"}) as c:
+                            r = await asyncio.wait_for(lire_site(c, e), 60)
+                        break
                     except Exception as x:  # un site cassé ne doit pas arrêter les autres
-                        r = {"nom": e.nom, "ville": e.lieu, "site": e.site, "etat": "illisible", "erreur": type(x).__name__}
-                    f.write(json.dumps(r | {"relu": True}, ensure_ascii=False) + "\n")
-                    f.flush()
-            await asyncio.gather(*map(un, tous))
+                        r = {"nom": e.nom, "ville": e.lieu.removesuffix(", France"), "site": e.site, "etat": "illisible", "erreur": type(x).__name__}
+                        if not isinstance(x, (httpx.ConnectTimeout, httpx.ReadTimeout, httpx.ProxyError, httpx.RemoteProtocolError)):
+                            break
+                f.write(json.dumps(r | {"lecture": LECTURE}, ensure_ascii=False) + "\n")
+                f.flush()
+        await asyncio.gather(*map(un, tous))
     print("fini")
 
 

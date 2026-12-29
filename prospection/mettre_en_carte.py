@@ -1,6 +1,6 @@
 """Ranger le texte des cartes en données, prêtes pour le fabricant de cartes.
 
-Usage : python mettre_en_carte.py [--de 1 --a 100]     écrit sortie/cartes/<domaine>.json
+Usage : python mettre_en_carte.py [--de 1 --a 100]     écrit sortie/cartes/<domaine>.json (ou .non : pas d'aperçu possible)
 
 Gemini range le texte ; ensuite chaque plat, détail et prix est recherché dans le
 texte d'origine. Ce qui ne s'y trouve pas est retiré : on n'invente rien.
@@ -24,7 +24,7 @@ from restaurants import page, simple
 
 SORTIE = Path(__file__).resolve().parent / "sortie"
 MODELES = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.7-flash"]     # quota gratuit : le léger d'abord
-PLATS_MAX = 34
+TOUR = asyncio.Lock()
 CONSIGNE = """Voici le texte de la carte d'un restaurant, copié depuis son site. Range-le pour une carte imprimée.
 Règles :
 - Garde seulement la nourriture servie à la carte : entrées, plats, pizzas, desserts, planches, menus enfant. Ni boissons, ni vins, ni formules sans plat nommé, ni menus de fêtes.
@@ -98,12 +98,20 @@ def controler(carte: dict, source: str) -> tuple[dict, Counter]:
     return carte | {"rubriques": rubriques}, bilan
 
 
-async def demander(c: httpx.AsyncClient, parties: list[dict]) -> dict:
+async def attendre_son_tour() -> None:
+    """Le quota gratuit du modèle léger est de 15 demandes par minute : une toutes les 4,2 secondes ne se fait jamais refuser."""
+    async with TOUR:
+        await asyncio.sleep(4.2)
+
+
+async def demander(c: httpx.AsyncClient, parties: list[dict], schema: dict = SCHEMA) -> dict | list:
     corps = {"contents": [{"parts": parties}], "generationConfig": {
-        "temperature": 0, "responseMimeType": "application/json", "responseSchema": SCHEMA, "maxOutputTokens": 16000}}
+        "temperature": 0, "responseMimeType": "application/json", "responseSchema": schema, "maxOutputTokens": 48000}}
     derniere = ""
     for essai in range(9):
         modele = MODELES[essai % len(MODELES)]
+        if modele == MODELES[0]:
+            await attendre_son_tour()
         corps["generationConfig"]["thinkingConfig"] = {"thinkingLevel": "low"}
         try:
             r = await c.post(f"https://generativelanguage.googleapis.com/v1beta/models/{modele}:generateContent",
@@ -117,51 +125,76 @@ async def demander(c: httpx.AsyncClient, parties: list[dict]) -> dict:
     raise RuntimeError(derniere)
 
 
+def ranger(r: dict, brute: dict, source: str, image: bool, total: Counter) -> None:
+    """Contrôle la carte rendue par Gemini avec le texte de CE restaurant, puis l'enregistre."""
+    fichier = SORTIE / "cartes" / f"{urlparse(r['site']).netloc}.json"
+    if not brute["adapte"]:
+        total["pas sa carte"] += 1
+        fichier.with_suffix(".non").write_text("pas la carte de ce restaurant")
+        return
+    carte, bilan = (brute, Counter()) if image else controler(brute, source)
+    total.update(bilan)
+    nombre = sum(len(x["plats"]) for x in carte["rubriques"])
+    if nombre < 8:
+        total["trop peu de plats sûrs"] += 1
+        fichier.with_suffix(".non").write_text(f"{nombre} plats sûrs")
+        return
+    total["carte prête"] += 1
+    fichier.write_text(json.dumps({"nom": r["nom"], "site": r["site"], "a_relire": image, "style": carte["style"],
+                                   "rubriques": carte["rubriques"]}, ensure_ascii=False, indent=1))
+
+
 async def main() -> None:
     a = argparse.ArgumentParser()
     a.add_argument("--de", type=int, default=1)
     a.add_argument("--a", type=int, default=100)
+    a.add_argument("--par", type=int, default=3, help="cartes par demande : le quota gratuit compte les demandes")
     o = a.parse_args()
     (SORTIE / "cartes").mkdir(exist_ok=True)
-    liste = [r for r in json.loads((SORTIE / "liste.json").read_text()) if o.de <= r["rang"] <= o.a and not r.get("sans_carte")]
-    places, total = asyncio.Semaphore(5), Counter()
-    async with httpx.AsyncClient(timeout=40, follow_redirects=True, headers={"User-Agent": "Mozilla/5.0"}) as c:
-        async def un(r: dict) -> None:
-            domaine = urlparse(r["site"]).netloc
-            fichier = SORTIE / "cartes" / f"{domaine}.json"
-            if fichier.exists():
-                total["déjà fait"] += 1
-                return
+    textes, images = [], []
+    for r in json.loads((SORTIE / "liste.json").read_text()):
+        domaine = urlparse(r["site"]).netloc
+        source = SORTIE / "textes" / f"{domaine}.txt"             # n'existe qu'après verifier.py
+        if o.de <= r["rang"] <= o.a and not r.get("sans_carte") and source.exists() and not any(
+                (SORTIE / "cartes" / f"{domaine}.{x}").exists() for x in ("json", "non")):
+            t = source.read_text()
+            (images if len(t.strip()) < 200 else textes).append((r, t))
+    groupes = [textes[i:i + o.par] for i in range(0, len(textes), o.par)]
+    print(len(textes), "cartes en texte,", len(images), "en image", flush=True)
+    places, total = asyncio.Semaphore(8), Counter()
+    plusieurs = {"type": "ARRAY", "items": SCHEMA | {"required": ["numero", *SCHEMA["required"]], "properties": {"numero": {"type": "INTEGER"}} | SCHEMA["properties"]}}
+
+    async with httpx.AsyncClient(timeout=120, follow_redirects=True, headers={"User-Agent": "Mozilla/5.0"}) as c:
+        async def un_groupe(g: list) -> None:
             async with places:
-                source = (SORTIE / "textes" / f"{domaine}.txt").read_text()
-                parties = [{"text": CONSIGNE.format(nom=r["nom"])}]
-                image = len(source.strip()) < 200
+                noms = " ; ".join(f"n° {i} = {r['nom']}" for i, (r, _) in enumerate(g, 1))
+                parties = [{"text": CONSIGNE.replace("« {nom} »", "celui de son numéro")
+                            + f"\n\nIl y a {len(g)} cartes de restaurants différents : {noms}. Rends un résultat par carte, avec son numéro. Ne mélange jamais deux cartes."}]
+                parties += [{"text": f"===== CARTE N° {i} : {r['nom']} =====\n{t[:20000]}"} for i, (r, t) in enumerate(g, 1)]
                 try:
-                    if image:
-                        _, _, b = await page(c, r["carte"])
-                        parties.append({"inlineData": {"mimeType": "application/pdf", "data": base64.b64encode(b).decode()}})
-                    else:
-                        parties.append({"text": source[:30000]})
-                    brute = await demander(c, parties)
-                except (RuntimeError, httpx.HTTPError) as e:
-                    total["raté"] += 1
-                    print(r["rang"], r["nom"], ":", e)
+                    rendu = {x["numero"]: x for x in await demander(c, parties, plusieurs)}
+                except (RuntimeError, httpx.HTTPError, TypeError, KeyError) as e:
+                    total["raté"] += len(g)
+                    print("raté :", e, flush=True)
                     return
-            if not brute["adapte"]:
-                total["pas sa carte"] += 1
-                print(r["rang"], r["nom"], ": pas la carte de ce restaurant")
-                return
-            carte, bilan = (brute, Counter()) if image else controler(brute, source)
-            total.update(bilan)
-            nombre = sum(len(x["plats"]) for x in carte["rubriques"])
-            if nombre < 8:
-                total["trop peu de plats sûrs"] += 1
-                print(r["rang"], r["nom"], ":", nombre, "plats sûrs", dict(bilan))
-                return
-            total["carte prête"] += 1
-            fichier.write_text(json.dumps({"nom": r["nom"], "site": r["site"], "a_relire": image, "style": carte["style"],
-                                           "rubriques": carte["rubriques"]}, ensure_ascii=False, indent=1))
-        await asyncio.gather(*map(un, liste))
+                for i, (r, t) in enumerate(g, 1):
+                    if i in rendu:
+                        ranger(r, rendu[i], t, False, total)
+
+        async def une_image(r: dict, t: str) -> None:
+            async with places:
+                try:
+                    _, _, b = await page(c, r["carte"])
+                    if len(b) > 12_000_000 or not b:
+                        return
+                    brute = await demander(c, [{"text": CONSIGNE.format(nom=r["nom"])},
+                                               {"inlineData": {"mimeType": "application/pdf", "data": base64.b64encode(b).decode()}}])
+                except (RuntimeError, httpx.HTTPError, ValueError) as e:
+                    total["raté"] += 1
+                    print("raté :", r["rang"], e, flush=True)
+                    return
+                ranger(r, brute, t, True, total)
+        await asyncio.gather(*map(un_groupe, groupes), *(une_image(r, t) for r, t in images))
     print(dict(total))
 
 
