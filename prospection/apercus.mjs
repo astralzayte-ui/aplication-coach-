@@ -23,7 +23,7 @@ const prix = (t) => t.split('/').map((x) => {
 }).join(' / ');
 // « Restaurant - Jeanjean » → « Jeanjean », « O'Raven - Bar à Tapas » → « O'Raven »
 const GENRE = /^(?:(?:bar|restaurant|brasserie|h[ôo]tel|auberge|pub|caf[ée]|pizzeria|cr[êe]perie|bistrot?)[\s,/&-]*)+-\s*(?=\S)/i;
-const enseigne = (t) => t.replace(/\s*\([^)]*\)/g, '').replace(GENRE, '').replace(/^(h[ôo]tel[ -]restaurant|restaurant pizzeria|bar[ -]restaurant|restaurant|brasserie restaurant)\s*(-\s*)?(?=\S)(?!d['’]|(?:du|de|des|la poste)\s)/i, '').replace(/\s+-\s+.+$/, '')
+const enseigne = (t) => t.replace(/['’`´]{2,}/g, "'").replace(/\s*\([^)]*\)/g, '').replace(GENRE, '').replace(/^(h[ôo]tel[ -]restaurant|restaurant pizzeria|bar[ -]restaurant|restaurant|brasserie restaurant)\s*(-\s*)?(?=\S)(?!d['’]|(?:du|de|des|la poste)\s)/i, '').replace(/\s+-\s+.+$/, '')
   .replace(/^([ld]['’])\s+/i, '$1').replace(/^./, (x) => x.toUpperCase()).trim() || t;
 const propre = (t) => t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}*]/gu, '').replace(/\s+/g, ' ').replace(/[\s.:;,–-]+$/, '').trim();
 
@@ -49,7 +49,7 @@ const index = path.join(SORTIE, 'apercus.json');
 const deja = existsSync(index) && process.argv[2] !== '--tout' ? JSON.parse(await readFile(index, 'utf8')) : [];
 const faits = new Set(deja.map((a) => a.site));
 // Un menu de fête ou daté est périmé quand le restaurant ouvre le mail.
-const PASSE = /\b\d{1,2}(er)?\s+(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[ûu]t|septembre|octobre|novembre|d[ée]cembre)\b|no[ëe]l|\bf[êe]tes\b|sylvestre|r[ée]veillon|nouvel an|jour de l['’]an/i;
+const PASSE = /\b\d{1,2}(er)?\s+(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[ûu]t|septembre|octobre|novembre|d[ée]cembre)\b|no[ëe]l|\bf[êe]tes\b|sylvestre|r[ée]veillon|nouvel an|jour de l['’]an|(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s*:?\s*\d{1,2}[\/.-]\d{1,2}\b/i;
 const PLATS_MIN = 8;      // en dessous, le mail propose un aperçu au lieu d'en montrer un pauvre
 // Cartes écartées à l'œil, une adresse de site par ligne.
 const liste = path.join(ICI, 'sortie', 'sans-apercu.txt');
@@ -71,6 +71,7 @@ for (const f of fichiers) {
   if (plats.length < PLATS_MIN || anglais > plats.length / 4) { console.log('sans aperçu :', c.nom, plats.length, 'plats', anglais, 'en anglais'); continue; }
   // La moitié des plats au-dessus de 28 € : une table gastronomique, pas un petit restaurant.
   const montants = plats.map((p) => parseFloat(p.prix.replace(',', '.'))).filter((x) => x > 0).sort((x, y) => x - y);
+  if (montants[Math.floor(montants.length / 2)] < 4) { console.log('sans aperçu :', c.nom, 'prix douteux'); continue; }
   if (montants[Math.floor(montants.length / 2)] > 28 || montants[Math.floor(montants.length * 0.75)] > 45) { console.log('sans aperçu :', c.nom, 'table gastronomique', montants[Math.floor(montants.length / 2)]); continue; }
   // Des rubriques prises pour des plats (« Les entrées … 48 ») : ce n'est pas une carte à montrer.
   const nus = c.rubriques.reduce((n, r) => n + r.plats.filter((p) => p.nom.toLowerCase() === r.nom.toLowerCase()).length, 0);

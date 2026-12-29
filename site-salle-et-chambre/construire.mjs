@@ -117,7 +117,10 @@ for (const f of (await readdir(path.join(ICI, 'pages'))).filter((x) => x.endsWit
 // Les aperçus envoyés aux restaurants : une page par restaurant, à une adresse impossible à deviner.
 // Ils viennent de prospection/sortie, jamais envoyé sur le dépôt public.
 const APERCUS = path.join(ICI, '..', 'prospection', 'sortie', 'apercus');
-const apercus = existsSync(path.join(APERCUS, 'apercus.json')) ? JSON.parse(await readFile(path.join(APERCUS, 'apercus.json'), 'utf8')) : [];
+// Seulement les restaurants qui reçoivent un mail : inutile de mettre en ligne la carte des autres.
+const ENVOI = path.join(APERCUS, '..', 'envoi', 'avec-apercu.csv');
+const envoyes = new Set(existsSync(ENVOI) ? [...(await readFile(ENVOI, 'utf8')).matchAll(/\/apercu\/([\w-]+)/g)].map((m) => m[1]) : []);
+const apercus = existsSync(path.join(APERCUS, 'apercus.json')) ? JSON.parse(await readFile(path.join(APERCUS, 'apercus.json'), 'utf8')).filter((a) => envoyes.has(a.code)) : [];
 if (apercus.length) await mkdir(path.join(SORTIE, 'apercu'), { recursive: true });
 for (const a of apercus) {
   for (const i of a.images) await cp(path.join(APERCUS, i), path.join(SORTIE, 'apercu', i));

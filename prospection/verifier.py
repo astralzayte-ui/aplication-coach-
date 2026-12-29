@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import json
 import re
+import ssl
 from collections import Counter
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlparse
@@ -73,41 +74,44 @@ async def main() -> None:
         with (SORTIE / "ecartes.txt").open("a") as f:
             f.write(site + "\n")
 
-    async with httpx.AsyncClient(timeout=12, follow_redirects=True, headers={"User-Agent": f"Mozilla/5.0 (compatible; {AGENT})"}) as c:
-        async def un(r: dict) -> None:
-            async with places:
-                if r.get("sans_carte"):
-                    raison = "pas un restaurant à table" if RAPIDE.search(simple(f"{r['nom']} {urlparse(r['site']).netloc}")) else ""
-                    if not raison and (phrase := await soppose(c, r["site"])):
-                        raison = "refuse le démarchage"
-                        print(r["nom"], ":", phrase)
-                    bilan[raison or "gardé sans carte"] += 1
-                    if raison:
-                        ecarter(r["site"])
-                    return
-                b = b""
-                for _ in range(2):
-                    try:
-                        _, _, b = await page(c, r["carte"])
-                        break
-                    except (httpx.HTTPError, ValueError):
-                        await asyncio.sleep(1)
-                if b[:5] == b"%PDF-":
-                    texte = (await lire_pdf(b))["texte"]
-                else:
-                    s = BeautifulSoup(b, "html.parser")
-                    for x in s(["script", "style", "noscript", "svg"]):
-                        x.decompose()
-                    texte = "\n".join(s.stripped_strings)
-                raison = refus(r, texte) if b else "carte introuvable à la relecture"
+    securite = ssl.create_default_context()
+
+    async def un(r: dict) -> None:
+        # Un client par restaurant, comme dans restaurants.py : partagé, il finissait par tout déclarer introuvable.
+        async with places, httpx.AsyncClient(timeout=15, follow_redirects=True, verify=securite,
+                                             headers={"User-Agent": f"Mozilla/5.0 (compatible; {AGENT})"}) as c:
+            if r.get("sans_carte"):
+                raison = "pas un restaurant à table" if RAPIDE.search(simple(f"{r['nom']} {urlparse(r['site']).netloc}")) else ""
                 if not raison and (phrase := await soppose(c, r["site"])):
+                    raison = "refuse le démarchage"
                     print(r["nom"], ":", phrase)
-                bilan[raison or "gardé"] += 1
+                bilan[raison or "gardé sans carte"] += 1
                 if raison:
                     ecarter(r["site"])
-                else:
-                    (SORTIE / "textes" / f"{urlparse(r['site']).netloc}.txt").write_text(texte)
-        await asyncio.gather(*map(un, liste))
+                return
+            b = b""
+            for _ in range(2):
+                try:
+                    _, _, b = await page(c, r["carte"])
+                    break
+                except (httpx.HTTPError, ValueError):
+                    await asyncio.sleep(1)
+            if b[:5] == b"%PDF-":
+                texte = (await lire_pdf(b))["texte"]
+            else:
+                s = BeautifulSoup(b, "html.parser")
+                for x in s(["script", "style", "noscript", "svg"]):
+                    x.decompose()
+                texte = "\n".join(s.stripped_strings)
+            raison = refus(r, texte) if b else "carte introuvable à la relecture"
+            if not raison and (phrase := await soppose(c, r["site"])):
+                print(r["nom"], ":", phrase)
+            bilan[raison or "gardé"] += 1
+            if raison:
+                ecarter(r["site"])
+            else:
+                (SORTIE / "textes" / f"{urlparse(r['site']).netloc}.txt").write_text(texte)
+    await asyncio.gather(*map(un, liste))
     print(bilan)
 
 

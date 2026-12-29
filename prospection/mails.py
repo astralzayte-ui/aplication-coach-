@@ -22,7 +22,7 @@ SITE = "https://lacarteneuve.com"
 
 def enseigne(nom: str) -> str:
     """Comme dans apercus.mjs : « Restaurant - Jeanjean » → « Jeanjean »."""
-    court = re.sub(r"\s*\([^)]*\)", "", nom)
+    court = re.sub(r"\s*\([^)]*\)", "", re.sub(r"['’`´]{2,}", "'", nom))
     court = re.sub(r"(?i)^(?:(?:bar|restaurant|brasserie|h[ôo]tel|auberge|pub|caf[ée]|pizzeria|cr[êe]perie|bistrot?)[\s,/&-]*)+-\s*(?=\S)", "", court)
     court = re.sub(r"(?i)^(h[ôo]tel[ -]restaurant|restaurant pizzeria|bar[ -]restaurant|restaurant|brasserie restaurant)\s*(-\s*)?(?=\S)(?!d['’]|(?:du|de|des|la poste)\s)", "", court)
     court = re.sub(r"\s+-\s+.+$", "", court).strip()

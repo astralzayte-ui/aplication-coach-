@@ -60,13 +60,16 @@ def noter_sans_carte(r: dict) -> tuple[int, str]:
     return (2, "carte peu lisible sur le site") if r.get("carte") else (1, "pas de carte trouvée sur le site")
 
 
-async def recoit_des_mails(c: httpx.AsyncClient, domaine: str) -> bool:
-    for _ in range(3):
-        try:
-            r = (await c.get("https://dns.google/resolve", params={"name": domaine, "type": "MX"})).json()
-            return r.get("Status") == 0 and any(a["type"] == 15 and a["data"].split()[-1] != "." for a in r.get("Answer", []))
-        except (httpx.HTTPError, ValueError):
-            await asyncio.sleep(1)
+async def recoit_des_mails(c: httpx.AsyncClient, domaine: str, places: asyncio.Semaphore) -> bool:
+    async with places:                     # tout demander d'un coup faisait passer la moitié des domaines pour vides
+        for essai in range(4):
+            try:
+                r = (await c.get("https://dns.google/resolve", params={"name": domaine, "type": "MX"})).json()
+                if r.get("Status") in (0, 3):
+                    return r["Status"] == 0 and any(a["type"] == 15 and a["data"].split()[-1] != "." for a in r.get("Answer", []))
+            except (httpx.HTTPError, ValueError):
+                pass
+            await asyncio.sleep(1 + essai)
     return False
 
 
@@ -96,8 +99,10 @@ async def main() -> None:
         if note > 0 and vus[r["email"]] == 1 and r["site"] not in ecartes:      # deux restaurants, une adresse : un groupe
             candidats.append(r | {"note": note, "pourquoi": pourquoi})
     candidats.sort(key=lambda r: (bool(MUETTE.search(r["email"])), -r["note"], abs(r["prix"] - 35), r["site"]))
-    async with httpx.AsyncClient(timeout=10) as c:
-        ok = await asyncio.gather(*(recoit_des_mails(c, r["email"].split("@")[1]) for r in candidats))
+    domaines, places = sorted({r["email"].split("@")[1].lower() for r in candidats}), asyncio.Semaphore(20)
+    async with httpx.AsyncClient(timeout=15) as c:
+        recoit = dict(zip(domaines, await asyncio.gather(*(recoit_des_mails(c, d, places) for d in domaines))))
+    ok = [recoit[r["email"].split("@")[1].lower()] for r in candidats]
     bons = [r for r, x in zip(candidats, ok) if x][:max(0, o.nombre - len(deja))]
     print(len(lus), "sites lus,", len(candidats), "candidats,", len(candidats) - sum(ok), "sans boîte mail,", len(bons), "gardés,", len(deja), "déjà dans la liste")
     print(Counter(r["pourquoi"] for r in bons))

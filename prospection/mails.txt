@@ -17,20 +17,6 @@ Un plat ou un prix a changé ? Répondez à ce mail, on corrige.
 
 {signature}
 
-== premier, sans aperçu ==
-Objet : {nom} : un aperçu gratuit de votre carte
-
-Bonjour,
-
-On refait les cartes de restaurant : on reprend vos plats et vos prix, on les remet en page, puis on imprime en France sur un support résistant à l'eau.
-
-On peut vous montrer ce que ça donnerait pour votre restaurant. L'aperçu est gratuit, arrive en {delai}, et ne vous engage à rien. Il suffit de répondre « oui » à ce mail.
-
-Des exemples et les prix : {site}
-Les 50 cartes A4 coûtent {prix} HT, livraison comprise.
-
-{signature}
-
 == relance, avec aperçu ==
 Objet : Re: {nom} : votre carte remise en page
 
@@ -40,17 +26,6 @@ On vous a envoyé un aperçu de votre carte remise en page. Le voici de nouveau 
 {lien}
 
 S'il y a un détail qui ne va pas (une couleur, un plat, un prix), dites-le-nous en une ligne et on vous renvoie une version corrigée, gratuitement.
-
-C'est notre dernier message à ce sujet.
-
-{signature}
-
-== relance, sans aperçu ==
-Objet : Re: {nom} : un aperçu gratuit de votre carte
-
-Bonjour,
-
-On vous a proposé un aperçu gratuit de votre carte remise en page. Vous le voulez ? Répondez « oui », et vous le recevez en {delai}.
 
 C'est notre dernier message à ce sujet.
 
