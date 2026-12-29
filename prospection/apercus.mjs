@@ -58,7 +58,8 @@ const fichiers = (await readdir(CARTES)).filter((f) => f.endsWith('.json')).sort
 const restent = [];
 const gardes = new Set();
 for (const f of fichiers) {
-  const c = JSON.parse(await readFile(path.join(CARTES, f), 'utf8'));
+  // Accents écrits en deux signes (« e » puis « ´ ») et caractères invisibles : certains sites en ont, l'image les montrait mal.
+  const c = JSON.parse(await readFile(path.join(CARTES, f), 'utf8'), (_, v) => (typeof v === 'string' ? v.replace(/ \u0301/g, ' ').normalize('NFC').replace(/[\u00ad\u200b-\u200f\ufeff]/g, '') : v));
   if (ecartes.has(c.site)) { console.log('sans aperçu :', c.nom, 'écarté à la relecture'); continue; }
   c.nom = enseigne(c.nom);
   const vus = new Set();
