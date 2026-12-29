@@ -33,14 +33,28 @@ function extrait(rubriques, max) {
   return rubriques.map((r) => ({ ...r, plats: r.plats.slice(0, Math.max(1, Math.floor((r.plats.length * max) / total))) })).slice(0, max > 24 ? 10 : 6);
 }
 
+const poidsPlat = (p) => 1 + (p.detail ? Math.ceil(p.detail.length / 55) * 0.8 : 0);
+const poids = (r) => 2 + r.plats.reduce((n, p) => n + poidsPlat(p), 0);
+
+// Une rubrique qui prend presque toute la face laisserait une colonne vide : on la continue dans l'autre colonne.
+function equilibrer(rubriques) {
+  const total = rubriques.reduce((n, r) => n + poids(r), 0);
+  const i = rubriques.findIndex((r) => poids(r) > total * 0.62 && r.plats.length >= 4);
+  if (i < 0) return rubriques;
+  const r = rubriques[i];
+  let somme = 2 + rubriques.slice(0, i).reduce((n, x) => n + poids(x), 0), ici = 0;
+  while (ici < r.plats.length - 2 && (ici < 2 || somme + poidsPlat(r.plats[ici]) / 2 < (total + 2) / 2)) somme += poidsPlat(r.plats[ici++]);
+  return [...rubriques.slice(0, i), { ...r, plats: r.plats.slice(0, ici) }, { ...r, nom: `${r.nom} (suite)`, plats: r.plats.slice(ici) }, ...rubriques.slice(i + 1)];
+}
+
 // Coupe les rubriques en deux faces de même poids, sans séparer une rubrique.
 function faces(rubriques, deux) {
-  if (!deux) return [{ rubriques }];
-  const poids = rubriques.map((r) => 2 + r.plats.reduce((n, p) => n + 1 + (p.detail ? Math.ceil(p.detail.length / 55) * 0.8 : 0), 0));
-  const total = poids.reduce((a, b) => a + b, 0);
+  if (!deux) return [{ rubriques: equilibrer(rubriques) }];
+  const p = rubriques.map(poids);
+  const total = p.reduce((a, b) => a + b, 0);
   let mieux = [Infinity, 1];
-  for (let i = 1, s = poids[0]; i < rubriques.length; s += poids[i++]) if (Math.abs(total - 2 * s) < mieux[0]) mieux = [Math.abs(total - 2 * s), i];
-  return [{ rubriques: rubriques.slice(0, mieux[1]) }, { rubriques: rubriques.slice(mieux[1]) }];
+  for (let i = 1, s = p[0]; i < rubriques.length; s += p[i++]) if (Math.abs(total - 2 * s) < mieux[0]) mieux = [Math.abs(total - 2 * s), i];
+  return [rubriques.slice(0, mieux[1]), rubriques.slice(mieux[1])].map((r) => ({ rubriques: equilibrer(r) }));
 }
 
 const { chromium } = createRequire(import.meta.url)('playwright');
