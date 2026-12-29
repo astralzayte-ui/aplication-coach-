@@ -1,5 +1,6 @@
 // Les mises en page sur mesure. Une identité = { mise, couleurs, titre, texte, dessin… } ; chaque mise rend { css, face(i) }.
 // Page de 216 × 303 mm (3 mm de fond perdu de chaque côté) : tout est en millimètres depuis ce bord.
+import { readFileSync } from 'node:fs';
 import * as D from './dessins.mjs';
 
 const P = (nom, fichier, poids = 400, plus = '') => `@font-face{font-family:"${nom}";src:url("polices/${fichier}.woff2") format("woff2");font-weight:${poids};${plus}}`;
@@ -14,6 +15,7 @@ export const POLICES = {
   lato: { f: P('Lato', 'lato-400') + P('Lato', 'lato-700', 700), nom: 'Lato' }, crimson: { f: P('Crimson', 'crimson-500') + P('Crimson', 'crimson-700', 700), nom: 'Crimson' },
   jost: { f: P('Jost', 'jost-400') + P('Jost', 'jost-600', 700), nom: 'Jost' }, barlow: { f: P('Barlow', 'barlow-500') + P('Barlow', 'barlow-700', 700), nom: 'Barlow' },
   dmsans: { f: P('DMSans', 'dmsans-400') + P('DMSans', 'dmsans-700', 700), nom: 'DMSans' }, bellota: { f: P('Bellota', 'bellota-400') + P('Bellota', 'bellota-700', 700), nom: 'Bellota' },
+  cormorant: { f: P('Cormorant', 'cormorant', 600), css: '600 1em Cormorant,serif' }, italiana: { f: P('Italiana', 'italiana'), css: '400 1em Italiana,serif' }, marcellus: { f: P('Marcellus', 'marcellus'), css: '400 1em Marcellus,serif' }, dmserif: { f: P('DMSerif', 'dmserif'), css: '400 1em DMSerif,serif' },
 };
 
 const plein = (l, h, contenu, plus = '') => `<svg class="plein" viewBox="0 0 ${l} ${h}" preserveAspectRatio="none" ${plus}>${contenu}</svg>`;
@@ -149,6 +151,41 @@ export const mises = {
   },
 };
 
+// Une gravure ancienne (domaine public) : les noirs prennent l'encre du restaurant, les blancs laissent voir le papier.
+export const gravure = (nom, encre, papier) => readFileSync(new URL(`./gravures/${nom}.svg`, import.meta.url), 'utf8').replace(/^[\s\S]*?(?=<svg)/, '').replace(/<(metadata|sodipodi:namedview|title|desc)[\s\S]*?<\/\1>|<sodipodi:namedview[^>]*\/>|<!--[\s\S]*?-->/g, '')
+  .replace(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g, (h) => { const v = h.length === 4 ? [...h.slice(1)].map((x) => x + x).join('') : h.slice(1); const l = [0, 2, 4].reduce((n, i) => n + parseInt(v.slice(i, i + 2), 16), 0) / 765; return l > 0.4 ? papier : encre; })
+  .replace(/<svg[^>]*>/, (b) => { const v = b.match(/viewBox="([^"]+)"/)?.[1] ?? `0 0 ${parseFloat(b.match(/\swidth="([\d.]+)/)[1])} ${parseFloat(b.match(/\sheight="([\d.]+)/)[1])}`; return `<svg xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${v}" fill="${encre}" aria-hidden="true">`; });
+
+// Les mises puristes : une gravure, une belle lettre, une ou deux couleurs, et du blanc.
+const pur = (plus) => `body{background:var(--fond)}main{margin:0 22mm}.corps{column-gap:15mm!important}.plat{grid-template-columns:1fr auto!important;padding:.36em 0!important}.plat i{display:none}.plat b{font-weight:500;font-size:1.06em}.prix{font-weight:500;color:var(--accent)}.plat small{font-size:.9em;padding-right:4em}h2{font-weight:inherit;color:var(--accent)}footer{color:var(--doux);font-size:7pt}${plus}`;
+Object.assign(mises, {
+  purCentre: (c, d) => ({
+    css: pur(`.tete{height:104mm}.dessin svg{position:absolute;left:50%;top:15mm;height:43mm;transform:translateX(-50%)}.titre{position:absolute;left:28mm;top:63mm;width:160mm;height:20mm;justify-content:center;text-align:center}h1{font-size:calc(43pt*var(--t));line-height:1;letter-spacing:.03em;color:var(--encre)}
+      .sous{position:absolute;left:0;right:0;top:86mm;text-align:center;font-size:8.500pt;letter-spacing:.24em;text-transform:uppercase;color:var(--doux)}h2{text-align:center;font-size:1.75em;margin-bottom:.55em}footer{text-align:center;padding:3mm 30mm 11mm}
+      .verso .tete{height:44mm}.verso .dessin{display:none}.verso .titre{top:17mm;height:12mm}.verso h1{font-size:calc(24pt*var(--t))}`),
+    tete: (i, t, s) => `<div class="dessin">${d}</div>${titre(t, s, i)}`,
+  }),
+  purCadre: (c, d) => ({
+    css: pur(`.filet{position:absolute;inset:9mm;border:.35mm solid var(--encre)}.filet::after{content:"";position:absolute;inset:1.300mm;border:.12mm solid var(--encre)}.tete{height:104mm}.dessin svg{position:absolute;left:50%;top:58mm;height:40mm;transform:translateX(-50%)}.titre{position:absolute;left:28mm;top:24mm;width:160mm;height:20mm;justify-content:center;text-align:center}h1{font-size:calc(42pt*var(--t));line-height:1;color:var(--encre)}
+      .sous{position:absolute;left:0;right:0;top:48mm;text-align:center;font-size:12pt;font-style:italic;color:var(--accent)}main{margin:4mm 25mm 0}h2{font-size:1.5em;padding-bottom:.25em;border-bottom:.05em solid currentColor;margin-bottom:.4em}footer{text-align:center;padding:4mm 30mm 15mm}
+      .verso .tete{height:46mm}.verso .dessin{display:none}.verso .titre{top:20mm;height:12mm}.verso h1{font-size:calc(24pt*var(--t))}`),
+    fond: () => '<div class="filet"></div>', tete: (i, t, s) => `<div class="dessin">${d}</div>${titre(t, s, i)}`,
+  }),
+  purGauche: (c, d) => ({
+    css: pur(`.tete{height:88mm}.dessin svg{position:absolute;right:20mm;top:20mm;width:74mm;max-height:52mm}.titre{position:absolute;left:22mm;top:20mm;width:98mm;height:42mm;justify-content:flex-start}h1{font-size:calc(50pt*var(--t));line-height:.98;color:var(--encre)}
+      .sous{position:absolute;left:22.500mm;top:68mm;font-size:9.500pt;letter-spacing:.04em;color:var(--doux)}main{border-top:.3mm solid var(--encre);padding-top:7mm}h2{font-size:1.45em;color:var(--accent);margin-bottom:.45em}footer{padding:3mm 22mm 11mm}
+      .verso .tete{height:38mm}.verso .dessin{display:none}.verso .titre{top:16mm;height:14mm;width:170mm}.verso h1{font-size:calc(25pt*var(--t))}`),
+    tete: (i, t, s) => `<div class="dessin">${d}</div>${titre(t, s, i)}`,
+  }),
+  purNuit: (c, d) => ({
+    colonnes: 1,
+    css: pur(`.tete{height:76mm}.dessin svg{position:absolute;right:20mm;bottom:24mm;height:168mm}.titre{position:absolute;left:22mm;top:21mm;width:172mm;height:24mm;justify-content:center}h1{font-size:calc(56pt*var(--t));line-height:1;color:var(--encre)}
+      .sous{position:absolute;left:22.500mm;top:50mm;font-size:9pt;letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}main{margin:0 104mm 0 22mm}h2{font-size:1.6em}footer{padding:3mm 22mm 11mm}
+      .verso .tete{height:44mm}.verso .titre{top:14mm}`),
+    fond: () => `<div class="dessin">${d}</div>`, tete: (i, t, s) => titre(t, s, i),
+  }),
+});
+
 export const dessins = { licorne: D.licorne, cassette: D.cassette, cedre: D.cedre, ramen: D.ramen, ours: D.ours, axolotl: D.axolotl, verre: D.verre, galette: D.galette };
 
 // Rend les polices, le style et le fabricant de faces d'une identité.
@@ -156,7 +193,7 @@ export function habiller(identite) {
   const { mise, couleurs: c, titre: ft, texte: fx, dessin } = identite;
   if (!mises[mise]) throw new Error(`mise en page inconnue : ${mise}`);
   if (!POLICES[ft]?.css || !POLICES[fx]?.nom) throw new Error(`police inconnue : ${ft} ou ${fx}`);
-  const m = mises[mise](c, dessin ? dessins[dessin]({ ...c, ...identite.couleurs_dessin }) : '', identite);
+  const m = mises[mise](c, identite.gravure ? gravure(identite.gravure, c.trait ?? c.encre, c.fond) : dessin ? dessins[dessin]({ ...c, ...identite.couleurs_dessin }) : '', identite);
   return {
     ...m, polices: POLICES[ft].f + POLICES[fx].f,
     css: `:root{${Object.entries({ doux: c.encre, ...c }).map(([k, v]) => `--${k}:${v}`).join(';')};--ft:${POLICES[ft].css}}

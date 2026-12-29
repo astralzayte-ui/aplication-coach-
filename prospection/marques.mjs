@@ -1,5 +1,5 @@
 // Regarder l'identité de chaque restaurant : une photo de son accueil, ses couleurs, ses polices et ses textes.
-// Usage : node marques.mjs [hôte …]     sans hôte : tous les restaurants de sortie/envoi et de la réserve. Écrit sortie/marques/<hôte>.json et .jpg
+// Usage : node marques.mjs [hôte …]     sans hôte : tous ceux de sortie/516.json (l'envoi et la réserve) pas encore regardés. Écrit sortie/marques/<hôte>.json et .jpg
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -54,11 +54,11 @@ async function un(navigateur, hote, site) {
 }
 
 await mkdir(SORTIE, { recursive: true });
-const cartes = JSON.parse(await readFile(path.join(ICI, 'sortie', 'apercus', 'apercus.json'), 'utf8'));
+const cartes = JSON.parse(await readFile(path.join(ICI, 'sortie', '516.json'), 'utf8'));
 const demandes = process.argv.slice(2);
 const file = cartes.map((a) => [new URL(a.site).host, a.site]).filter(([h]) => (demandes.length ? demandes.includes(h) : !existsSync(path.join(SORTIE, `${h}.json`))));
 const navigateur = await chromium.launch();
 let bons = 0; const total = file.length;
-await Promise.all(Array.from({ length: 6 }, async () => { while (file.length) if (await un(navigateur, ...file.shift())) bons++; }));
+await Promise.all(Array.from({ length: 9 }, async () => { while (file.length) if (await un(navigateur, ...file.shift())) bons++; }));
 await navigateur.close();
 console.log(bons, 'sur', total);
