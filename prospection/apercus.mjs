@@ -10,52 +10,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { fabriquer } from '../site-salle-et-chambre/cartes/fabriquer.mjs';
+import { enseigne, extrait, faces, prix, propre } from './decoupe.mjs';
 
 const lancer = promisify(execFile);
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 const CARTES = path.join(ICI, 'sortie', 'cartes');
 const SORTIE = path.join(ICI, 'sortie', 'apercus');
 const MENTION = 'Aperçu réalisé par La Carte Neuve, à relire par le restaurant avant toute impression.';
-
-const prix = (t) => t.split('/').map((x) => {
-  const n = Number(x.trim().replace(',', '.'));
-  return Number.isNaN(n) ? x.trim() : Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',');
-}).join(' / ');
-// « Restaurant - Jeanjean » → « Jeanjean », « O'Raven - Bar à Tapas » → « O'Raven »
-const GENRE = /^(?:(?:bar|restaurant|brasserie|h[ôo]tel|auberge|pub|caf[ée]|pizzeria|cr[êe]perie|bistrot?)[\s,/&-]*)+-\s*(?=\S)/i;
-const enseigne = (t) => t.replace(/['’`´]{2,}/g, "'").replace(/\s*\([^)]*\)/g, '').replace(GENRE, '').replace(/^(h[ôo]tel[ -]restaurant|restaurant pizzeria|bar[ -]restaurant|restaurant|brasserie restaurant)\s*(-\s*)?(?=\S)(?!d['’]|(?:du|de|des|la poste)\s)/i, '').replace(/\s+-\s+.+$/, '')
-  .replace(/^([ld]['’])\s+/i, '$1').replace(/^./, (x) => x.toUpperCase()).trim() || t;
-const propre = (t) => t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}*]/gu, '').replace(/\s+/g, ' ').replace(/[\s.:;,–-]+$/, '').trim();
-
-// Garde au plus « max » plats, en prenant dans chaque rubrique à proportion de sa taille.
-function extrait(rubriques, max) {
-  const total = rubriques.reduce((n, r) => n + r.plats.length, 0);
-  return rubriques.map((r) => ({ ...r, plats: r.plats.slice(0, Math.max(1, Math.floor((r.plats.length * max) / total))) })).slice(0, max > 24 ? 10 : 6);
-}
-
-const poidsPlat = (p) => 1 + (p.detail ? Math.ceil(p.detail.length / 55) * 0.8 : 0);
-const poids = (r) => 2 + r.plats.reduce((n, p) => n + poidsPlat(p), 0);
-
-// Une rubrique qui prend presque toute la face laisserait une colonne vide : on la continue dans l'autre colonne.
-function equilibrer(rubriques) {
-  const total = rubriques.reduce((n, r) => n + poids(r), 0);
-  const i = rubriques.findIndex((r) => poids(r) > total * 0.62 && r.plats.length >= 4);
-  if (i < 0) return rubriques;
-  const r = rubriques[i];
-  let somme = 2 + rubriques.slice(0, i).reduce((n, x) => n + poids(x), 0), ici = 0;
-  while (ici < r.plats.length - 2 && (ici < 2 || somme + poidsPlat(r.plats[ici]) / 2 < (total + 2) / 2)) somme += poidsPlat(r.plats[ici++]);
-  return [...rubriques.slice(0, i), { ...r, plats: r.plats.slice(0, ici) }, { ...r, nom: `${r.nom} (suite)`, plats: r.plats.slice(ici) }, ...rubriques.slice(i + 1)];
-}
-
-// Coupe les rubriques en deux faces de même poids, sans séparer une rubrique.
-function faces(rubriques, deux) {
-  if (!deux) return [{ rubriques: equilibrer(rubriques) }];
-  const p = rubriques.map(poids);
-  const total = p.reduce((a, b) => a + b, 0);
-  let mieux = [Infinity, 1];
-  for (let i = 1, s = p[0]; i < rubriques.length; s += p[i++]) if (Math.abs(total - 2 * s) < mieux[0]) mieux = [Math.abs(total - 2 * s), i];
-  return [rubriques.slice(0, mieux[1]), rubriques.slice(mieux[1])].map((r) => ({ rubriques: equilibrer(r) }));
-}
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 await mkdir(SORTIE, { recursive: true });

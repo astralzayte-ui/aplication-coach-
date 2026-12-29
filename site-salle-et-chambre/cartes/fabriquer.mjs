@@ -30,7 +30,7 @@ function ajuster([min, max]) {
   return [...document.querySelectorAll('.cadre')].map((cadre) => {
     const corps = cadre.firstElementChild;
     const [gauche, droite] = corps.children;
-    const blocs = [...gauche.children];
+    const blocs = droite ? [...gauche.children] : []; // une seule colonne : rien à répartir
     const h = blocs.map((b) => b.offsetHeight);
     const total = h.reduce((x, y) => x + y, 0);
     let mieux = [Infinity, 0];
@@ -43,9 +43,11 @@ function ajuster([min, max]) {
       if (cout < mieux[0]) mieux = [cout, aDroite];
     }
     blocs.forEach((b, i) => { if (mieux[1][i]) droite.append(b); });
+    const marge = getComputedStyle(cadre);
+    const place = cadre.clientHeight - parseFloat(marge.paddingTop) - parseFloat(marge.paddingBottom);
     const tient = (nom) => (v) => {
       corps.style.setProperty(nom, v);
-      return corps.offsetHeight <= cadre.clientHeight && corps.scrollWidth <= corps.clientWidth + 1;
+      return corps.offsetHeight <= place && corps.scrollWidth <= corps.clientWidth + 1;
     };
     if (!tient('--k')(min)) return 0;
     const k = chercher(min, max, tient('--k'));

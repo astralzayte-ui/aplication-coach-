@@ -473,3 +473,32 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
+
+
+== Polices des cartes sur mesure (SIL Open Font License 1.1, texte complet ci-dessus)
+Barlow Semi Condensed Medium : Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+Barlow Semi Condensed : Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+Bellota Text : Copyright 2019 The Bellota Project Authors (https://github.com/kemie/Bellota-Font)
+Bungee : Copyright 2023 The Bungee Project Authors (https://github.com/djrrb/Bungee)
+Crimson Pro : Copyright 2018 The Crimson Pro Project Authors (https://github.com/Fonthausen/CrimsonPro)
+Dancing Script : Copyright 2016 The Dancing Script Project Authors (https://github.com/googlefonts/DancingScript), with Reserved Font Name "Dancing Script".
+Dela Gothic One : Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic)
+DM Sans 9pt : Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+Fraunces : Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces)
+Josefin Sans Thin : Copyright 2010 The Josefin Sans Project Authors (https://github.com/ThomasJockin/JosefinSansFont-master), with Reserved Font Name "Josefin Sans".
+Jost : Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type/Jost)
+Lato : Copyright (c) 2010-2011 by tyPoland Lukasz Dziedzic with Reserved Font Name "Lato". Licensed under the SIL Open Font License, Version 1.1.
+Lilita One : Copyright (c) 2011 Juan Montoreano (juan@remolacha.biz), with Reserved Font Names "Lilita One"
+El Messiri : Copyright 2015 The El Messiri Project Authors (https://github.com/Gue3bara/El-Messiri)
+Mulish ExtraLight : Copyright 2016 The Mulish Project Authors (https://github.com/googlefonts/mulish)
+Nunito Sans 12pt ExtraLight 12pt : Copyright 2016 The Nunito Sans Project Authors (https://github.com/Fonthausen/NunitoSans)
+Playfair Display : Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display".
+Poiret One : Copyright (c) 2011, Denis Masharov (denis.masharov@gmail.com)
+Ranchers : Copyright (c) 2012, Pablo Impallari (www.impallari.com|impallari@gmail.com), Brenda Gallo. (gbrenda1987@gmail.com), with Reserved Font Name Ranchers.
+Rozha One : Copyright (c) 2014 Indian Type Foundry (info@indiantypefoundry.com)
+Rubik Light : Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
+Shrikhand : Copyright (c) 2015 Jonny Pinhorn (jonpinhorn.typedesign@gmail.com)
+Uncial Antiqua : Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with ReservedFont Name "Uncial Antiqua"
+Work Sans : Copyright 2019 The Work Sans Project Authors (https://github.com/weiweihuanghuang/Work-Sans)
+Zen Kaku Gothic New Medium : Copyright 2022 The Zen Project Authors (https://github.com/googlefonts/zen-kakugothic)
+Zen Kaku Gothic New : Copyright 2022 The Zen Project Authors (https://github.com/googlefonts/zen-kakugothic)
