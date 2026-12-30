@@ -30,6 +30,35 @@
   const verifier = (regles) => regles.find(([, bon]) => !bon);
   const signaler = (etat, [champ, , message]) => { etat.textContent = message; champ.focus(); };
 
+  // « en 10 jours ouvrés » devient une vraie date : « au plus tard le lundi 18 janvier ». Sans script, la durée reste affichée.
+  const JOUR = 864e5;
+  const utc = (a, m, j) => Date.UTC(a, m - 1, j);
+  const feries = (a) => { // jours fériés en France métropolitaine ; Pâques par le calcul de Meeus
+    const [n, c, u] = [a % 19, Math.floor(a / 100), a % 100];
+    const h = (19 * n + c - Math.floor(c / 4) - Math.floor((8 * c + 13) / 25) + 15) % 30;
+    const l = (32 + 2 * (c % 4) + 2 * Math.floor(u / 4) - h - (u % 4)) % 7;
+    const m = Math.floor((n + 11 * h + 22 * l) / 451);
+    const paques = utc(a, Math.floor((h + l - 7 * m + 114) / 31), ((h + l - 7 * m + 114) % 31) + 1);
+    return new Set([utc(a, 1, 1), paques + JOUR, utc(a, 5, 1), utc(a, 5, 8), paques + 39 * JOUR, paques + 50 * JOUR, utc(a, 7, 14), utc(a, 8, 15), utc(a, 11, 1), utc(a, 11, 11), utc(a, 12, 25)]);
+  };
+  const ouvre = (t) => { const d = new Date(t); return d.getUTCDay() % 6 !== 0 && !feries(d.getUTCFullYear()).has(t); };
+  const dans = (t, n) => { let reste = n; let jour = t; while (reste) { jour += JOUR; if (ouvre(jour)) reste--; } return jour; };
+  const regle = document.body.dataset;
+  const aujourdhui = Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date()));
+  for (const e of document.querySelectorAll('[data-date]')) {
+    const imprime = e.dataset.date === 'cartes'; // l'imprimeur peut être fermé : on compte à partir de sa réouverture
+    const fin = dans(imprime ? Math.max(aujourdhui, Date.parse(regle.reprise)) : aujourdhui, Number(regle[e.dataset.date]));
+    if (fin) e.textContent = `au plus tard le ${new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(fin).replace(/ 1 /, ' 1er ')}`;
+  }
+
+  // Compteur maison : un nombre par jour, sans cookie, sans adresse IP et sans savoir quel restaurant regarde.
+  const page = document.body.className.replace('page-', '');
+  const compter = (quoi) => {
+    if (!regle.compte || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+    navigator.sendBeacon('/api/compte', JSON.stringify({ quoi, d_ou: new URLSearchParams(location.search).get('v') ?? '' }));
+  };
+  if (regle.compte) setTimeout(() => document.visibilityState === 'visible' && compter(page), 2000); // les robots repartent avant
+
   const curseur = $('curseur');
   if (curseur) {
     const placer = () => curseur.parentElement.style.setProperty('--x', `${curseur.value}%`);
@@ -44,7 +73,7 @@
       for (const e of es) vus[e.isIntersecting ? 'add' : 'delete'](e.target);
       for (const e of document.querySelectorAll('.colle, .bulle')) e.classList.toggle('cache', vus.size > 0);
     });
-    for (const e of document.querySelectorAll('.annonce .bouton, .formules .bouton, #apercu')) oeil.observe(e);
+    for (const e of document.querySelectorAll('.annonce .bouton, .formules .bouton, .offres .bouton, #apercu, #retour')) oeil.observe(e);
   }
 
   $('formulaire')?.addEventListener('submit', async (e) => {
@@ -96,12 +125,48 @@
     }
   });
 
+  const retour = $('retour');
+  if (retour) {
+    const avis = () => retour.elements.avis.value;
+    const montrer = () => {
+      $('r-details').hidden = !avis() || avis() === 'non';
+      $('r-bouton').textContent = { oui: 'Envoyer ma réponse', corrections: 'Envoyer mes corrections', non: 'Retirer ma page' }[avis()] ?? 'Envoyer ma réponse';
+    };
+    retour.addEventListener('change', montrer);
+    montrer();
+    retour.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const etat = $('etat-retour');
+      const non = avis() === 'non';
+      const souci = verifier([
+        [$('r-oui'), avis(), 'Choisissez d’abord une des trois réponses.'],
+        [$('r-texte'), avis() !== 'corrections' || $('r-texte').value.trim(), 'Dites-nous ce qu’il faut changer.'],
+        [$('r-email'), non || EMAIL.test($('r-email').value.trim()), 'L’email n’est pas complet.'],
+      ]);
+      if (souci) { signaler(etat, souci); return; }
+      if (!branche(retour)) { etat.textContent = 'Le formulaire n’est pas encore branché : rien n’a été envoyé.'; return; }
+      const bouton = $('r-bouton');
+      bouton.disabled = true;
+      etat.textContent = 'Envoi en cours…';
+      try {
+        await envoyer(retour);
+        compter(`reponse-${avis()}`);
+        etat.textContent = non ? 'C’est noté : on retire cette page et on ne vous écrira plus.' : `C’est bien reçu. On vous répond par email en ${regle.retouche}.`;
+      } catch {
+        bouton.disabled = false;
+        etat.textContent = 'L’envoi n’a pas marché. Répondez simplement à notre email, ça marche aussi.';
+      }
+    });
+  }
+
   const commande = $('commande');
   if (commande) {
+    const venu = new URLSearchParams(location.search).get('r'); // le nom arrive de la page du restaurant
+    if (venu && !$('c-restaurant').value) $('c-restaurant').value = venu.slice(0, 80);
     const INDISPONIBLE = 'PayPal ne répond pas pour l’instant : rien n’a été débité. Choisissez « Carte » pour payer maintenant.';
     const parPaypal = () => commande.elements.paiement?.value === 'paypal';
     const montrer = () => {
-      for (const d of document.querySelectorAll('[data-recap]')) d.hidden = !d.dataset.recap.split(' ').includes(commande.offre.value);
+      for (const d of document.querySelectorAll('[data-recap]')) d.hidden = !d.dataset.recap.split(' ').includes(commande.offre.value || 'rien');
       if ($('facturation')) $('facturation').hidden = !parPaypal(); // la page Stripe demande déjà tout ça
     };
     const choisir = () => {
@@ -117,6 +182,7 @@
       e.preventDefault();
       const etat = $('etat-commande');
       const souci = verifier([
+        [$('offre-50'), commande.offre.value, 'Choisissez d’abord une formule.'],
         [$('c-restaurant'), $('c-restaurant').value.trim(), 'Il manque le nom du restaurant.'],
         [$('c-email'), EMAIL.test($('c-email').value.trim()), 'L’email n’est pas complet.'],
         ...(parPaypal() ? [
@@ -134,6 +200,7 @@
       // On garde la trace de la case cochée. Si l'enregistrement échoue, le client peut quand même payer :
       // la phrase « sur mesure » est aussi écrite sur la page de paiement.
       if (branche(commande)) await envoyer(commande).catch(() => {});
+      compter(`payer-${commande.offre.value}`);
       if (parPaypal()) {
         const bouton = commande.querySelector('button');
         bouton.disabled = true; // un double clic créerait deux factures

@@ -1,0 +1,35 @@
+{
+  "nom": "La Table de Zeina",
+  "sous_titre": "Mezzés et grillades du Liban",
+  "style": "bistrot",
+  "faces": [
+    {
+      "rubriques": [
+        {"nom": "Mezzés froids", "plats": [
+          {"nom": "Houmous", "detail": "pois chiches, tahini, citron", "prix": "7", "signe": "végétarien"},
+          {"nom": "Moutabal", "detail": "aubergine fumée", "prix": "7,50", "signe": "végétarien"},
+          {"nom": "Taboulé", "detail": "persil, menthe, tomate", "prix": "7,50"},
+          {"nom": "Labné", "detail": "ail, zaatar", "prix": "6,50"}
+        ]},
+        {"nom": "Mezzés chauds", "plats": [
+          {"nom": "Falafels", "detail": "quatre pièces, sauce tarator", "prix": "7,50"},
+          {"nom": "Rakakat", "detail": "feuilletés au fromage", "prix": "8"},
+          {"nom": "Kibbé", "detail": "boulgour, viande, pignons", "prix": "8,50"}
+        ]},
+        {"nom": "Grillades", "plats": [
+          {"nom": "Chich taouk", "detail": "volaille marinée, riz", "prix": "16,50"},
+          {"nom": "Kafta", "detail": "agneau et bœuf, persil", "prix": "17"},
+          {"nom": "Chawarma", "detail": "bœuf émincé, tahini", "prix": "17"},
+          {"nom": "Grillade mixte", "detail": "les trois, pour les indécis", "prix": "22"}
+        ]},
+        {"nom": "Douceurs", "plats": [
+          {"nom": "Mouhalabieh", "detail": "lait, fleur d'oranger", "prix": "6"},
+          {"nom": "Baklawa", "detail": "pistache, trois pièces", "prix": "6,50"}
+        ]}
+      ],
+      "encadre": {"titre": "La table à partager", "texte": "Six mezzés, une grillade et un dessert, à partir de deux personnes.", "prix": "29"}
+    }
+  ],
+  "mentions": ["Prix nets en euros, service compris.", "Allergènes : la liste écrite est à votre disposition."],
+  "identite": {"mise": "purBandeau", "titre": "cormorant", "texte": "x-spectral", "haut": 0, "sections": "filet", "prix": "droite", "miroir": false, "couleurs": {"fond": "#fdfcf7", "encre": "#23281a", "accent": "#4c5a2c", "doux": "#666a57", "trait": "#4c5a2c", "teinte": "#e9ecdd"}, "gravure": {"fichier": "gravures/olivier.svg"}, "sous_titre": "Mezzés et grillades du Liban"}
+}

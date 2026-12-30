@@ -1,7 +1,8 @@
-"""Préparer la campagne : python mails.py [--max 500]     lit mails.txt, écrit sortie/envoi/{avec-lien,sans-lien}.csv et .txt
+"""Préparer la campagne : python mails.py [--max 500]     lit mails.txt, écrit sortie/envoi/{avec-lien-a,avec-lien-b,sans-lien}.csv et .txt
 
 Rien n'est envoyé. Un restaurant n'est gardé que s'il a son aperçu et une adresse vérifiée (sortie/adresses-bonnes.txt) ;
 ceux de sortie/stop.txt ne reviennent jamais. Le nom, la société et l'adresse viennent du fichier privé du site.
+Un restaurant sur deux reçoit l'objet B : son lien finit par ?v=b, et le compteur du site compare les deux.
 Les boîtes Microsoft (sortie/mx.json : domaine → serveurs de mail) reçoivent la version sans lien. Les cartes faites
 avec un outil du commerce (Canva, Word…) passent en premier : ce sont elles qui ont le plus à y gagner.
 """
@@ -40,6 +41,16 @@ def remplir(modele: str, valeurs: dict[str, str]) -> str:
     return texte
 
 
+def objet(modele: str, version: str) -> str:
+    """Garde un seul objet : « a » le premier, « b » celui de la ligne « Objet B »."""
+    a, b = (re.search(rf"(?m)^{x} : (.+)$\n?", modele) for x in ("Objet", "Objet B"))
+    choisi = b if version == "b" and b else a
+    return f"Objet : {choisi[1]}\n" + re.sub(r"(?m)^Objet(?: B)? : .+$\n?", "", modele)
+
+
+FIN_MOIS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
+
+
 def une_par_ligne(fichier: str) -> set[str]:
     f = SORTIE / fichier
     return {x.strip().lower() for x in f.read_text().splitlines() if x.strip()} if f.exists() else set()
@@ -57,7 +68,8 @@ def main() -> None:
     lire = lambda f: json.loads((SORTIE / f).read_text()) if (SORTIE / f).exists() else {}      # noqa: E731
     mx, gravures = lire("mx.json"), lire("gravures/choix.json")
     # pareil pour tout le monde ; le reste change à chaque restaurant
-    fixes = {"signature": modeles["signature"], "signature_sans_lien": modeles["signature sans lien"], "prix_digitale": f"{offres['offres']['digitale']['ht']} €",
+    an, mois, jour = map(int, offres["apercus_jusquau"].split("-"))
+    fixes = {"fin": f"{jour} {FIN_MOIS[mois - 1]}", "signature": modeles["signature"], "signature_sans_lien": modeles["signature sans lien"], "prix_digitale": f"{offres['offres']['digitale']['ht']} €",
              "expediteur": s["responsable"], "societe": s["nom_legal"], "adresse": s["adresse"], "desinscription": f"{SITE}/desinscription", "confidentialite": f"{SITE}/confidentialite"}
     stop, bonnes = une_par_ligne("stop.txt"), une_par_ligne("adresses-bonnes.txt")
     lignes, bilan, vus = [], Counter(), set()
@@ -77,15 +89,21 @@ def main() -> None:
     # Les fichiers de l'outil d'envoi : un tableau, et les textes avec {{nom}}, {{lien}}…
     envoi = SORTIE / "envoi"
     envoi.mkdir(exist_ok=True)
-    for sorte in ("avec-lien", "sans-lien"):
-        choisies = [x for x in lignes if x["microsoft"] == (sorte == "sans-lien")]
-        colonnes = ["email", "nom", "ville", "domaine", "gravure"] + (["lien"] if sorte == "avec-lien" else [])
-        textes = [remplir(modeles[f"{quoi}, {sorte.replace('-', ' ')}"], fixes | {c: "{{" + c + "}}" for c in colonnes}) for quoi in ("premier", "relance")]
+    for x in lignes:
+        x["sorte"] = "sans-lien" if x["microsoft"] else ""
+    for i, x in enumerate(x for x in lignes if not x["sorte"]):      # un sur deux, dans l'ordre d'envoi : les deux groupes se valent
+        x["sorte"] = "avec-lien-b" if i % 2 else "avec-lien-a"
+        x["lien"] += f"?v={x['sorte'][-1]}"
+    for sorte in ("avec-lien-a", "avec-lien-b", "sans-lien"):
+        choisies = [x for x in lignes if x["sorte"] == sorte]
+        genre = "sans lien" if sorte == "sans-lien" else "avec lien"
+        colonnes = ["email", "nom", "ville", "domaine", "gravure"] + (["lien"] if genre == "avec lien" else [])
+        textes = [remplir(objet(modeles[f"{quoi}, {genre}"], sorte[-1]), fixes | {c: "{{" + c + "}}" for c in colonnes}) for quoi in ("premier", "relance")]
         for x in choisies:               # aucun mail ne doit partir avec un trou, ni trop long
             for t in textes:
                 fini = re.sub(r"\{\{(\w+)\}\}", lambda m: x[m[1]] or "TROU", t)      # noqa: B023
                 corps = fini.split("\n", 1)[1].split(s["responsable"])[0]
-                if "{{" in fini or "TROU" in fini:
+                if "{{" in fini or "TROU" in fini or "Objet B" in fini:
                     raise SystemExit(f"mail incomplet pour {x['nom']}")
                 if len(re.findall(r"\w[\w'’-]*", re.sub(r"https?://\S+", "", corps))) > MOTS_MAX:
                     raise SystemExit(f"mail trop long pour {x['nom']}")
@@ -98,7 +116,7 @@ def main() -> None:
             w.writerows(choisies)
         print(len(choisies), "restaurants →", f"sortie/envoi/{sorte}.csv")
     (envoi / "codes.txt").write_text("\n".join(x["code"] for x in lignes) + "\n")      # les aperçus à mettre en ligne (construire.mjs), boîtes Microsoft comprises
-    for ancien in ("avec-apercu.csv", "avec-apercu.txt"):
+    for ancien in ("avec-apercu.csv", "avec-apercu.txt", "avec-lien.csv", "avec-lien.txt"):
         (envoi / ancien).unlink(missing_ok=True)
     print("laissés de côté :", dict(bilan))
 

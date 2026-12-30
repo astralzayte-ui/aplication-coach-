@@ -31,7 +31,7 @@ python gravures.py chercher    # puis telecharger, puis noter
 python attribuer.py            # donne une gravure à chaque restaurant, jamais deux fois la même
 python composer.py [hôte…]     # couleurs, écriture et mise en page de chaque carte
 node apercus.mjs --tout        # fabrique les aperçus : recto, verso, version téléphone (sans --tout : seulement les manquants)
-python mails.py --max 500      # écrit les deux campagnes dans sortie/envoi/
+python mails.py --max 500      # écrit les trois campagnes dans sortie/envoi/
 node ../site-salle-et-chambre/construire.mjs --final   # met chaque aperçu sur sa page privée
 ```
 
@@ -40,7 +40,7 @@ node ../site-salle-et-chambre/construire.mjs --final   # met chaque aperçu sur 
   gastronomiques, et les images vides. `sortie/sans-apercu.txt` : cartes écartées à l'œil.
 - `sortie/gravures/fixe.json` : les gravures choisies à l'œil. Elles passent avant le choix automatique.
 - `mails.py` ne garde que les adresses vérifiées (`sortie/adresses-bonnes.txt`). `sortie/stop.txt` : ont dit stop, pour toujours.
-- Deux campagnes : `avec-lien` et `sans-lien`. Les boîtes Microsoft classent souvent un premier mail avec lien en spam, donc
+- Trois campagnes : `avec-lien-a` et `avec-lien-b` (deux objets différents, un restaurant sur deux), et `sans-lien`. Les boîtes Microsoft classent souvent un premier mail avec lien en spam, donc
   ces restaurants reçoivent « Je vous l'envoie ? ». Leur page est quand même en ligne, prête pour la réponse.
 - Les menus faits maison (Canva, Word…) partent en premier. La relance propose la version digitale.
 - Les textes se changent dans `mails.txt`, les prix dans `../site-salle-et-chambre/offres.json`.

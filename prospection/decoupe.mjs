@@ -7,7 +7,14 @@ export const prix = (t) => t.split('/').map((x) => {
 export const GENRE = /^(?:(?:bar|restaurant|brasserie|h[ôo]tel|auberge|pub|caf[ée]|pizzeria|cr[êe]perie|bistrot?)[\s,/&-]*)+-\s*(?=\S)/i;
 export const enseigne = (t) => t.replace(/['’`´]{2,}/g, "'").replace(/\s*\([^)]*\)/g, '').replace(GENRE, '').replace(/^(h[ôo]tel[ -]restaurant|restaurant pizzeria|bar[ -]restaurant|restaurant|brasserie restaurant)\s*(-\s*)?(?=\S)(?!d['’]|(?:du|de|des|la poste)\s)/i, '').replace(/\s+-\s+.+$/, '')
   .replace(/^([ld]['’])\s+/i, '$1').replace(/^./, (x) => x.toUpperCase()).trim() || t;
-export const propre = (t) => t.replace(/<br\s*\/?>/gi, '. ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/^\s*[-–—]\s*(?=de \d+ ans)/, 'Moins ').replace(/^[\s\-–—•:.]+(?=\S)/, '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{058D}\u{058E}*]/gu, '').replace(/\bVG?\s+(?=(?:Végétarien|Végan|Vegan)\b)/g, '').replace(/\s+/g, ' ').replace(/[\s.:;,–-]+$/, '').trim();
+// Les fautes d'accent sans ambiguïté, fréquentes sur les sites : on les corrige. « glace », « sucre », « roti » ou « pate » peuvent être justes, on n'y touche pas.
+const ACCENTS = { entrees: 'entrées', entree: 'entrée', cafe: 'café', cafes: 'cafés', creme: 'crème', cremes: 'crèmes', crepe: 'crêpe', crepes: 'crêpes', legume: 'légume', legumes: 'légumes', brulee: 'brûlée', brulees: 'brûlées',
+  epinard: 'épinard', epinards: 'épinards', specialite: 'spécialité', specialites: 'spécialités', aperitif: 'apéritif', aperitifs: 'apéritifs', supplement: 'supplément', supplements: 'suppléments', biere: 'bière', bieres: 'bières',
+  boeuf: 'bœuf', boeufs: 'bœufs', oeuf: 'œuf', oeufs: 'œufs', coeur: 'cœur', coeurs: 'cœurs', soeur: 'sœur', soeurs: 'sœurs', eclat: 'éclat', eclats: 'éclats', entrecote: 'entrecôte', entrecotes: 'entrecôtes', puree: 'purée', profiterolles: 'profiteroles', gouter: 'goûter' };
+const casse = (modele, mot) => (modele === modele.toUpperCase() && modele.length > 1 ? mot.toUpperCase() : modele[0] === modele[0].toUpperCase() ? mot[0].toUpperCase() + mot.slice(1) : mot);
+export const accents = (t) => t.replace(/(?<![\p{L}'’])\p{L}+(?!\p{L})|(?<=['’])\p{L}+(?!\p{L})/gu, (m) => { const bon = ACCENTS[m.toLowerCase()]; return bon ? casse(m, bon) : m; });
+
+export const propre = (t) => accents(t).replace(/<br\s*\/?>/gi, '. ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/^\s*[-–—]\s*(?=de \d+ ans)/, 'Moins ').replace(/^[\s\-–—•:.]+(?=\S)/, '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{058D}\u{058E}*]/gu, '').replace(/\bVG?\s+(?=(?:Végétarien|Végan|Vegan)\b)/g, '').replace(/\s+/g, ' ').replace(/[\s.:;,–-]+$/, '').trim();
 // Un nom de plat commence par une majuscule, même si le site l'écrit autrement.
 export const majuscule = (t) => t.replace(/^\p{Ll}/u, (x) => x.toUpperCase());
 

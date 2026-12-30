@@ -1,0 +1,31 @@
+{
+  "nom": "Les Sarrasins",
+  "sous_titre": "Galettes de blé noir et crêpes de froment",
+  "style": "bistrot",
+  "faces": [
+    {
+      "rubriques": [
+        {"nom": "Galettes", "plats": [
+          {"nom": "Beurre salé", "prix": "4,50"},
+          {"nom": "Complète", "detail": "jambon, œuf, emmental", "prix": "9,80"},
+          {"nom": "Forestière", "detail": "champignons, crème, persil", "prix": "11,50"},
+          {"nom": "Andouille", "detail": "oignons confits, moutarde à l'ancienne", "prix": "12,50"},
+          {"nom": "Chèvre et miel", "detail": "noix, salade", "prix": "11,90", "signe": "végétarien"},
+          {"nom": "Saint-Jacques", "detail": "fondue de poireaux", "prix": "16,50"}
+        ]},
+        {"nom": "Crêpes", "plats": [
+          {"nom": "Sucre et citron", "prix": "4,20"},
+          {"nom": "Caramel au beurre salé", "prix": "5,80"},
+          {"nom": "Pommes flambées", "detail": "calvados, glace vanille", "prix": "8,90"},
+          {"nom": "Chocolat noir", "detail": "amandes grillées", "prix": "6,20"}
+        ]},
+        {"nom": "Cidres", "plats": [
+          {"nom": "Bolée", "detail": "brut ou doux, 20 cl", "prix": "3,90"},
+          {"nom": "Bouteille", "detail": "75 cl", "prix": "12"}
+        ]}
+      ]
+    }
+  ],
+  "mentions": ["Prix nets en euros, service compris.", "Allergènes : la liste écrite est à votre disposition."],
+  "identite": {"mise": "purDebout", "titre": "caslon", "texte": "x-garamond", "haut": 0, "sections": "titre", "prix": "droite", "miroir": false, "couleurs": {"fond": "#fbfbf8", "encre": "#1f2a44", "accent": "#1f2a44", "doux": "#5d6577", "trait": "#1f2a44", "teinte": "#e8ebf0"}, "gravure": {"fichier": "gravures/ble.svg"}, "sous_titre": "Galettes de blé noir et crêpes de froment"}
+}

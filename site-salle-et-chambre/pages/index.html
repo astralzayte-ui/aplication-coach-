@@ -1,118 +1,118 @@
-<!-- titre : La Carte Neuve -->
-<!-- résumé : On refait la carte de votre restaurant, vous voyez l'aperçu gratuitement, puis on l'imprime et on vous la livre. -->
-<section class="nappe">
-  <div class="annonce">
-    <h1>Votre carte de restaurant, refaite, imprimée et livrée</h1>
-    <p>50 cartes A4 résistantes à l'eau pour <b>{{ht.50}} HT</b>, livraison comprise, ou la carte digitale seule pour <b>{{ht.digitale}} HT</b>. L'aperçu est gratuit et arrive en {{delai.apercu}}.</p>
-    <a class="bouton" href="#apercu">Créer ma carte</a>
-  </div>
-  <div class="table">
-    <img src="images/mer-recto.webp" alt="Carte d'exemple d'un restaurant de poissons, avec une gravure ancienne" width="1000" height="1415">
-    <img src="images/bistrot-recto.webp" alt="Carte d'exemple d'un bistrot, avec une gravure ancienne" width="1000" height="1415">
-    <img src="images/pizzeria-recto.webp" alt="Carte d'exemple d'une pizzeria, avec une gravure ancienne" width="1000" height="1415">
-  </div>
-</section>
-
-<section class="large intro">
-  <p>On garde vos plats et vos prix, on refait tout le reste. Vous n'avez aucun logiciel à ouvrir.</p>
-  <ul class="delais"><li><b>{{delai.apercu}}</b> pour votre aperçu gratuit</li><li><b>{{delai.retouche}}</b> pour chaque série de retouches</li><li><b>{{delai.livraison}}</b> pour l'impression et la livraison, après votre accord</li><li><b>{{delai.digitale}}</b> pour la mise en ligne de la carte digitale</li></ul>
-</section>
-
-<section class="sombre">
-  <div class="large deux">
-    <h2>Pour les restaurants qui n'ont pas le temps de s'en occuper</h2>
-    <div>
-      <p>Bistrots, pizzerias, brasseries, tables d'hôtel : vos clients choisissent sur votre carte. Quand elle a été tapée entre deux services puis corrigée au stylo, ça se voit.</p>
-      <p>Vous relisez, vous dites ce qui change, on s'occupe du reste.</p>
+<!-- titre : Carte de restaurant refaite, imprimée et livrée | La Carte Neuve -->
+<!-- résumé : On refait la carte de votre restaurant. Vous voyez l'aperçu gratuitement, puis on l'imprime en France et on vous la livre, ou on la met en ligne avec un QR code. -->
+<section class="vin accroche">
+  <div class="large">
+    <div class="annonce">
+      <h1>Votre carte de restaurant, refaite, imprimée et livrée</h1>
+      <p>Envoyez votre carte actuelle. On la redessine, vous voyez le résultat gratuitement, et vous payez seulement si elle vous plaît.</p>
+      <p class="actions"><a class="bouton" href="#apercu">Recevoir mon aperçu gratuit</a><a class="suite" href="#exemples">Voir des exemples</a></p>
+      <ul class="faits"><li>50 cartes livrées : <b>{{ht.50}} HT</b></li><li>Carte digitale seule : <b>{{ht.digitale}} HT</b></li><li>Imprimées en France</li></ul>
+    </div>
+    <div class="scene">
+      <img src="images/bistrot-recto.webp" alt="Carte d'exemple du bistrot Chez Lucette, avec une soupière gravée à l'ancienne" width="1000" height="1415">
+      <img class="tel" src="images/bistrot-tel.webp" alt="La même carte, lue sur un téléphone" width="520" height="1040">
     </div>
   </div>
 </section>
 
-<section class="large">
-  <h2>Ce qu'on change sur votre carte</h2>
-  <ul class="leviers">
-    <li><i class="loupe rubriques"></i><h3>Des rubriques nettes</h3><p>Entrées, plats et desserts se repèrent d'un coup d'œil.</p></li>
-    <li><i class="loupe prix"></i><h3>Des prix bien alignés</h3><p>Chaque prix est en face de son plat, sans calcul ni doute.</p></li>
-    <li><i class="loupe gravure"></i><h3>Une gravure à vous</h3><p>Elle est choisie pour votre nom, votre lieu ou votre spécialité. Aucune autre de nos cartes ne la porte.</p></li>
-    <li><i class="loupe eau"><svg viewBox="0 0 200 150" aria-hidden="true"><g fill="#fff" fill-opacity=".55" stroke="#fff" stroke-width="2"><path d="M60 26c10 16 16 25 16 34a16 16 0 0 1-32 0c0-9 6-18 16-34zM138 62c8 13 13 20 13 28a13 13 0 0 1-26 0c0-8 5-15 13-28zM88 92c6 10 10 15 10 21a10 10 0 0 1-20 0c0-6 4-11 10-21z"/></g></svg></i><h3>Un support qui dure</h3><p>Il résiste à l'eau et aux déchirures. Un verre renversé s'essuie.</p></li>
-  </ul>
+<section class="large deux" id="avant-apres">
+  <div class="glisse">
+    <img src="images/bistrot-avant.webp" alt="Avant : la carte tapée au traitement de texte, tout au centre et en petits caractères" width="1000" height="1415" loading="lazy">
+    <img class="apres" src="images/bistrot-recto.webp" alt="Après : la même carte refaite, avec une gravure ancienne et deux colonnes" width="1000" height="1415" loading="lazy">
+    <span class="trait"></span>
+    <input type="range" id="curseur" min="0" max="100" value="50" aria-label="Comparer avant et après">
+  </div>
+  <div class="cote">
+    <h2>Mêmes plats, mêmes prix, une autre carte</h2>
+    <p>Faites glisser le trait. À gauche, la carte tapée à l'ordinateur. À droite, la version refaite.</p>
+    <ul class="coches">
+      <li><b>Les rubriques se repèrent d'un coup d'œil.</b> Entrées, plats, desserts : chacun sa place.</li>
+      <li><b>Chaque prix est en face de son plat.</b> Les descriptions sont séparées des noms.</li>
+      <li><b>Une gravure ancienne pour vous seul.</b> Elle est choisie pour votre nom, votre lieu ou votre spécialité.</li>
+      <li><b>Un support qui dure.</b> Il résiste à l'eau et aux déchirures : un verre renversé s'essuie.</li>
+    </ul>
+  </div>
 </section>
 
-<section class="jaune" id="avant-apres">
-  <div class="large deux">
-    <div class="glisse">
-      <img src="images/bistrot-avant.webp" alt="Avant : la carte tapée au traitement de texte, tout au centre et en petits caractères" width="1000" height="1415">
-      <img class="apres" src="images/bistrot-recto.webp" alt="Après : la même carte refaite, avec une gravure ancienne et deux colonnes" width="1000" height="1415">
-      <span class="trait"></span>
-      <input type="range" id="curseur" min="0" max="100" value="50" aria-label="Comparer avant et après">
-    </div>
-    <div class="cote">
-      <h2>Mêmes plats, mêmes prix, une autre carte</h2>
-      <p>Faites glisser le trait. À gauche, la carte tapée à l'ordinateur. À droite, la version refaite.</p>
-      <ul class="coches">
-        <li>La page est remplie : les plats passent en gros caractères.</li>
-        <li>Les descriptions sont séparées des noms.</li>
-        <li>Deux couleurs, une belle écriture, et du blanc pour respirer.</li>
-        <li>Une gravure ancienne donne le ton de la maison.</li>
-      </ul>
-      <p class="mention">Chez Lucette, Da Nino et Le Quai 17 sont des restaurants imaginaires, créés pour l'exemple.</p>
-    </div>
+<section class="clair" id="exemples">
+  <div class="large">
+    <h2>Aucune carte ne ressemble à la voisine</h2>
+    <p class="chapeau">Les couleurs, l'écriture et la gravure partent de votre restaurant. Touchez une carte pour la lire en grand.</p>
+    <ul class="galerie">
+      <li><a href="images/mer-recto.webp"><img src="images/mer-recto-petit.webp" alt="Carte du Quai 17, restaurant de poissons, avec un voilier" width="560" height="792" loading="lazy"></a><p><b>Poissons</b> Le Quai 17</p></li>
+      <li><a href="images/liban-recto.webp"><img src="images/liban-recto-petit.webp" alt="Carte de La Table de Zeina, restaurant libanais, avec une branche d'olivier" width="560" height="792" loading="lazy"></a><p><b>Libanais</b> La Table de Zeina</p></li>
+      <li><a href="images/pizzeria-recto.webp"><img src="images/pizzeria-recto-petit.webp" alt="Carte de Da Nino, pizzeria, avec un rameau d'olivier doré sur fond vert sombre" width="560" height="792" loading="lazy"></a><p><b>Pizzeria</b> Da Nino</p></li>
+      <li><a href="images/creperie-recto.webp"><img src="images/creperie-recto-petit.webp" alt="Carte des Sarrasins, crêperie, avec un grand épi de blé" width="560" height="792" loading="lazy"></a><p><b>Crêperie</b> Les Sarrasins</p></li>
+      <li><a href="images/montagne-recto.webp"><img src="images/montagne-recto-petit.webp" alt="Carte du Vieux Sérac, restaurant de montagne, avec une cloche de vache" width="560" height="792" loading="lazy"></a><p><b>Montagne</b> Le Vieux Sérac</p></li>
+      <li><a href="images/bistrot-verso.webp"><img src="images/bistrot-verso-petit.webp" alt="Le verso de la carte de Chez Lucette : vins, apéritifs et boissons chaudes" width="560" height="792" loading="lazy"></a><p><b>Bistrot</b> Chez Lucette, la carte des boissons</p></li>
+    </ul>
+    <p class="mention">Ces six restaurants sont imaginaires, créés pour l'exemple. On ne montre la carte d'un client qu'avec son accord écrit.</p>
   </div>
 </section>
 
 <section class="large" id="etapes">
   <h2>De votre menu à vos tables</h2>
   <ol class="etapes">
-    <li class="vous"><b>Vous</b><h3>Envoyez votre carte actuelle</h3><p>Un lien, un PDF ou une photo suffit. Ajoutez votre logo si vous en avez un.</p></li>
-    <li><b>Nous</b><h3>On vous envoie l'aperçu</h3><p>Il arrive en {{delai.apercu}}. S'il ne vous plaît pas, on s'arrête là et vous ne payez rien.</p></li>
-    <li class="vous"><b>Vous</b><h3>Validez, on imprime et on livre</h3><p>{{retouches}} incluses. Après votre accord et le paiement, vos cartes arrivent en {{delai.livraison}}.</p></li>
+    <li><h3>Vous envoyez votre carte actuelle</h3><p>Un lien, un PDF ou une photo suffit. Rien à remplir de plus que votre nom et votre email.</p></li>
+    <li><h3>On vous montre le résultat</h3><p>Demandé aujourd'hui, votre aperçu arrive <b data-date="apercu">en {{delai.apercu}}</b>. S'il ne vous plaît pas, on s'arrête là et vous ne payez rien.</p></li>
+    <li><h3>Vous corrigez, vous validez</h3><p>{{retouches}} sont incluses, chacune faite en {{delai.retouche}}. Rien ne s'imprime sans votre accord écrit.</p></li>
+    <li><h3>Vos cartes arrivent</h3><p>Validées et payées aujourd'hui, elles sont chez vous <b data-date="cartes">en {{delai.livraison}}</b>. La carte digitale est en ligne <b data-date="digitale">en {{delai.digitale}}</b>.</p></li>
   </ol>
 </section>
 
-<section class="rose">
+<section class="vin">
   <div class="large">
-    <h2>Ce que vous recevez</h2>
-    <ul class="recu">
-      <li><strong>50 cartes</strong><p>Format A4, imprimées en France sur un support qui résiste à l'eau.</p></li>
-      <li><strong>1 carte digitale</strong><p>La même carte en page pour téléphone, avec son QR code. Elle reste en ligne {{en_ligne}}.</p></li>
-      <li><strong>1 PDF, 1 image</strong><p>Ils sont à vous : pour faire réimprimer, pour votre site et vos réseaux.</p></li>
+    <h2>Trois engagements, écrits dans nos <a href="cgv.html">conditions de vente</a></h2>
+    <ul class="trois">
+      <li><h3>Vous voyez avant de payer</h3><p>L'aperçu est gratuit et ne vous engage à rien. On ne vous demande pas de carte bancaire pour le voir.</p></li>
+      <li><h3>Abîmée ou différente, on la refait</h3><p>Une photo dans les 7 jours suffit. On réimprime et on livre à nos frais.</p></li>
+      <li><h3>Trop en retard, on vous rembourse</h3><p>Au-delà de 10 jours ouvrés de retard, vous pouvez annuler et être remboursé en totalité, tant que vos cartes ne sont pas arrivées.</p></li>
     </ul>
-    <p class="obligatoire"><b>Cases prévues pour vos mentions obligatoires</b> (prix TTC service compris, origine des viandes, allergènes). Le contenu reste sous votre responsabilité.</p>
   </div>
 </section>
 
 <section class="large" id="prix">
   <h2>Trois formules, un seul paiement</h2>
+  <p class="chapeau">La mise en page et {{retouches}} sont comprises partout. Aucun abonnement, aucun frais en plus.</p>
   <div class="formules">
-    <article class="digitale">
+    <article>
       <h3>Carte digitale</h3>
       <p class="montant">{{ht.digitale}} <small>HT</small></p>
-      <ul class="coches"><li>Votre carte refaite, {{retouches}} incluses</li><li>Une page pour téléphone, en ligne {{en_ligne}}</li><li>Le QR code à poser sur vos tables</li><li>L'image pour votre site et vos réseaux</li><li>Sans abonnement, sans impression</li></ul>
+      <p class="unite">Une seule fois, en ligne {{en_ligne}}</p>
+      <ul class="coches"><li>Votre carte refaite, en page pour téléphone</li><li>Le QR code à poser sur vos tables</li><li>Vos changements de prix compris, une fois par mois</li><li>L'image pour votre site et vos réseaux</li></ul>
       <a class="bouton" href="commande.html#digitale">Choisir la carte digitale</a>
     </article>
-    <article>
+    <article class="fort">
       <h3>50 cartes</h3>
       <p class="montant">{{ht.50}} <small>HT</small></p>
-      <ul class="coches"><li>Votre carte refaite, {{retouches}} incluses</li><li>50 cartes A4 résistantes à l'eau</li><li>La carte digitale offerte</li><li>Le PDF et l'image pour votre site</li><li>Livraison en France métropolitaine</li></ul>
+      <p class="unite">Soit {{unite.50}} la carte, livraison comprise</p>
+      <ul class="coches"><li>50 cartes A4 résistantes à l'eau, imprimées en France</li><li><b>La carte digitale offerte</b>, avec tout ce qu'elle comprend</li><li>Le fichier PDF, à vous pour toujours</li><li>Livraison en France métropolitaine</li></ul>
       <a class="bouton" href="commande.html#50">Choisir 50 cartes</a>
     </article>
-    <article class="fort">
+    <article>
       <h3>100 cartes</h3>
       <p class="montant">{{ht.100}} <small>HT</small></p>
-      <ul class="coches"><li>Votre carte refaite, {{retouches}} incluses</li><li>100 cartes A4 résistantes à l'eau</li><li>La carte digitale offerte</li><li>Le PDF et l'image pour votre site</li><li>Livraison en France métropolitaine</li></ul>
+      <p class="unite">Soit {{unite.100}} la carte, livraison comprise</p>
+      <ul class="coches"><li>100 cartes A4 résistantes à l'eau, imprimées en France</li><li><b>La carte digitale offerte</b>, avec tout ce qu'elle comprend</li><li>Le fichier PDF, à vous pour toujours</li><li>Livraison en France métropolitaine</li></ul>
       <a class="bouton" href="commande.html#100">Choisir 100 cartes</a>
     </article>
   </div>
-  <p class="sous-prix">Tout est compris : vous payez le prix affiché, sans frais en plus. Il vous faut un numéro de TVA français, car la TVA se déclare de votre côté.</p>
+  <p class="sous-prix"><b>Un prix change ?</b> On garde votre fichier : 50 cartes corrigées et livrées coûtent {{ht.reimpression}} HT.</p>
+  <p class="mention">Paiement en ligne : {{moyens}}. Il vous faut un numéro de TVA français, car c'est vous qui déclarez la TVA.</p>
 </section>
 
-<section class="sombre">
-  <div class="large deux">
-    <h2>Vos prix changent ? Pas besoin de tout refaire</h2>
-    <div>
-      <p>On garde votre fichier. Vous nous dites ce qui change, on corrige et on réimprime.</p>
-      <p class="gros">{{ht.reimpression}} HT <span>les 50 cartes corrigées et livrées</span></p>
-    </div>
+<section class="clair">
+  <div class="large">
+    <h2>La refaire seul, ou nous la confier</h2>
+    <table class="compare">
+      <thead><tr><td></td><th scope="col">Seul</th><th scope="col">Avec {{marque}}</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">La mise en page</th><td>Un logiciel à apprendre, chaque prix à aligner</td><td>Vous relisez, c'est tout</td></tr>
+        <tr><th scope="row">L'impression</th><td>Un imprimeur, un format et un support à choisir</td><td>Comprise, livraison incluse</td></tr>
+        <tr><th scope="row">La carte sur téléphone</th><td>À faire en plus, avec un autre outil</td><td>Offerte avec vos cartes</td></tr>
+        <tr><th scope="row">Un prix qui change</th><td>Le fichier à rouvrir, l'imprimeur à relancer</td><td>Une ligne par email</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
@@ -120,33 +120,35 @@
   <h2>Questions fréquentes</h2>
   <div class="faq">
     <details open><summary>Est-ce que je paie pour voir l'aperçu ?</summary><p>Non. Vous voyez votre carte refaite, et vous payez seulement si vous voulez la faire imprimer ou la mettre en ligne.</p></details>
-    <details><summary>Quels sont les délais ?</summary><p>{{delai.apercu}} pour l'aperçu, {{delai.retouche}} pour chaque série de retouches, puis {{delai.livraison}} pour l'impression et la livraison, à partir de votre accord écrit et du paiement. La carte digitale est en ligne en {{delai.digitale}}.</p></details>
-    <details><summary>Combien de retouches sont comprises ?</summary><p>{{retouches}}. Une série, c'est toutes vos remarques envoyées en une fois : prix, plats, couleurs, ordre des rubriques.</p></details>
+    <details><summary>Un imprimeur en ligne est moins cher. Pourquoi passer par vous ?</summary><p>C'est vrai si votre fichier est déjà prêt. Ici, vous n'avez pas de fichier à faire : on reprend vos plats, on choisit la mise en page et la gravure, et vous voyez le résultat avant de payer. La carte pour téléphone est comprise dans le prix.</p></details>
     <details><summary>C'est quoi, la carte digitale ?</summary><p>Votre carte refaite, en page web faite pour le téléphone. Vos clients l'ouvrent avec un QR code sur la table, depuis votre site ou depuis votre fiche Google. Elle reste en ligne {{en_ligne}}, et vos changements de plats et de prix sont compris, une fois par mois. Il n'y a pas d'abonnement : au bout de {{en_ligne}}, rien n'est débité.</p></details>
-    <details><summary>Qu'est-ce que je reçois exactement ?</summary><p>Avec 50 ou 100 cartes : les cartes imprimées au format A4, la carte digitale, le fichier PDF prêt à imprimer et une image. Avec la carte digitale seule : la page pour téléphone, le QR code et l'image.</p></details>
-    <details><summary>Sur quoi c'est imprimé ?</summary><p>Sur un support synthétique qui résiste à l'eau et aux déchirures. L'impression est faite en France.</p></details>
-    <details><summary>Et si je change un prix plus tard ?</summary><p>On garde votre fichier. On corrige et on réimprime 50 cartes pour {{ht.reimpression}} HT, livraison comprise.</p></details>
+    <details><summary>Combien de retouches sont comprises ?</summary><p>{{retouches}}. Une série, c'est toutes vos remarques envoyées en une fois : prix, plats, couleurs, ordre des rubriques.</p></details>
+    <details><summary>Sur quoi c'est imprimé ?</summary><p>Sur un support synthétique au format A4, qui résiste à l'eau et aux déchirures. L'impression est faite en France.</p></details>
+    <details><summary>Les couleurs seront-elles les mêmes qu'à l'écran ?</summary><p>Presque. Un écran éclaire et une feuille non : de légères différences sont normales. Si vos cartes ne correspondent pas à l'aperçu validé, on les réimprime à nos frais.</p></details>
     <details><summary>Vous pouvez ajouter un QR code sur les cartes imprimées ?</summary><p>Oui, sans supplément. Il ouvre votre carte digitale, votre site ou votre page de réservation.</p></details>
     <details><summary>Qui s'occupe des mentions obligatoires ?</summary><p>On prévoit la place pour les prix TTC service compris, l'origine des viandes et les allergènes. C'est vous qui donnez le contenu et qui en êtes responsable.</p></details>
     <details><summary>Je peux changer d'avis après l'impression ?</summary><p>Non. Votre carte est faite sur mesure, avec votre nom, vos plats et vos prix : elle ne peut pas être reprise. C'est pour ça que vous validez l'aperçu avant de payer.</p></details>
-    <details><summary>Et si les cartes arrivent abîmées ?</summary><p>Envoyez une photo dans les 7 jours, on les remplace à nos frais.</p></details>
     <details><summary>Comment je paie, et est-ce que j'ai une facture ?</summary><p>En ligne : {{moyens}}. La facture vous est envoyée par email.</p></details>
     <details><summary>Et la TVA ?</summary><p>Notre société est établie hors de France. Vous payez donc le prix HT, et c'est vous qui déclarez la TVA : c'est l'autoliquidation. Votre numéro de TVA vous est demandé au paiement.</p></details>
+    <details><summary>Qui êtes-vous, et qui me répond ?</summary><p>{{marque}} est une jeune marque de {{societe.nom_legal}}, une société américaine. Le service client répond en français depuis {{societe.service_client}}, et les cartes sont imprimées en France. <a href="qui-sommes-nous.html">Tout est écrit ici</a>.</p></details>
   </div>
 </section>
 
-<section class="nappe fin" id="apercu">
+<section class="vin fin" id="apercu">
   <form class="fiche" id="formulaire" novalidate>
     <h2>Recevez votre aperçu gratuit</h2>
+    <p>Il arrive par email <b data-date="apercu">en {{delai.apercu}}</b>.</p>
     <label for="restaurant">Nom du restaurant</label><input id="restaurant" name="restaurant" autocomplete="organization" required>
     <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required>
     <label for="lien">Lien de votre menu</label><input id="lien" name="lien" inputmode="url" placeholder="monrestaurant.fr/menu">
     <label for="carte">Ou un fichier : PDF ou photo de la carte</label><input id="carte" name="carte" type="file" accept="image/*,.pdf">
-    <label for="logo">Votre logo (facultatif)</label><input id="logo" name="logo" type="file" accept="image/*,.pdf,.svg">
-    <label for="telephone">Téléphone (facultatif)</label><input id="telephone" name="telephone" type="tel" autocomplete="tel">
+    <details><summary>Ajouter un logo ou un téléphone</summary>
+      <label for="logo">Votre logo</label><input id="logo" name="logo" type="file" accept="image/*,.pdf,.svg">
+      <label for="telephone">Téléphone</label><input id="telephone" name="telephone" type="tel" autocomplete="tel">
+    </details>
     <button class="bouton">Recevoir mon aperçu</button>
-    <p class="mention">Ces informations servent seulement à préparer votre aperçu et à vous répondre. <a href="confidentialite.html">Confidentialité</a></p>
+    <p class="mention">Gratuit et sans engagement. Ces informations servent seulement à préparer votre aperçu et à vous répondre. <a href="confidentialite.html">Confidentialité</a></p>
     <p class="etat" id="etat-formulaire" role="status"></p>
   </form>
 </section>
-<a class="bouton colle" href="#apercu">Créer ma carte</a>
+<div class="colle"><p><b>Aperçu gratuit</b> puis {{ht.50}} HT les 50</p><a class="bouton" href="#apercu">Le recevoir</a></div>

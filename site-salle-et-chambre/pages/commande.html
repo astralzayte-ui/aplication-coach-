@@ -1,4 +1,4 @@
-<!-- titre : Commander ma carte -->
+<!-- titre : Commander ma carte | La Carte Neuve -->
 <!-- résumé : Récapitulatif de la commande : formule, prix, délais, retouches, puis paiement en ligne. -->
 <form class="large commande" id="commande" novalidate>
   <div class="choix">
@@ -7,11 +7,11 @@
     <fieldset>
       <legend>Votre formule</legend>
       <label class="option"><input type="radio" name="offre" id="offre-digitale" value="digitale" data-lien="{{lien.digitale}}" data-paypal="{{paypal.digitale}}"><span><b>Carte digitale</b> {{ht.digitale}} HT</span></label>
-      <label class="option"><input type="radio" name="offre" id="offre-50" value="50" data-lien="{{lien.50}}" data-paypal="{{paypal.50}}" checked><span><b>50 cartes</b> {{ht.50}} HT</span></label>
-      <label class="option"><input type="radio" name="offre" id="offre-100" value="100" data-lien="{{lien.100}}" data-paypal="{{paypal.100}}"><span><b>100 cartes</b> {{ht.100}} HT</span></label>
+      <label class="option"><input type="radio" name="offre" id="offre-50" value="50" data-lien="{{lien.50}}" data-paypal="{{paypal.50}}"><span><b>50 cartes</b> {{ht.50}} HT, carte digitale offerte</span></label>
+      <label class="option"><input type="radio" name="offre" id="offre-100" value="100" data-lien="{{lien.100}}" data-paypal="{{paypal.100}}"><span><b>100 cartes</b> {{ht.100}} HT, carte digitale offerte</span></label>
     </fieldset>
     <label for="c-restaurant">Nom du restaurant</label><input id="c-restaurant" name="restaurant" autocomplete="organization" required>
-    <label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required>
+    <label for="c-email">Email, pour la facture et le suivi</label><input id="c-email" name="email" type="email" autocomplete="email" required>
     <!-- si paypal --><fieldset>
       <legend>Votre paiement</legend>
       <label class="option"><input type="radio" name="paiement" id="p-carte" value="carte" checked><span><b>Carte</b> Apple Pay, Google Pay</span></label>
@@ -28,13 +28,16 @@
   </div>
   <div class="recap">
     <h2>Récapitulatif</h2>
+    <p data-recap="rien">Choisissez une formule pour voir le total et la date.</p>
     <dl data-recap="digitale" hidden><dt>Carte digitale</dt><dd>{{ht.digitale}} HT</dd><dt>TVA</dt><dd>Autoliquidation</dd><dt>En ligne pendant {{en_ligne}}</dt><dd>Compris</dd><dt class="total">Total à payer</dt><dd class="total">{{ht.digitale}}</dd></dl>
-    <dl data-recap="50"><dt>50 cartes A4</dt><dd>{{ht.50}} HT</dd><dt>TVA</dt><dd>Autoliquidation</dd><dt>Livraison en France métropolitaine</dt><dd>Comprise</dd><dt class="total">Total à payer</dt><dd class="total">{{ht.50}}</dd></dl>
-    <dl data-recap="100" hidden><dt>100 cartes A4</dt><dd>{{ht.100}} HT</dd><dt>TVA</dt><dd>Autoliquidation</dd><dt>Livraison en France métropolitaine</dt><dd>Comprise</dd><dt class="total">Total à payer</dt><dd class="total">{{ht.100}}</dd></dl>
-    <ul class="coches"><li>{{retouches}} incluses</li><li data-recap="50 100">Livrées en {{delai.livraison}} après votre accord et le paiement</li><li data-recap="50 100">Carte digitale offerte</li><li data-recap="digitale" hidden>En ligne en {{delai.digitale}} après votre accord et le paiement</li><li data-recap="digitale" hidden>Sans abonnement et sans impression</li><li>Facture envoyée par email</li></ul>
+    <dl data-recap="50" hidden><dt>50 cartes A4</dt><dd>{{ht.50}} HT</dd><dt>TVA</dt><dd>Autoliquidation</dd><dt>Livraison en France métropolitaine</dt><dd>Comprise</dd><dt>Carte digitale, {{en_ligne}}</dt><dd>Offerte</dd><dt class="total">Total à payer</dt><dd class="total">{{ht.50}}</dd></dl>
+    <dl data-recap="100" hidden><dt>100 cartes A4</dt><dd>{{ht.100}} HT</dd><dt>TVA</dt><dd>Autoliquidation</dd><dt>Livraison en France métropolitaine</dt><dd>Comprise</dd><dt>Carte digitale, {{en_ligne}}</dt><dd>Offerte</dd><dt class="total">Total à payer</dt><dd class="total">{{ht.100}}</dd></dl>
+    <p class="date" data-recap="50 100" hidden>Aperçu validé et payé aujourd'hui, vos cartes arrivent <b data-date="cartes">en {{delai.livraison}}</b>.</p>
+    <p class="date" data-recap="digitale" hidden>Aperçu validé et payé aujourd'hui, votre carte est en ligne <b data-date="digitale">en {{delai.digitale}}</b>.</p>
+    <ul class="coches"><li>{{retouches}} incluses</li><li>Abîmée ou différente de l'aperçu : refaite à nos frais</li><li>Facture envoyée par email</li></ul>
     <label class="case"><input type="checkbox" id="c-mesure" name="sur_mesure" required><span>J'ai compris que ma carte est faite sur mesure et ne peut pas être reprise.</span></label>
     <button class="bouton">Commander et payer</button>
-    <p class="mention">{{moyens}}. En payant, vous acceptez nos <a href="cgv.html">conditions de vente</a>.</p>
+    <p class="mention">{{moyens}}. Paiement sur la page sécurisée de notre prestataire : on ne voit jamais votre numéro de carte. En payant, vous acceptez nos <a href="cgv.html">conditions de vente</a>.</p>
     <p class="etat" id="etat-commande" role="status"></p>
   </div>
 </form>

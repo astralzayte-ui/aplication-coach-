@@ -24,10 +24,16 @@ Fabriquer une carte :
 node cartes/fabriquer.mjs cartes/exemples/bistrot.json sortie
 ```
 
-Tester la machine à cartes :
+Tester la machine à cartes, la facture PayPal et le compteur :
 
 ```bash
-node --test cartes/fabriquer.test.mjs
+npm install && npm test
+```
+
+Refaire les images du site à partir des cartes d'exemple :
+
+```bash
+node cartes/images-du-site.mjs
 ```
 
 Créer les pages de paiement Stripe (la clé reste dans le coffre de l'environnement, jamais ici) :
@@ -42,10 +48,12 @@ PayPal : `fonctions/paypal.mjs` crée la facture au moment de la commande (numé
 
 Sans ces clés, ou si PayPal est en panne, le client paie avec les liens simples de `liens.json`. PayPal n'envoie alors pas de facture : il faut la faire à la main, avec le numéro de TVA reçu par le formulaire de commande.
 
-```bash
-node --test fonctions/paypal.test.mjs
-```
+En version `--final`, les quatre formulaires (`formulaire`, `commande`, `retour`, `desinscription`) sont reçus par Netlify Forms. Il faut activer la détection des formulaires sur le site Netlify et la notification par email.
 
-En version `--final`, les deux formulaires (`formulaire` et `commande`) sont reçus par Netlify Forms. Il faut activer la détection des formulaires sur le site Netlify et la notification par email.
+`fonctions/compte.mjs` : le compteur maison. Il compte les ouvertures de page, par jour et par objet de mail (A ou B). Ni cookie, ni adresse IP, ni nom de restaurant.
 
-Le site reste en `noindex` tant qu'il n'est pas complet.
+Carte digitale vendue : `telephone({ ..., mention: 'Carte par La Carte Neuve' })` dans `cartes/telephone.mjs` rend la page complète. La mention est annoncée dans les conditions de vente et se retire sur demande.
+
+Les pages d'aperçu s'effacent à la date `apercus_jusquau` de `offres.json` : ce jour-là, les retirer de l'hébergement.
+
+Seuls l'accueil et « Qui sommes-nous » sont ouverts à Google, et seulement en version `--final`. Les pages des restaurants n'y sont jamais.

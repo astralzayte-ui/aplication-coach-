@@ -1,4 +1,4 @@
-// node --test fonctions/paypal.test.mjs : un faux PayPal répond à la place du vrai. Demande societe.prive.json.
+// node --test tests/paypal.test.mjs : un faux PayPal répond à la place du vrai. Demande societe.prive.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -17,7 +17,7 @@ const faux = createServer(async (q, r) => {
 });
 await new Promise((ok) => { faux.listen(0, ok); });
 Object.assign(process.env, { PAYPAL_URL: `http://127.0.0.1:${faux.address().port}`, PAYPAL_ID: 'id', PAYPAL_SECRET: 'secret' });
-const { default: commander, tvaValide } = await import('./paypal.mjs');
+const { default: commander, tvaValide } = await import('../fonctions/paypal.mjs');
 test.after(() => faux.close());
 
 const bon = { offre: '50', restaurant: 'Chez Élise', societe: 'Élise SARL', adresse: '1 rue Neuve', code_postal: '69 002', ville: 'Lyon', email: 'contact@exemple.fr', tva: 'fr 83 404 833 048' };

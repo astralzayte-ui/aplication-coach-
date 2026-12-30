@@ -43,7 +43,8 @@ for (const [k, offre] of Object.entries(o.offres)) {
     line_items: [{ price: prix.id, quantity: 1 }],
     payment_method_types: ['card'], // comprend Apple Pay et Google Pay
     billing_address_collection: 'required',
-    ...(offre.digital ? {} : { shipping_address_collection: { allowed_countries: ['FR'] } }),
+    // Le livreur a besoin d'un téléphone : sans lui, un colis bloqué ne se rattrape pas.
+    ...(offre.digital ? {} : { shipping_address_collection: { allowed_countries: ['FR'] }, phone_number_collection: { enabled: true } }),
     tax_id_collection: { enabled: true, required: 'if_supported' },
     custom_text: { submit: { message: `${SUR_MESURE} ${offre.digital ? 'Mise en ligne' : 'Livraison'} en ${o.delais[offre.digital ? 'digitale' : 'livraison']}.` } },
     invoice_creation: {
