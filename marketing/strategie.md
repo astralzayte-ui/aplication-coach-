@@ -56,4 +56,4 @@ Tout est fabriqué à partir de nos cartes d'exemple, donc gratuit. Jamais de pr
 ## 6. Google
 
 - **Gratuit, tout de suite** : l'accueil vise « impression menu restaurant » et « création carte restaurant ».
-- **Payant : non.** Un clic coûte au moins 0,50 € dans cette niche, trop cher pour ce qu'une vente rapporte (décision du 30 décembre 2026).
+- **Payant : non.** Le clic coûte 2,50 à 5 € dans cette niche. À 1 % d'achat, un client coûterait 250 à 500 €, pour environ 126 € gagnés sur 50 cartes (décision du 30 décembre 2026).
