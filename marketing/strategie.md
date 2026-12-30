@@ -56,4 +56,4 @@ Tout est fabriqué à partir de nos cartes d'exemple, donc gratuit. Jamais de pr
 ## 6. Google
 
 - **Gratuit, tout de suite** : l'accueil vise « impression menu restaurant » et « création carte restaurant ».
-- **Payant, pas avant février** : c'est là que les recherches montent (590 par mois en février et mars, contre 70 à l'automne). Test de 100 à 150 € au maximum, et seulement si les mails ont déjà vendu.
+- **Payant : non.** Un clic coûte au moins 0,50 € dans cette niche, trop cher pour ce qu'une vente rapporte (décision du 30 décembre 2026).

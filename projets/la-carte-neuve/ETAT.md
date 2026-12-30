@@ -16,7 +16,7 @@ On redessine la carte d'un petit restaurant à partir de son site, on la lui mon
 | Site | Fait maison, hébergement gratuit, domaine `lacarteneuve.com` |
 | Paiement | Stripe (carte, Apple Pay, Google Pay) et PayPal |
 | Envoi | 10 adresses Outreach2day, 50 mails par jour, du 4 au 29 janvier |
-| Google Ads | Pas maintenant. Petit test en février si les mails vendent |
+| Google Ads | Non : le clic est trop cher dans cette niche |
 
 ## Prêt
 
