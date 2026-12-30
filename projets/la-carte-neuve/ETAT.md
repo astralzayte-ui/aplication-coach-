@@ -31,7 +31,7 @@ On redessine la carte d'un petit restaurant à partir de son site, on la lui mon
 1. Acheter le domaine et la boîte contact@ (propriétaire).
 2. Mettre en ligne, brancher les formulaires sur contact@, tester avec un vrai téléphone.
 3. Poser la clé PayPal chez l'hébergeur, pour la facture automatique.
-4. Samedi 2 janvier : payer Outreach2day, brancher les adresses, importer les trois campagnes, s'envoyer un mail d'essai.
+4. Samedi 2 janvier : payer Outreach2day, brancher les adresses, importer les trois campagnes, s'envoyer un mail d'essai. Ne plus refaire les aperçus après l'import : leurs adresses changeraient. Sauvegarder alors `sortie/apercus/apercus.json` et `sortie/envoi/`.
 5. Lundi 4 janvier : premier envoi, avec l'accord du propriétaire.
 6. 28 février : retirer les pages d'aperçu.
 
