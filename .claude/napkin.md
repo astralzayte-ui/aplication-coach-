@@ -105,3 +105,4 @@
 - **[2026-12-24] Claude Chrome qui pose une question sans importance.** Do instead : si rien d'autre n'est à faire dans cet onglet, dire juste « Ferme la page Claude Chrome » (pas de message de réponse à lui recoller).
 - **[2026-12-24] Rythme des vidéos : 1 par jour, le soir.** Do instead : quand il demande « la pub / la vidéo », n'envoyer QU'UNE vidéo (la suivante de la liste) + sa description, pas 2.
 - **[2026-12-24] Refashion et la demande d'accès EAS : Julien a dit « oublie ».** Do instead : ne plus les proposer ni les rappeler (comme le médiateur). Ne jamais accepter la demande EAS de moi-même.
+- **[2026-12-30] Vérif auto du mail de Tanya (toutes les 3 h) : sans réponse, NE RIEN écrire.** Mes « Tanya n'a toujours pas répondu » répétés l'ont perdu (il a répondu « ? »). Do instead : ne parler que quand elle répond, ou le 31/12 pour dire que la vérif s'arrête.
