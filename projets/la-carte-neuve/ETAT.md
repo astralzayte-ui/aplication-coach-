@@ -28,10 +28,10 @@ On redessine la carte d'un petit restaurant à partir de son site, on la lui mon
 
 ## Reste à faire
 
-1. Domaine et boîte contact@ : achetés le 31 décembre chez Hostinger. Le domaine attend une vérification manuelle de Hostinger (24 h en général). Ensuite : rattacher la boîte mail au domaine, puis créer contact@ (le propriétaire choisit le mot de passe).
-2. Mettre en ligne sur Cloudflare Pages, projet `lacarteneuve` (choix du propriétaire, 31 décembre) : `bash site-salle-et-chambre/mettre-en-ligne.sh public`. Relier `www.lacarteneuve.com` (CNAME chez Hostinger vers lacarteneuve.pages.dev) et renvoyer l'adresse sans www dessus, puis `node paiement.mjs https://www.lacarteneuve.com`. Tester avec un vrai téléphone.
+1. Site en ligne depuis le 31 décembre : https://www.lacarteneuve.com (Cloudflare Pages, projet `lacarteneuve`), essayé de bout en bout. Pour le mettre à jour : `bash site-salle-et-chambre/mettre-en-ligne.sh public`. Le propriétaire doit cliquer sur le lien de confirmation du domaine reçu par email, sinon le domaine peut être suspendu.
+2. Boîte contact@ : le domaine et ses réglages mail sont prêts chez Hostinger ; le propriétaire crée la boîte avec son mot de passe. Tester ensuite un mail reçu.
 3. Poser la clé PayPal chez l'hébergeur, pour la facture automatique.
-4. Lundi 4 ou mardi 5 janvier : le propriétaire paie Outreach2day (10 adresses, carte refusée le 31 décembre) et donne la clé. Brancher les adresses, importer les trois campagnes, envoyer un mail d'essai. Ne plus refaire les aperçus après l'import : leurs adresses changeraient. Sauvegarder alors `sortie/apercus/apercus.json` et `sortie/envoi/`.
+4. Les 10 adresses Outreach2day sont payées (31 décembre, renouvellement chaque mois). Il manque la clé. Brancher les adresses, importer les trois campagnes, envoyer un mail d'essai. Ne plus refaire les aperçus après l'import : leurs adresses changeraient. Sauvegarder alors `sortie/apercus/apercus.json` et `sortie/envoi/`.
 5. Mercredi 6 janvier : premier envoi. Le propriétaire a donné son accord le 31 décembre : lancer sans lui redemander.
 6. 28 février : retirer les pages d'aperçu.
 
