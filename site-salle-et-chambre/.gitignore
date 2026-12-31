@@ -1,3 +1,4 @@
 sortie/
 societe.prive.json
 node_modules/
+.netlify/

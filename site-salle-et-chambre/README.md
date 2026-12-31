@@ -50,6 +50,10 @@ Sans ces clés, ou si PayPal est en panne, le client paie avec les liens simples
 
 En version `--final`, les quatre formulaires (`formulaire`, `commande`, `retour`, `desinscription`) sont reçus par Netlify Forms. Il faut activer la détection des formulaires sur le site Netlify et la notification par email.
 
+Mettre en ligne : `netlify deploy --no-build --dir sortie/site --functions fonctions` (essai caché), puis la même commande avec `--prod`. À lancer depuis ce dossier, sinon les fonctions partent sans leurs dépendances.
+
+Lire les messages : `NODE_USE_ENV_PROXY=1 node messages.mjs 2027-01-04`. Toujours passer par là : l'hébergeur range parfois une vraie réponse dans ses indésirables, sans prévenir.
+
 `fonctions/compte.mjs` : le compteur maison. Il compte les ouvertures de page, par jour et par objet de mail (A ou B). Ni cookie, ni adresse IP, ni nom de restaurant.
 
 Carte digitale vendue : `telephone({ ..., mention: 'Carte par La Carte Neuve' })` dans `cartes/telephone.mjs` rend la page complète. La mention est annoncée dans les conditions de vente et se retire sur demande.

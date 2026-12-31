@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { QUOI } from './fonctions/compte.mjs';
 
 const lancer = promisify(execFile);
 
@@ -75,7 +76,7 @@ const pied = (base) => `<footer>
 
 const DOMAINE = 'https://lacarteneuve.com';
 const jours = (t) => parseInt(t, 10); // « 10 jours ouvrés » → 10
-const reglages = `data-apercu="${jours(o.delais.apercu)}" data-cartes="${jours(o.delais.livraison)}" data-digitale="${jours(o.delais.digitale)}" data-retouche="${o.delais.retouche}" data-reprise="${o.imprimeur_reprend}"${final ? ' data-compte="oui"' : ''}`;
+const reglages = `data-apercu="${jours(o.delais.apercu)}" data-cartes="${jours(o.delais.livraison)}" data-digitale="${jours(o.delais.digitale)}" data-retouche="${o.delais.retouche}" data-reprise="${o.imprimeur_reprend}"`;
 // Google ne lit que l'accueil et « Qui sommes-nous », et seulement une fois le site en ligne.
 const POUR_GOOGLE = ['index', 'qui-sommes-nous'];
 
@@ -96,7 +97,7 @@ const habiller = ({ nom, base, titre, resume, corps, partage = `${DOMAINE}/image
 <link rel="preload" href="${base}polices/gilda.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${base}style.css">${donnees}
 </head>
-<body class="page-${nom}" ${reglages}>
+<body class="page-${nom}" ${reglages}${final && QUOI.has(nom) ? ' data-compte="oui"' : ''}>
 ${entete(nom, base)}
 <main id="haut">
 ${corps.trim()}

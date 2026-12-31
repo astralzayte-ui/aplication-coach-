@@ -1,6 +1,6 @@
 # La Carte Neuve : où on en est
 
-Mis à jour le 30 décembre 2026. Ce dépôt est public : ni contact de restaurant, ni information privée ici.
+Mis à jour le 31 décembre 2026. Ce dépôt est public : ni contact de restaurant, ni information privée ici.
 
 ## Le projet en une ligne
 
@@ -28,8 +28,8 @@ On redessine la carte d'un petit restaurant à partir de son site, on la lui mon
 
 ## Reste à faire
 
-1. Acheter le domaine et la boîte contact@ (propriétaire).
-2. Mettre en ligne, brancher les formulaires sur contact@, tester avec un vrai téléphone.
+1. Domaine et boîte contact@ : achetés le 31 décembre chez Hostinger. Le domaine attend une vérification manuelle de Hostinger (24 h en général). Ensuite : rattacher la boîte mail au domaine, puis créer contact@ (le propriétaire choisit le mot de passe).
+2. Mettre en ligne sur le site Netlify `lacarteneuve` (déjà créé, essayé pour de vrai sur une adresse cachée : pages, formulaires et compteur marchent), relier le domaine, envoyer les notifications à contact@, tester avec un vrai téléphone.
 3. Poser la clé PayPal chez l'hébergeur, pour la facture automatique.
 4. Samedi 2 janvier : payer Outreach2day, brancher les adresses, importer les trois campagnes, s'envoyer un mail d'essai. Ne plus refaire les aperçus après l'import : leurs adresses changeraient. Sauvegarder alors `sortie/apercus/apercus.json` et `sortie/envoi/`.
 5. Lundi 4 janvier : premier envoi, avec l'accord du propriétaire.
@@ -37,4 +37,8 @@ On redessine la carte d'un petit restaurant à partir de son site, on la lui mon
 
 ## Chaque jour d'envoi
 
-Lire les formulaires et les mails, répondre le jour même, retirer les « stop » et leurs pages, noter ouvertures et réponses.
+Lancer `node site-salle-et-chambre/messages.mjs <jour>` : il lit aussi les indésirables de l'hébergeur, où tombent parfois de vraies réponses et des désinscriptions. Lire contact@, répondre le jour même, retirer les « stop » et leurs pages, noter ouvertures et réponses.
+
+## Hébergement gratuit : la limite
+
+300 crédits par mois pour tous les sites du compte ; au bout, tous sont coupés jusqu'au mois suivant. Une mise en ligne coûte 15 crédits, 1 Go de visites 20 crédits, les formulaires rien. Essayer d'abord avec une version d'essai (`netlify deploy` sans `--prod`), gratuite.
