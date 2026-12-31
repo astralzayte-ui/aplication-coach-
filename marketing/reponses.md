@@ -21,7 +21,7 @@
 > Sur votre site, {domaine}, où elle est affichée. Vos plats viennent aussi de votre carte en ligne. Si vous préférez, je retire la page et je ne vous écris plus : dites-moi simplement « stop ».
 
 **« Vous êtes où ? »**
-> {la phrase de la page « Qui sommes-nous »}, et les cartes sont imprimées en France. Tout est écrit ici : https://lacarteneuve.com/qui-sommes-nous
+> {la phrase de la page « Qui sommes-nous »}, et les cartes sont imprimées en France. Tout est écrit ici : https://www.lacarteneuve.com/qui-sommes-nous
 
 **« Vous avez des avis ? »**
 > Pas encore, on démarre. C'est pour ça que vous voyez votre carte avant de payer, et qu'on refait à nos frais toute carte abîmée ou différente de l'aperçu.

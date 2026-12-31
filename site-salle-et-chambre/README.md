@@ -44,15 +44,15 @@ NODE_USE_ENV_PROXY=1 node paiement.mjs https://le-domaine.com
 
 Les adresses créées vont dans `liens.json`. Le client y donne son adresse de livraison et son numéro de TVA, puis Stripe lui envoie sa facture.
 
-PayPal : `fonctions/paypal.mjs` crée la facture au moment de la commande (numéro de TVA et autoliquidation compris), puis envoie le client la payer. Elle tourne chez l'hébergeur et lit deux réglages, `PAYPAL_ID` et `PAYPAL_SECRET`, d'une application PayPal limitée à « Invoicing ».
+PayPal : `fonctions/paypal.mjs` crée la facture au moment de la commande (numéro de TVA et autoliquidation compris), puis envoie le client la payer. Elle tourne chez l'hébergeur et lit deux secrets du projet Cloudflare, `PAYPAL_ID` et `PAYPAL_SECRET`, d'une application PayPal limitée à « Invoicing ».
 
 Sans ces clés, ou si PayPal est en panne, le client paie avec les liens simples de `liens.json`. PayPal n'envoie alors pas de facture : il faut la faire à la main, avec le numéro de TVA reçu par le formulaire de commande.
 
-En version `--final`, les quatre formulaires (`formulaire`, `commande`, `retour`, `desinscription`) sont reçus par Netlify Forms. Il faut activer la détection des formulaires sur le site Netlify et la notification par email.
+En version `--final`, les quatre formulaires (`formulaire`, `commande`, `retour`, `desinscription`) et leurs fichiers arrivent dans la base Cloudflare D1 `lacarteneuve` (Europe). Ses tables sont dans `fonctions/base.sql`. `functions/api` contient les quatre adresses du site, `fonctions` leur contenu.
 
-Mettre en ligne : `netlify deploy --no-build --dir sortie/site --functions fonctions` (essai caché), puis la même commande avec `--prod`. À lancer depuis ce dossier, sinon les fonctions partent sans leurs dépendances.
+Mettre en ligne : `bash mettre-en-ligne.sh` (essai caché sur essai.lacarteneuve.pages.dev), puis `bash mettre-en-ligne.sh public` avec l'accord du propriétaire. C'est gratuit : 500 mises en ligne par mois, visites illimitées, 100 000 formulaires et comptages par jour.
 
-Lire les messages : `NODE_USE_ENV_PROXY=1 node messages.mjs 2027-01-04`. Toujours passer par là : l'hébergeur range parfois une vraie réponse dans ses indésirables, sans prévenir.
+Lire les messages : `NODE_USE_ENV_PROXY=1 node messages.mjs 2027-01-04`. Un message qui ressemble à celui d'un robot est gardé et marqué.
 
 `fonctions/compte.mjs` : le compteur maison. Il compte les ouvertures de page, par jour et par objet de mail (A ou B). Ni cookie, ni adresse IP, ni nom de restaurant.
 

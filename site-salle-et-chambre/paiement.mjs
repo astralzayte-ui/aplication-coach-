@@ -1,6 +1,6 @@
 // Usage : NODE_USE_ENV_PROXY=1 node paiement.mjs https://le-domaine.com
 // Crée les pages de paiement Stripe à partir d'offres.json et les écrit dans liens.json.
-// Une page déjà créée au même prix et pour la même adresse est gardée ; sinon elle est remplacée et l'ancienne est fermée.
+// Une page déjà créée au même prix est gardée. Si le prix change, elle est remplacée et l'ancienne est fermée.
 // La clé n'est jamais ici : elle est ajoutée par le coffre de l'environnement.
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -34,6 +34,13 @@ const SUR_MESURE = 'Cette carte est faite sur mesure et ne peut pas être repris
 for (const [k, offre] of Object.entries(o.offres)) {
   const ancien = liens.stripe[k];
   if (ancien?.ht === offre.ht && ancien.site === site) { console.log(`${offre.nom} : déjà prêt`); continue; }
+  if (ancien?.ht === offre.ht) { // même prix, autre adresse de site : la page de paiement garde son lien
+    await stripe(`payment_links/${ancien.id}`, { after_completion: { type: 'redirect', redirect: { url: `${site}/merci` } } });
+    ancien.site = site;
+    await writeFile(FICHIER, `${JSON.stringify(liens, null, 2)}\n`);
+    console.log(`${offre.nom} : retour vers ${site}`);
+    continue;
+  }
 
   const prix = await stripe('prices', {
     currency: 'eur', unit_amount: Math.round(offre.ht * 100), tax_behavior: 'exclusive',
@@ -54,7 +61,7 @@ for (const [k, offre] of Object.entries(o.offres)) {
         footer: `Autoliquidation : TVA due par le client, article 283, 1 du Code général des impôts. Payé en totalité à la commande, sans escompte. Retard de paiement : taux de la Banque centrale européenne majoré de 10 points et indemnité forfaitaire de 40 €. ${s.nom_legal}, ${s.forme}, n° ${s.numero}, ${s.adresse}.`,
       },
     },
-    after_completion: { type: 'redirect', redirect: { url: `${site}/merci.html` } },
+    after_completion: { type: 'redirect', redirect: { url: `${site}/merci` } },
   });
   liens.stripe[k] = { url: lien.url, id: lien.id, ht: offre.ht, site };
   await writeFile(FICHIER, `${JSON.stringify(liens, null, 2)}\n`); // écrit tout de suite, pour ne pas créer deux fois

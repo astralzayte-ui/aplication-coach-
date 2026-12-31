@@ -16,14 +16,14 @@ const faux = createServer(async (q, r) => {
   return dire(201, { id: 'INV2-TEST' });
 });
 await new Promise((ok) => { faux.listen(0, ok); });
-Object.assign(process.env, { PAYPAL_URL: `http://127.0.0.1:${faux.address().port}`, PAYPAL_ID: 'id', PAYPAL_SECRET: 'secret' });
+const env = { PAYPAL_URL: `http://127.0.0.1:${faux.address().port}`, PAYPAL_ID: 'id', PAYPAL_SECRET: 'secret' };
 const { default: commander, tvaValide } = await import('../fonctions/paypal.mjs');
 test.after(() => faux.close());
 
 const bon = { offre: '50', restaurant: 'Chez Élise', societe: 'Élise SARL', adresse: '1 rue Neuve', code_postal: '69 002', ville: 'Lyon', email: 'contact@exemple.fr', tva: 'fr 83 404 833 048' };
 const envoyer = async (d, origin = 'https://exemple.com') => {
   recu.length = 0;
-  const r = await commander(new Request('https://exemple.com/api/paypal', { method: 'POST', headers: { origin }, body: JSON.stringify(d) }));
+  const r = await commander(new Request('https://exemple.com/api/paypal', { method: 'POST', headers: { origin }, body: JSON.stringify(d) }), env);
   return { status: r.status, ...(await r.json()) };
 };
 
@@ -71,7 +71,7 @@ test('une panne ou une clé absente est signalée au site', async () => {
   panne = true;
   assert.equal((await envoyer(bon)).status, 502);
   panne = false;
-  delete process.env.PAYPAL_SECRET;
+  delete env.PAYPAL_SECRET;
   const r = await envoyer(bon);
   assert.equal(r.status, 502);
   assert.equal(recu.length, 0);

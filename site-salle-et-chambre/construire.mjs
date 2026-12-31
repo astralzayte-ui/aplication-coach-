@@ -74,7 +74,7 @@ const pied = (base) => `<footer>
   </div>
 </footer>`;
 
-const DOMAINE = 'https://lacarteneuve.com';
+const DOMAINE = 'https://www.lacarteneuve.com'; // sans www, l'adresse renvoie ici
 const jours = (t) => parseInt(t, 10); // « 10 jours ouvrés » → 10
 const reglages = `data-apercu="${jours(o.delais.apercu)}" data-cartes="${jours(o.delais.livraison)}" data-digitale="${jours(o.delais.digitale)}" data-retouche="${o.delais.retouche}" data-reprise="${o.imprimeur_reprend}"`;
 // Google ne lit que l'accueil et « Qui sommes-nous », et seulement une fois le site en ligne.
@@ -116,9 +116,9 @@ const pourGoogle = `
 // Apostrophes et espaces comme à l'imprimerie.
 const typo = (t) => t.replace(/(\p{L})'(?=\p{L})/gu, '$1’').replace(/ (?=[?!:;»€%])/g, '\u00a0').replace(/« /g, '«\u00a0').replace(/€ (?=HT|TTC)/g, '€\u00a0').replace(/(\d) (?=ans?\b)/g, '$1\u00a0');
 
-// En ligne, Netlify reçoit les formulaires. En essai, rien n'est branché et le site le dit.
+// En ligne, functions/api/message.js reçoit les formulaires. En essai, rien n'est branché et le site le dit.
 const brancher = (corps) => (!final ? corps : corps.replace(/<form ([^>]*id="(formulaire|commande|desinscription|retour)"[^>]*)>/g, (_, attributs, id) =>
-  `<form ${attributs} name="${id}" method="post" action="/${id === 'desinscription' ? 'desinscription-faite' : 'merci-demande'}.html" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="site-web"><input type="hidden" name="form-name" value="${id}"><p hidden><label>Ne pas remplir <input name="site-web" tabindex="-1" autocomplete="off"></label></p>`));
+  `<form ${attributs} name="${id}" method="post" action="/api/message" enctype="multipart/form-data"><input type="hidden" name="form-name" value="${id}"><p hidden><label>Ne pas remplir <input name="site-web" tabindex="-1" autocomplete="off"></label></p>`));
 
 await rm(SORTIE, { recursive: true, force: true }); // sinon d'anciens aperçus partiraient en ligne avec les nouveaux
 await mkdir(SORTIE, { recursive: true });
@@ -235,6 +235,8 @@ await writeFile(path.join(SORTIE, '_headers'), `/*
   Referrer-Policy: strict-origin-when-cross-origin
 /apercu/*
   X-Robots-Tag: noindex, nofollow, noarchive
+https://:projet.pages.dev/*
+  X-Robots-Tag: noindex
 /polices/*
   Cache-Control: public, max-age=31536000, immutable
 /images/*

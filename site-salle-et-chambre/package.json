@@ -3,9 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test cartes/fabriquer.test.mjs tests/paypal.test.mjs tests/compte.test.mjs"
-  },
-  "dependencies": {
-    "@netlify/blobs": "^11.1.15"
+    "test": "node --test cartes/fabriquer.test.mjs tests/paypal.test.mjs tests/compte.test.mjs tests/messages.test.mjs"
   }
 }

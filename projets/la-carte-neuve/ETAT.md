@@ -29,7 +29,7 @@ On redessine la carte d'un petit restaurant à partir de son site, on la lui mon
 ## Reste à faire
 
 1. Domaine et boîte contact@ : achetés le 31 décembre chez Hostinger. Le domaine attend une vérification manuelle de Hostinger (24 h en général). Ensuite : rattacher la boîte mail au domaine, puis créer contact@ (le propriétaire choisit le mot de passe).
-2. Mettre en ligne sur le site Netlify `lacarteneuve` (déjà créé, essayé pour de vrai sur une adresse cachée : pages, formulaires et compteur marchent), relier le domaine, envoyer les notifications à contact@, tester avec un vrai téléphone.
+2. Mettre en ligne sur Cloudflare Pages, projet `lacarteneuve` (choix du propriétaire, 31 décembre) : `bash site-salle-et-chambre/mettre-en-ligne.sh public`. Relier `www.lacarteneuve.com` (CNAME chez Hostinger vers lacarteneuve.pages.dev) et renvoyer l'adresse sans www dessus, puis `node paiement.mjs https://www.lacarteneuve.com`. Tester avec un vrai téléphone.
 3. Poser la clé PayPal chez l'hébergeur, pour la facture automatique.
 4. Samedi 2 janvier : payer Outreach2day, brancher les adresses, importer les trois campagnes, s'envoyer un mail d'essai. Ne plus refaire les aperçus après l'import : leurs adresses changeraient. Sauvegarder alors `sortie/apercus/apercus.json` et `sortie/envoi/`.
 5. Lundi 4 janvier : premier envoi, avec l'accord du propriétaire.
@@ -37,8 +37,4 @@ On redessine la carte d'un petit restaurant à partir de son site, on la lui mon
 
 ## Chaque jour d'envoi
 
-Lancer `node site-salle-et-chambre/messages.mjs <jour>` : il lit aussi les indésirables de l'hébergeur, où tombent parfois de vraies réponses et des désinscriptions. Lire contact@, répondre le jour même, retirer les « stop » et leurs pages, noter ouvertures et réponses.
-
-## Hébergement gratuit : la limite
-
-300 crédits par mois pour tous les sites du compte ; au bout, tous sont coupés jusqu'au mois suivant. Une mise en ligne coûte 15 crédits, 1 Go de visites 20 crédits, les formulaires rien. Essayer d'abord avec une version d'essai (`netlify deploy` sans `--prod`), gratuite.
+Lancer `node site-salle-et-chambre/messages.mjs <jour>` : il donne tous les messages, les fichiers reçus et les visites. Lire contact@, répondre le jour même, retirer les « stop » et leurs pages, noter ouvertures et réponses.

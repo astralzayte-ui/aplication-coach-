@@ -1,11 +1,25 @@
 // « node construire.mjs --final » branche les formulaires, et liens.json donne les pages de paiement.
 // Tant que ce n'est pas fait, le site le dit au visiteur au lieu de faire semblant.
 {
-  const TROP_LOURD = 7.5e6; // Netlify refuse au-delà de 8 Mo en tout
+  const TROP_LOURD = 7.5e6; // la base garde 8 Mo par fichier
   const branche = (f) => Boolean(f.elements['form-name']);
-  const envoyer = async (f, donnees = new FormData(f)) => {
-    const r = await fetch('/', { method: 'POST', body: donnees });
+  const poster = async (adresse, corps) => {
+    const r = await fetch(adresse, { method: 'POST', headers: { 'X-Site': '1' }, body: corps });
     if (!r.ok) throw new Error(r.status);
+  };
+  // Les fichiers partent d'abord, en morceaux, puis le message qui les cite.
+  const envoyer = async (f, donnees = new FormData(f)) => {
+    const envoi = [...crypto.getRandomValues(new Uint8Array(16))].map((n) => n.toString(16).padStart(2, '0')).join('');
+    for (const [champ, v] of [...donnees]) {
+      if (!(v instanceof File)) continue;
+      donnees.delete(champ);
+      if (!v.size) continue;
+      const lu = await new Promise((ok, non) => { const l = Object.assign(new FileReader(), { onload: () => ok(l.result), onerror: non }); l.readAsDataURL(v); });
+      const texte = lu.slice(lu.indexOf(',') + 1);
+      for (let n = 0; n * 9e5 < texte.length; n++) await poster(`/api/fichier?${new URLSearchParams({ envoi, champ, n, nom: v.name, type: v.type })}`, texte.slice(n * 9e5, (n + 1) * 9e5));
+    }
+    donnees.set('envoi', envoi);
+    await poster('/api/message', donnees);
   };
 
   // Les photos de téléphone dépassent souvent la limite : on les réduit avant l'envoi.

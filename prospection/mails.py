@@ -20,7 +20,7 @@ from urllib.parse import urlparse
 ICI = Path(__file__).resolve().parent
 SORTIE = ICI / "sortie"
 BOUTIQUE = ICI.parent / "site-salle-et-chambre"
-SITE = "https://lacarteneuve.com"
+SITE = "https://www.lacarteneuve.com"
 
 
 MICROSOFT = re.compile(r"outlook|hotmail|protection\.")
